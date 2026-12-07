@@ -6,10 +6,9 @@ import { COPY, Route } from './site/content';
 import { initialLang, saveLang, useRoute } from './site/lib';
 import { JOURNEY } from './site/journey';
 import { HOME } from './site/homeCopy';
-import { MOCK, ABOUT } from './site/mockCopy';
-import { useKit } from './site/kit';
-import { useMotion, useScrollProgress } from './site/fx/motion';
-import { useMobileScroll } from './site/fx/mobileScroll';
+import { ABOUT } from './site/mockCopy';
+import { BRAND } from './site/brandCopy';
+import { usePointerFx, useReveal, useSmoothScroll } from './site/fx/engine';
 import { SiteFooter, SiteNav } from './site/Chrome';
 import { Home } from './site/pages/Home';
 import { Systems } from './site/pages/Systems';
@@ -38,11 +37,12 @@ export function App() {
 
   const c = COPY[lang];
   const j = JOURNEY[lang];
-  useKit('main', `${route}-${lang}`);
-  useMotion('main', `${route}-${lang}`);
-  useMobileScroll('main', `${route}-${lang}`);
-  useScrollProgress();
+  const b = BRAND[lang];
   const dir = lang === 'he' ? 'rtl' : 'ltr';
+
+  useSmoothScroll(portalOpen);
+  useReveal(`${route}-${lang}`);
+  usePointerFx();
 
   useEffect(() => {
     document.documentElement.dir = dir;
@@ -66,30 +66,29 @@ export function App() {
         {c.nav.skip}
       </a>
       <SiteNav lang={lang} route={route} onLang={changeLang} onClientArea={() => openPortal('client')} />
-      <div className="scroll-progress" aria-hidden="true">
-        <i id="scroll-progress" />
-      </div>
 
-      <main id="main" key={`${route}-${lang}`}>
-        {route === 'home' && <Home c={c} j={j} hc={HOME[lang]} m={MOCK[lang]} />}
-        {route === 'systems' && <Systems c={c} j={j} />}
-        {route === 'pricing' && <Pricing c={c} j={j} />}
-        {route === 'studio' && <Studio c={c} a={ABOUT[lang]} />}
-        {route === 'contact' && <Contact c={c} />}
-        {route === 'credits' && <Credits c={c} />}
+      <main id="main" key={`${route}-${lang}`} tabIndex={-1}>
+        {route === 'home' && <Home c={c} j={j} hc={HOME[lang]} b={b} lang={lang} />}
+        {route === 'systems' && <Systems c={c} j={j} b={b} lang={lang} />}
+        {route === 'pricing' && <Pricing c={c} j={j} b={b} />}
+        {route === 'studio' && <Studio c={c} a={ABOUT[lang]} b={b} />}
+        {route === 'contact' && <Contact c={c} b={b} />}
+        {route === 'credits' && <Credits c={c} b={b} />}
       </main>
 
-      <SiteFooter lang={lang} onAdmin={() => openPortal('admin')} />
+      <SiteFooter lang={lang} onAdmin={() => openPortal('admin')} onClientArea={() => openPortal('client')} />
 
       {portalOpen && (
         <Suspense fallback={null}>
-          <ClientAreaPortal
-            isOpen={portalOpen}
-            onClose={() => setPortalOpen(false)}
-            lang={lang}
-            onChangeLang={changeLang}
-            initialMode={portalMode}
-          />
+          <div data-lenis-prevent="">
+            <ClientAreaPortal
+              isOpen={portalOpen}
+              onClose={() => setPortalOpen(false)}
+              lang={lang}
+              onChangeLang={changeLang}
+              initialMode={portalMode}
+            />
+          </div>
         </Suspense>
       )}
     </div>

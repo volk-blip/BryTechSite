@@ -1,15 +1,18 @@
-import React, { memo, useEffect, useState } from 'react';
-import { KeyRound } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useScroll, useTransform } from 'motion/react';
 import type { SiteCopy } from '../content';
 import type { AboutCopy } from '../mockCopy';
+import type { BrandCopy } from '../brandCopy';
+import { PageHead } from '../PageHead';
+import { Br, Counter, Flower, SpinOnScroll, Words } from '../fx/parts';
+import { reducedMotion } from '../fx/engine';
 
 /*
-  About — page plan (web-design-skills · field-io recipe, taste-skill kit)
-  1 hero        the claim, two live city clocks, the studio globe (dotted-globe variant: arcs Kyiv ↔ Tel Aviv)
-                and a strip of four real facts that enters in a stagger
-  2 founders    two cinematic panels: the photograph opens with the scroll (clip + parallax), a scan line
-                passes once, name decodes, focus chips arrive in a stagger
-  3 principles  moment line-carries-colour; each principle carries its own small live visual
+  About — page plan
+  1 head        giant STUDIO, H1, lead, two live city clocks
+  2 facts       four figures that roll up
+  3 founders    photographs open from a slit and drift against the text; focus tags in brackets
+  4 principles  four numbered cards that lift on hover
 */
 
 const TZ = ['Europe/Kyiv', 'Asia/Jerusalem'];
@@ -31,11 +34,9 @@ function Clocks({ a }: { a: AboutCopy }) {
         }
         return (
           <div key={city} className="clock">
-            <span className="clock__dot" />
+            <span className="live-dot" aria-hidden="true" />
             <span className="clock__city">{city}</span>
-            <span className="clock__time num" suppressHydrationWarning>
-              {time}
-            </span>
+            <span className="clock__time num">{time}</span>
             <span className="clock__label">{a.localTime}</span>
           </div>
         );
@@ -44,167 +45,106 @@ function Clocks({ a }: { a: AboutCopy }) {
   );
 }
 
-const Globe = memo(() => (
-  <div
-    className="globe"
-    aria-hidden="true"
-    data-fx="studio-globe"
-    data-fx-seed="7"
-    data-fx-palette='{"bg":"#181824","surface":"#26253b","ink":"#f2efff","muted":"#6b6a86","accent":"#ff4a36"}'
-    data-fx-params='{"speed":0.9,"size":0.98,"spacing":6.5,"dot":1.1,"arcs":2.4,"glow":0.7,"tilt":24,"calm":0,"calmX":0.5,"calmY":1,"back":0.16}'
-  />
-));
-
-/* principle visuals */
-function OwnViz({ a }: { a: AboutCopy }) {
+function Founder({ k, i, c, a }: { k: 'boris' | 'danil'; i: number; c: SiteCopy; a: AboutCopy }) {
+  const p = c.people[k];
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  const clip = useTransform(scrollYProgress, [0, 0.4], ['inset(40% 0% 40% 0% round 28px)', 'inset(0% 0% 0% 0% round 28px)']);
+  const imgY = useTransform(scrollYProgress, [0, 1], ['-8%', '8%']);
+  const still = reducedMotion();
   return (
-    <div className="pviz pviz--own" aria-hidden="true">
-      <span className="pviz__node">{a.own.from}</span>
-      <span className="pviz__track">
-        <i className="pviz__packet">
-          <KeyRound />
-        </i>
-      </span>
-      <span className="pviz__node pviz__node--to">{a.own.to}</span>
-    </div>
-  );
-}
-function SeatsViz({ a }: { a: AboutCopy }) {
-  return (
-    <div className="pviz pviz--seats" aria-hidden="true">
-      <div className="seats">
-        {Array.from({ length: 24 }).map((_, i) => (
-          <i key={i} style={{ ['--i' as string]: i }} />
-        ))}
-      </div>
-      <div className="seats__meta">
-        <span>{a.seats.label}</span>
-        <b>{a.seats.price}</b>
-      </div>
-    </div>
-  );
-}
-function OrbitViz() {
-  return (
-    <div className="pviz pviz--orbit" aria-hidden="true">
-      <span className="orbit__core" />
-      <span className="orbit__ring">
-        {['coral', 'amber', 'teal', 'sky', 'magenta', 'indigo'].map((t, i) => (
-          <i key={t} style={{ ['--a' as string]: `${i * 60}deg`, ['--tone' as string]: `var(--${t})` }} />
-        ))}
-      </span>
-    </div>
-  );
-}
-function LangViz() {
-  const words = ['Hello', 'Привіт', 'Привет', 'שלום'];
-  return (
-    <div className="pviz pviz--lang" aria-hidden="true">
-      {words.map((w, i) => (
-        <span key={w} dir={i === 3 ? 'rtl' : 'ltr'} style={{ ['--i' as string]: i }}>
-          {w}
+    <article ref={ref} className={`founder${i % 2 ? ' founder--rev' : ''}`}>
+      <motion.div className="founder__photo" style={still ? undefined : { clipPath: clip }}>
+        <motion.img
+          src={`/img/${k}.jpg`}
+          alt={p.alt}
+          loading={k === 'boris' ? 'eager' : 'lazy'}
+          decoding="async"
+          style={{ objectPosition: k === 'boris' ? '50% 18%' : '50% 20%', ...(still ? {} : { y: imgY, scale: 1.18 }) }}
+        />
+        <span className="founder__tag">
+          <Br>{a.index[i]}</Br>
         </span>
-      ))}
-    </div>
-  );
-}
-
-const Principles = memo(({ c, a }: { c: SiteCopy; a: AboutCopy }) => {
-  const s = c.studio;
-  const viz = [<OwnViz a={a} />, <SeatsViz a={a} />, <OrbitViz />, <LangViz />];
-  return (
-    <section
-      className="section section--elevated"
-      data-moment="line-carries-colour"
-      data-moment-opts='{"from": "base"}'
-      aria-labelledby="principles"
-    >
-      <div className="wrap">
-        <div className="section__head">
-          <h2 id="principles" className="h2">
-            {s.principlesH2}
-          </h2>
-        </div>
-        <ul className="principles2">
-          {s.principles.map((x, i) => (
-            <li key={x.t}>
-              {viz[i]}
-              <span className="principles2__n num">0{i + 1}</span>
-              <h3 className="h3">{x.t}</h3>
-              <p>{x.b}</p>
+      </motion.div>
+      <div className="founder__text">
+        <h2 className="founder__name" data-reveal="words">
+          <Words text={p.name} />
+        </h2>
+        <p className="founder__role">
+          <Br plus>{p.role}</Br>
+        </p>
+        <p className="lead" data-reveal="">
+          {p.p1}
+        </p>
+        <p data-reveal="">{p.p2}</p>
+        <ul className="tags" data-reveal="">
+          {a.focus[k].map((f, n) => (
+            <li key={f} style={{ ['--i' as string]: n }}>
+              <Br>{f}</Br>
             </li>
           ))}
         </ul>
       </div>
-    </section>
+    </article>
   );
-});
+}
 
-export function Studio({ c, a }: { c: SiteCopy; a: AboutCopy }) {
+export function Studio({ c, a, b }: { c: SiteCopy; a: AboutCopy; b: BrandCopy }) {
   const s = c.studio;
   return (
     <>
-      <header className="about-hero">
-        <div className="wrap about-hero__grid">
-          <div className="about-hero__copy" data-enter>
-            <p className="eyebrow">{a.label}</p>
-            <h1 className="h1 about-hero__h1">{s.h1}</h1>
-            <p className="lead">{s.lead}</p>
-            <Clocks a={a} />
-          </div>
-          <div className="about-hero__globe" data-enter-stage>
-            <Globe />
-          </div>
-        </div>
+      <PageHead word={b.giant.studio} kicker={a.label} title={s.h1} lead={s.lead} aside={<Clocks a={a} />} />
+
+      <section className="facts" aria-label={a.label}>
         <div className="wrap">
-          <ul className="factstrip" data-enter-group="">
-            {a.facts.map((f) => (
-              <li key={f.l}>
-                <b className="num">{f.v}</b>
-                <span>{f.l}</span>
+          <ul className="figs figs--line">
+            {a.facts.map((f, i) => (
+              <li key={f.l} className="fig" data-reveal="" style={{ ['--i' as string]: i }}>
+                <Counter value={f.v} className="fig__v" />
+                <span className="fig__l">{f.l}</span>
               </li>
             ))}
           </ul>
         </div>
-      </header>
+      </section>
 
-      <section className="section founders2" aria-label={c.home.foundersH2}>
+      <section className="founders" aria-label={c.home.foundersH2}>
         <div className="wrap">
-          {(['boris', 'danil'] as const).map((k, i) => {
-            const p = c.people[k];
-            return (
-              <article key={k} className={`founder${i % 2 ? ' founder--rev' : ''}`} data-scroll-var="">
-                <div className="founder__photo">
-                  <img
-                    src={`/img/${k}.jpg`}
-                    alt={p.alt}
-                    loading={k === 'boris' ? 'eager' : 'lazy'}
-                    decoding="async"
-                    style={{ objectPosition: k === 'boris' ? '50% 18%' : '50% 20%' }}
-                  />
-                  <span className="founder__scan" aria-hidden="true" />
-                  <span className="founder__tag" aria-hidden="true">
-                    {a.index[i]}
-                  </span>
-                </div>
-                <div className="founder__text">
-                  <span className="eyebrow">{a.index[i]}</span>
-                  <h2 className="h2">{p.name}</h2>
-                  <p className="lead">{p.p1}</p>
-                  <p>{p.p2}</p>
-                  <ul className="focus" data-enter-group="">
-                    {a.focus[k].map((f) => (
-                      <li key={f}>{f}</li>
-                    ))}
-                  </ul>
-                </div>
-              </article>
-            );
-          })}
+          <div className="shead">
+            <h2 className="h2" data-reveal="words">
+              <Words text={c.home.foundersH2} />
+            </h2>
+            <p className="lead" data-reveal="">
+              {c.home.foundersLead}
+            </p>
+          </div>
+          {(['boris', 'danil'] as const).map((k, i) => (
+            <Founder key={k} k={k} i={i} c={c} a={a} />
+          ))}
         </div>
       </section>
 
-      <Principles c={c} a={a} />
+      <section className="principles" aria-labelledby="principles-title">
+        <div className="wrap">
+          <div className="shead">
+            <h2 id="principles-title" className="h2" data-reveal="words">
+              <Words text={s.principlesH2} />
+            </h2>
+          </div>
+          <ul className="pcards pcards--4">
+            {s.principles.map((x, i) => (
+              <li key={x.t} className="pcard" data-reveal="" style={{ ['--i' as string]: i }}>
+                <span className="pcard__n num">0{i + 1}</span>
+                <h3 className="pcard__t">{x.t}</h3>
+                <p className="pcard__b">{x.b}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <SpinOnScroll className="principles__flower" turns={0.4}>
+          <Flower />
+        </SpinOnScroll>
+      </section>
     </>
   );
 }

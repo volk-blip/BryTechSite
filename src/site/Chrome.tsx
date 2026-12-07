@@ -1,39 +1,45 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowRight, Globe, Menu, Shield, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useScroll, useSpring, useTransform } from 'motion/react';
+import { ArrowUpRight, Shield } from 'lucide-react';
 import type { Language } from '../i18n/translations';
 import { COPY, CONTACTS, LANGS, Route } from './content';
+import { BRAND } from './brandCopy';
 import { href, INSTAGRAM_URL, TELEGRAM_URL, whatsappUrl } from './lib';
-import { Aurora } from './Visuals';
+import { Br, Mark, Star, Words } from './fx/parts';
+import { reducedMotion } from './fx/engine';
 
 const NAV_ROUTES: Route[] = ['systems', 'pricing', 'studio', 'contact'];
+type NavKey = 'systems' | 'pricing' | 'studio' | 'contact';
 
 export function Brand({ label }: { label: string }) {
   return (
     <a className="brand" href={href('home')} aria-label={label}>
-      <span className="brand__mark" aria-hidden="true">
-        <span />
-      </span>
-      BryTech
+      <Mark size={30} />
+      <span className="brand__word">BRYTECH</span>
     </a>
   );
 }
 
 function LangSelect({ lang, onChange, label }: { lang: Language; onChange: (l: Language) => void; label: string }) {
   return (
-    <label className="lang">
-      <Globe aria-hidden="true" />
-      <span className="sr-only" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
-        {label}
+    <label className="lang br">
+      <span className="br__in">
+        <select value={lang} onChange={(e) => onChange(e.target.value as Language)} aria-label={label}>
+          {LANGS.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.short}
+            </option>
+          ))}
+        </select>
       </span>
-      <select value={lang} onChange={(e) => onChange(e.target.value as Language)} aria-label={label}>
-        {LANGS.map((l) => (
-          <option key={l.id} value={l.id}>
-            {l.short}
-          </option>
-        ))}
-      </select>
     </label>
   );
+}
+
+function Progress() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 220, damping: 40, mass: 0.3 });
+  return <motion.div className="progress" style={{ scaleX }} aria-hidden="true" />;
 }
 
 export function SiteNav({
@@ -48,11 +54,24 @@ export function SiteNav({
   onClientArea: () => void;
 }) {
   const c = COPY[lang];
+  const b = BRAND[lang];
   const [open, setOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const last = useRef(0);
+  const menuBtn = useRef<HTMLButtonElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 8);
+      // hide while reading down, come back on the first scroll up
+      if (Math.abs(y - last.current) > 6) {
+        setHidden(y > last.current && y > 240);
+        last.current = y;
+      }
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -62,154 +81,219 @@ export function SiteNav({
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        menuBtn.current?.focus();
+      }
+    };
+    document.documentElement.classList.add('is-locked');
     window.addEventListener('keydown', onKey);
+    closeBtn.current?.focus();
     return () => {
-      document.body.style.overflow = '';
+      document.documentElement.classList.remove('is-locked');
       window.removeEventListener('keydown', onKey);
     };
   }, [open]);
 
-  const label = (r: Route) => c.nav[r as 'systems' | 'pricing' | 'studio' | 'contact'];
+  const label = (r: Route) => c.nav[r as NavKey];
 
   return (
     <>
-      <header className={`nav${scrolled ? ' is-scrolled' : ''}`}>
+      <Progress />
+      <header className={`nav${scrolled ? ' is-scrolled' : ''}${hidden && !open ? ' is-hidden' : ''}`}>
         <div className="wrap nav__in">
           <Brand label={c.nav.home} />
           <nav className="nav__links" aria-label="Main">
             {NAV_ROUTES.map((r) => (
-              <a key={r} href={href(r)} aria-current={route === r ? 'page' : undefined}>
-                {label(r)}
+              <a key={r} className="br br--link" href={href(r)} aria-current={route === r ? 'page' : undefined}>
+                <span className="br__in">{label(r)}</span>
               </a>
             ))}
           </nav>
           <div className="nav__actions">
             <LangSelect lang={lang} onChange={onLang} label={c.nav.language} />
-            <button type="button" className="btn btn--ghost btn--sm" onClick={onClientArea}>
-              {c.nav.clientArea}
+            <button type="button" className="br br--link nav__client" onClick={onClientArea}>
+              <span className="br__in">{c.nav.clientArea}</span>
             </button>
-            <a className="btn btn--primary btn--sm" href={href('pricing')}>
-              {c.actions.primary}
+            <a className="btn btn--ink btn--sm nav__cta" href={href('pricing')} data-magnetic="">
+              <span>{c.actions.primary}</span>
             </a>
             <button
+              ref={menuBtn}
               type="button"
-              className="menu-btn"
+              className="br br--link nav__menu"
               aria-expanded={open}
               aria-controls="site-menu"
               aria-label={c.nav.openMenu}
               onClick={() => setOpen(true)}
             >
-              <Menu aria-hidden="true" />
+              <span className="br__plus">+</span>
+              <span className="br__in">{b.menu}</span>
             </button>
           </div>
         </div>
       </header>
 
-      {open && (
-        <div className="sheet" id="site-menu" role="dialog" aria-modal="true" aria-label={c.nav.openMenu}>
-          <div className="sheet__top">
-            <Brand label={c.nav.home} />
-            <button type="button" className="menu-btn" aria-label={c.nav.closeMenu} onClick={() => setOpen(false)}>
-              <X aria-hidden="true" />
-            </button>
-          </div>
-          <nav className="sheet__links" aria-label="Main">
-            {NAV_ROUTES.map((r) => (
-              <a key={r} href={href(r)} aria-current={route === r ? 'page' : undefined}>
-                {label(r)}
-              </a>
+      <div
+        className={`menu${open ? ' is-open' : ''}`}
+        id="site-menu"
+        role="dialog"
+        aria-modal="true"
+        aria-label={b.menu}
+        aria-hidden={!open}
+        data-lenis-prevent=""
+        inert={!open ? true : undefined}
+      >
+        <div className="wrap menu__top">
+          <Brand label={c.nav.home} />
+          <button ref={closeBtn} type="button" className="br br--link" aria-label={c.nav.closeMenu} onClick={() => setOpen(false)}>
+            <span className="br__plus">×</span>
+            <span className="br__in">{b.close}</span>
+          </button>
+        </div>
+        <nav className="wrap menu__links" aria-label="Main">
+          {[('home' as Route), ...NAV_ROUTES].map((r, i) => (
+            <a key={r} href={href(r)} aria-current={route === r ? 'page' : undefined} style={{ ['--i' as string]: i }}>
+              <span className="menu__n num">0{i + 1}</span>
+              <span className="menu__w">{r === 'home' ? 'BryTech' : label(r)}</span>
+            </a>
+          ))}
+        </nav>
+        <div className="wrap menu__foot">
+          <div className="menu__langs" role="group" aria-label={c.nav.language}>
+            {LANGS.map((l) => (
+              <button key={l.id} type="button" className="br br--link" aria-pressed={lang === l.id} onClick={() => onLang(l.id)}>
+                <span className="br__in">{l.label}</span>
+              </button>
             ))}
-          </nav>
-          <div className="sheet__foot">
-            <div className="sheet__langs" role="group" aria-label={c.nav.language}>
-              {LANGS.map((l) => (
-                <button key={l.id} type="button" className="chip" aria-pressed={lang === l.id} onClick={() => onLang(l.id)}>
-                  {l.label}
-                </button>
-              ))}
-            </div>
+          </div>
+          <div className="menu__acts">
             <button
               type="button"
-              className="btn btn--quiet btn--block"
+              className="btn btn--line"
               onClick={() => {
                 setOpen(false);
                 onClientArea();
               }}
             >
-              {c.nav.clientArea}
+              <span>{c.nav.clientArea}</span>
             </button>
-            <a className="btn btn--primary btn--block" href={href('pricing')}>
-              {c.actions.primary}
+            <a className="btn btn--ink" href={href('pricing')}>
+              <span>{c.actions.primary}</span>
             </a>
           </div>
         </div>
-      )}
+        <Star className="menu__star" />
+      </div>
     </>
   );
 }
 
-export function SiteFooter({ lang, onAdmin }: { lang: Language; onAdmin: () => void }) {
-  const c = COPY[lang];
+/** BRYTECH across the full width; each letter rises at its own pace as the footer arrives. */
+function FootWord() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] });
+  const letters = 'BRYTECH'.split('');
   return (
-    <footer className="closing">
-      <div className="wrap">
-        <div className="closing__cta">
-          <Aurora variant="close" />
-          <h2 className="display">{c.close.h2}</h2>
-          <p className="lead">{c.close.lead}</p>
-          <div className="closing__actions">
-            <a className="btn btn--primary" href={href('pricing')}>
-              {c.actions.primary}
-              <ArrowRight className="flip" aria-hidden="true" />
+    <div ref={ref} className="footword" aria-hidden="true">
+      {letters.map((ch, i) => (
+        <FootLetter key={i} ch={ch} i={i} p={scrollYProgress} />
+      ))}
+    </div>
+  );
+}
+
+function FootLetter({ ch, i, p }: { ch: string; i: number; p: ReturnType<typeof useScroll>['scrollYProgress'] }) {
+  const start = 0.05 + i * 0.07;
+  const y = useTransform(p, [start, Math.min(1, start + 0.45)], ['85%', '0%']);
+  return (
+    <motion.span className="footword__ch" style={{ y: reducedMotion() ? 0 : y }}>
+      {ch}
+    </motion.span>
+  );
+}
+
+export function SiteFooter({ lang, onAdmin, onClientArea }: { lang: Language; onAdmin: () => void; onClientArea: () => void }) {
+  const c = COPY[lang];
+  const b = BRAND[lang];
+  return (
+    <footer className="foot">
+      <section className="close" aria-labelledby="close-title">
+        <div className="wrap close__in">
+          <h2 id="close-title" className="close__h" data-reveal="words">
+            <Words text={c.close.h2} />
+          </h2>
+          <p className="close__lead" data-reveal="">
+            {c.close.lead}
+          </p>
+          <div className="close__acts" data-reveal="">
+            <a className="btn btn--yellow btn--lg" href={href('pricing')} data-magnetic="">
+              <span>{c.actions.primary}</span>
+              <ArrowUpRight className="flip" aria-hidden="true" />
             </a>
-            <a className="btn btn--quiet" href={href('contact')}>
-              {c.actions.secondary}
+            <a className="btn btn--line btn--lg" href={href('contact')}>
+              <span>{c.actions.secondary}</span>
             </a>
           </div>
         </div>
+      </section>
 
-        <div className="foot">
-          <div className="foot__col">
-            <Brand label={c.nav.home} />
-            <p style={{ margin: '8px 0 0', maxWidth: '36ch' }}>{c.footer.tagline}</p>
-          </div>
-          <div className="foot__col">
-            <h3>{c.footer.pages}</h3>
-            {NAV_ROUTES.map((r) => (
-              <a key={r} className="link" href={href(r)}>
-                {c.nav[r as 'systems' | 'pricing' | 'studio' | 'contact']}
-              </a>
-            ))}
-          </div>
-          <div className="foot__col">
-            <h3>{c.footer.follow}</h3>
-            <a className="link" href={whatsappUrl('')} target="_blank" rel="noopener noreferrer">
-              WhatsApp
+      <div className="wrap foot__grid">
+        <div className="foot__col">
+          <h3 className="foot__h">{b.footer.menu}</h3>
+          <a className="ulink" href={href('home')}>
+            BryTech
+          </a>
+          {NAV_ROUTES.map((r) => (
+            <a key={r} className="ulink" href={href(r)}>
+              {c.nav[r as NavKey]}
             </a>
-            <a className="link" href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
-              Telegram
-            </a>
-            <a className="link" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
-              Instagram
-            </a>
-          </div>
+          ))}
         </div>
-
-        <div className="foot__legal">
-          <span>© {new Date().getFullYear()} BryTech · {CONTACTS.whatsappDisplay}</span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-            <a className="link" href={href('credits')}>
-              {c.footer.credits}
-            </a>
-            <span>{c.footer.trademarks}</span>
-            <button type="button" className="admin-btn" onClick={onAdmin} aria-label={c.footer.admin} title={c.footer.admin}>
-              <Shield aria-hidden="true" />
-            </button>
-          </span>
+        <div className="foot__col">
+          <h3 className="foot__h">{b.footer.social}</h3>
+          <a className="ulink" href={whatsappUrl('')} target="_blank" rel="noopener noreferrer">
+            WhatsApp
+          </a>
+          <a className="ulink" href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
+            Telegram
+          </a>
+          <a className="ulink" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+            Instagram
+          </a>
+        </div>
+        <div className="foot__col foot__col--text">
+          <p>{c.footer.tagline}</p>
+          <p>{b.footer.hello}</p>
+          <a className="ulink" href={whatsappUrl('')} target="_blank" rel="noopener noreferrer" dir="ltr">
+            {CONTACTS.whatsappDisplay}
+          </a>
         </div>
       </div>
+
+      <div className="wrap">
+        <FootWord />
+      </div>
+
+      <div className="wrap foot__bar">
+        <span className="foot__line">
+          <Br plus>{b.footer.line}</Br> <Br>{`© ${new Date().getFullYear()}`}</Br>
+        </span>
+        <span className="foot__line">
+          <a className="br br--link" href={href('credits')}>
+            <span className="br__in">{c.footer.credits}</span>
+          </a>
+          <button type="button" className="br br--link" onClick={onClientArea}>
+            <span className="br__plus">+</span>
+            <span className="br__in">{c.nav.clientArea}</span>
+          </button>
+          <button type="button" className="admin-btn" onClick={onAdmin} aria-label={c.footer.admin} title={c.footer.admin}>
+            <Shield aria-hidden="true" />
+          </button>
+        </span>
+      </div>
+      <p className="wrap foot__tm">{c.footer.trademarks}</p>
     </footer>
   );
 }

@@ -1,288 +1,480 @@
-import React, { memo, useEffect, useRef } from 'react';
-import { ArrowRight } from 'lucide-react';
-import type { SiteCopy, PartId } from '../content';
+import React, { useRef, useState } from 'react';
+import { motion, MotionValue, useMotionValueEvent, useScroll, useTransform } from 'motion/react';
+import { ArrowUpRight } from 'lucide-react';
+import type { Language } from '../../i18n/translations';
+import type { PartId, SiteCopy } from '../content';
 import { PARTS } from '../content';
 import type { JourneyCopy } from '../journey';
 import type { HomeCopy } from '../homeCopy';
-import { href } from '../lib';
-import {
-  Aurora,
-  BotLoop,
-  BuildWindow,
-  Diagram,
-  FloatChips,
-  OwnWindow,
-  PartFragment,
-  ProductFrame,
-  Scaled,
-  WorkflowMap,
-} from '../Visuals';
-import { ParticleHero } from '../fx/ParticleHero';
-import { PartsAssembly } from '../fx/PartsAssembly';
-import { Dashboard, LiveOps } from '../fx/SystemMocks';
-import type { MockCopy } from '../mockCopy';
+import type { BrandCopy } from '../brandCopy';
+import { formatUsd, href } from '../lib';
+import { Phone, Screen } from '../phone';
+import { Br, Bubble, Counter, Flower, GiantWord, SpinOnScroll, Star, Ticker, VelocityMarquee, Words } from '../fx/parts';
+import { reducedMotion, scrollToY } from '../fx/engine';
 
 /*
-  Home — page plan (taste-skill, kind: software; the client asked for more colour and motion)
-  1 hero        collage over a living aurora: words left, the system window right, bot loop + floating notifications
-  2 #system     big scene powers-of-ten-pullback: the camera pulls back from the system's screen to the device
-  3 #parts      the Assembly: six parts float in 3D and lock into one system as the visitor scrolls
-  4 #process    moment pinned-chapters: three steps hold on screen, drawn windows change per step
-  5 #leads      gradient-mesh frame (magenta/indigo) holding a pulsing fan-in diagram: every lead into one CRM
-  6 #figures    moment counter-rolls: four real figures roll like an odometer
-  close         footer.closing over the aurora
-  Founder photographs live on the About page only (client's request).
+  Home — page plan (kind: software studio; the brief: the Dribbble "WaveAI" look, Sora, lots of scroll motion)
+  1 hero      giant SYSTEMS, the phone over it (today's schedule), the yellow panel with the H1 and Get your price
+  2 builds    "What BryTech builds": words rise from masks, lines draw out to two pill buttons, tickers top and bottom
+  3 stage     pinned grey stage: the phone walks through the six parts as you scroll, 01–06
+  4 process   three numbered cards rise in at different speeds
+  5 leads     five channel chips fly in and land on one CRM
+  6 figures   yellow band, four counters
+  7 built-for photographs open from a slit, the trades marquee runs with the scroll
 */
 
-type Props = { c: SiteCopy; j: JourneyCopy; hc: HomeCopy; m: MockCopy };
+type Props = { c: SiteCopy; j: JourneyCopy; hc: HomeCopy; b: BrandCopy; lang: Language };
 
-const TONE: Record<PartId, string> = {
-  website: 'coral',
-  booking: 'amber',
-  crm: 'indigo',
-  bots: 'teal',
-  portal: 'sky',
-  finance: 'magenta',
-};
+const ORDER: PartId[] = ['website', 'booking', 'crm', 'bots', 'portal', 'finance'];
 
-/* giant outlined words drifting behind the hero; a light that follows the pointer fills them */
-function BgType({ rows }: { rows: string[][] }) {
-  const layer = (fill: boolean) => (
-    <div className={`bgtype__layer${fill ? ' bgtype__layer--fill' : ''}`}>
-      {rows.map((r, i) => (
-        <div key={i} className={`bgtype__row bgtype__row--${i}`}>
-          <div className="bgtype__track">
-            {[...r, ...r, ...r].map((w, k) => (
-              <span key={k}>{w}</span>
-            ))}
+const still = reducedMotion();
+
+/* ---------------------------------------------------------------- 1 hero */
+
+function Hero({ c, b, lang }: Props) {
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end start'] });
+  const wordY = useTransform(p, [0, 1], ['0%', '-55%']);
+  const phoneY = useTransform(p, [0, 1], [0, -220]);
+  const phoneScale = useTransform(p, [0, 1], [1, 1.12]);
+  const clip = useTransform(p, [0, 0.8], ['inset(0% 0% 0% 0% round 32px)', 'inset(10% 5% 0% 5% round 56px)']);
+  const textY = useTransform(p, [0, 1], [0, 120]);
+  const names = ORDER.map((id) => c.parts[id].name);
+
+  return (
+    <section ref={ref} className="hero" aria-labelledby="hero-title">
+      <div className="wrap hero__wrap">
+        <motion.div className="hero__word" style={still ? undefined : { y: wordY }}>
+          <GiantWord word={b.giant.home} />
+        </motion.div>
+
+        <motion.div className="hero__panel" style={still ? undefined : { clipPath: clip }}>
+          <div className="hero__edge hero__edge--start" aria-hidden="true">
+            <Ticker items={[...names, b.heroCities]} speed={36} className="ticker--v" />
+          </div>
+          <div className="hero__edge hero__edge--end" aria-hidden="true">
+            <Ticker items={[...names, b.heroCities]} speed={36} reverse className="ticker--v" />
+          </div>
+
+          <motion.div className="hero__text" style={still ? undefined : { y: textY }}>
+            <div className="hero__start">
+              <p className="hero__kicker enter" style={{ ['--e' as string]: 5 }}>
+                <Br plus>{b.heroKicker}</Br>
+              </p>
+              <h1 id="hero-title" className="hero__h1 enter" style={{ ['--e' as string]: 6 }}>
+                {b.heroH1}
+              </h1>
+              <div className="hero__acts enter" style={{ ['--e' as string]: 7 }}>
+                <a className="btn btn--ink btn--lg" href={href('pricing')} data-magnetic="">
+                  <span>{c.actions.primary}</span>
+                  <ArrowUpRight className="flip" aria-hidden="true" />
+                </a>
+                <a className="btn btn--line btn--lg" href={href('contact')}>
+                  <span>{c.actions.secondary}</span>
+                </a>
+              </div>
+            </div>
+            <div className="hero__end">
+              <p className="hero__lead enter" style={{ ['--e' as string]: 8 }}>
+                {c.home.lead}
+              </p>
+              <ul className="hero__facts">
+                {c.home.facts.map((f, i) => (
+                  <li key={f} className="enter" style={{ ['--e' as string]: 9 + i * 0.5 }}>
+                    <Br plus={i % 2 === 0}>{f}</Br>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </motion.div>
+        </motion.div>
+
+        <motion.div className="hero__phone" style={still ? undefined : { y: phoneY, scale: phoneScale }}>
+          <Phone className="phone--rise">
+            <Screen id="today" c={c} lang={lang} />
+          </Phone>
+        </motion.div>
+
+        <SpinOnScroll className="hero__sticker hero__sticker--bubble" turns={-0.2}>
+          <Bubble className="pop" />
+        </SpinOnScroll>
+        <SpinOnScroll className="hero__sticker hero__sticker--flower" turns={0.35}>
+          <Flower className="pop pop--2" />
+        </SpinOnScroll>
+        <SpinOnScroll className="hero__sticker hero__sticker--star" turns={0.6}>
+          <Star className="pop pop--3" />
+        </SpinOnScroll>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------- 2 builds */
+
+function Builds({ c, b }: Props) {
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'center center'] });
+  const lineA = useTransform(p, [0.35, 0.95], [0, 1]);
+  const lineB = useTransform(p, [0.45, 1], [0, 1]);
+  const names = ORDER.map((id) => c.parts[id].name);
+
+  return (
+    <section ref={ref} className="builds" aria-labelledby="builds-title">
+      <Ticker items={names} speed={48} className="builds__ticker" />
+      <h2 id="builds-title" className="sr-only">
+        {b.builds.what} {b.builds.brand} {b.builds.does}
+      </h2>
+      <div className="wrap builds__grid" data-reveal="words" aria-hidden="true">
+        <span className="builds__side builds__side--r1">{b.builds.left}</span>
+        <span className="builds__word builds__word--1">
+          <Words text={b.builds.what} />
+        </span>
+        <div className="builds__rail builds__rail--end">
+          <motion.i className="builds__line" style={{ scaleX: still ? 1 : lineA }} />
+          <a className="btn btn--ink btn--pill" href={href('systems')} tabIndex={-1} data-magnetic="">
+            <span>{b.builds.parts}</span>
+          </a>
+        </div>
+
+        <span className="builds__word builds__word--2 is-red">
+          <Words text={b.builds.brand} base={1} />
+        </span>
+
+        <span className="builds__ast">*</span>
+        <span className="builds__word builds__word--3">
+          <span className="builds__paren">(</span>
+          <span className="builds__card">
+            <img src="/icons/whatsapp.svg" alt="" width={56} height={56} />
+            <img src="/icons/telegram.svg" alt="" width={56} height={56} />
+            <img src="/icons/instagram.svg" alt="" width={56} height={56} />
+            <img src="/icons/stripe.svg" alt="" width={56} height={56} />
+          </span>
+          <span className="builds__paren">)</span>
+        </span>
+        <span className="builds__side builds__side--r3">{b.builds.right}</span>
+
+        <div className="builds__rail builds__rail--start">
+          <motion.i className="builds__line builds__line--start" style={{ scaleX: still ? 1 : lineB }} />
+          <a className="btn btn--ink btn--pill" href={href('pricing')} tabIndex={-1} data-magnetic="">
+            <span>{c.actions.primary}</span>
+          </a>
+        </div>
+        <span className="builds__word builds__word--4">
+          <Words text={b.builds.does} base={3} />
+        </span>
+      </div>
+      {/* the two pills are decorative copies; these are the real, focusable links */}
+      <div className="wrap builds__links sr-focus">
+        <a className="ulink" href={href('systems')}>
+          {b.builds.parts}
+        </a>
+        <a className="ulink" href={href('pricing')}>
+          {c.actions.primary}
+        </a>
+      </div>
+      <Ticker items={names} speed={48} reverse className="builds__ticker" />
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------- 3 stage */
+
+function Stage({ c, b, lang }: Props) {
+  const ref = useRef<HTMLElement>(null);
+  const [idx, setIdx] = useState(0);
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  useMotionValueEvent(p, 'change', (v) => setIdx(Math.max(0, Math.min(ORDER.length - 1, Math.floor(v * ORDER.length)))));
+  const fill = useTransform(p, [0, 1], [0, 1]);
+
+  const goTo = (i: number) => {
+    const el = ref.current;
+    if (!el) return;
+    const total = el.offsetHeight - window.innerHeight;
+    const y = el.getBoundingClientRect().top + window.scrollY + total * ((i + 0.5) / ORDER.length);
+    scrollToY(y);
+  };
+
+  const id = ORDER[idx];
+  const part = PARTS.find((x) => x.id === id)!;
+  const pc = c.parts[id];
+
+  return (
+    <section ref={ref} className="stage" id="parts" aria-labelledby="stage-title" style={{ ['--n' as string]: ORDER.length }}>
+      <div className="stage__sticky">
+        <div className="wrap stage__wrap">
+          <div className="stage__box">
+            <header className="stage__head">
+              <h2 id="stage-title" className="stage__h2">
+                {c.home.partsH2}
+              </h2>
+              <p className="stage__lead">{c.home.partsLead}</p>
+            </header>
+
+            <div className="stage__info" aria-live="polite">
+              <p className="stage__count num">
+                <Br>
+                  {b.stage.label} {String(idx + 1).padStart(2, '0')} / {String(ORDER.length).padStart(2, '0')}
+                </Br>
+              </p>
+              <div key={id} className="stage__swap">
+                <h3 className="stage__name">{pc.name}</h3>
+                <p className="stage__title">{pc.title}</p>
+                <p className="stage__body">{pc.body}</p>
+                <p className="stage__price">
+                  <span>{b.stage.from}</span> <b className="num">{formatUsd(part.priceUsd)}</b>
+                  <span className="num">
+                    · {part.days} {c.systems.days}
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            <div className="stage__phone">
+              <Phone>
+                {ORDER.map((sid, i) => (
+                  <div key={sid} className={`stage__screen${i === idx ? ' is-on' : i < idx ? ' is-past' : ''}`}>
+                    <Screen id={sid} c={c} lang={lang} />
+                  </div>
+                ))}
+              </Phone>
+              <span className="stage__blob stage__blob--a" aria-hidden="true" />
+              <span className="stage__blob stage__blob--b" aria-hidden="true" />
+            </div>
+
+            <div className="stage__index">
+              <div className="stage__rail" aria-hidden="true">
+                <motion.i style={{ scaleY: fill }} />
+              </div>
+              <ol>
+                {ORDER.map((pid, i) => (
+                  <li key={pid}>
+                    <button type="button" className={i === idx ? 'is-on' : ''} aria-current={i === idx ? 'step' : undefined} onClick={() => goTo(i)}>
+                      <span className="num">0{i + 1}</span>
+                      {c.parts[pid].name}
+                    </button>
+                  </li>
+                ))}
+              </ol>
+              <p className="stage__hint">{b.stage.scroll}</p>
+            </div>
           </div>
         </div>
-      ))}
-    </div>
-  );
-  return (
-    <div className="bgtype" aria-hidden="true">
-      {layer(false)}
-      {layer(true)}
-    </div>
+      </div>
+    </section>
   );
 }
 
-/* the hero's pointer position, for the light over the giant words */
-function useHeroPointer(ref: React.RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || window.matchMedia('(pointer: coarse)').matches) return;
-    let raf = 0;
-    let x = 0, y = 0;
-    const on = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect();
-      x = e.clientX - r.left;
-      y = e.clientY - r.top;
-      if (!raf)
-        raf = requestAnimationFrame(() => {
-          raf = 0;
-          el.style.setProperty('--mx', `${x}px`);
-          el.style.setProperty('--my', `${y}px`);
-          el.classList.add('has-pointer');
-        });
-    };
-    el.addEventListener('pointermove', on, { passive: true });
-    return () => {
-      el.removeEventListener('pointermove', on);
-      cancelAnimationFrame(raf);
-    };
-  }, [ref]);
+/* ---------------------------------------------------------------- 4 process */
+
+function ProcessCard({ i, s, p }: { i: number; s: { t: string; b: string }; p: MotionValue<number> }) {
+  const y = useTransform(p, [0, 1], [160 + i * 90, 0]);
+  const r = useTransform(p, [0, 1], [i === 1 ? 0 : i === 0 ? -3 : 3, 0]);
+  return (
+    <motion.li className="pcard" style={still ? undefined : { y, rotate: r }}>
+      <span className="pcard__n num">0{i + 1}</span>
+      <h3 className="pcard__t">{s.t}</h3>
+      <p className="pcard__b">{s.b}</p>
+    </motion.li>
+  );
 }
 
-
-const Silk = memo(() => (
-  <div
-    className="hero__silk"
-    aria-hidden="true"
-    data-fx="silk-folds"
-    data-fx-seed="19"
-    data-fx-palette='{"bg":"#14121f","surface":"#1d1a2e","accent":"#6b2c5c","ink":"#ffffff","muted":"#8e8da0"}'
-    data-fx-params='{"tone":1,"scale":1.15,"folds":0.75,"sheen":0.75,"speed":0.09,"angle":28,"calm":0.65,"calmX":0.22,"calmY":0.5}'
-  />
-));
-
-const Hero = ({ c, j, hc, m }: Props) => {
-  const ref = useRef<HTMLElement>(null);
-  useHeroPointer(ref);
-  const words = c.home.lead.split(' ');
-  const pills = j.proof.split(' · ');
-  const partNames = (['website', 'booking', 'crm', 'bots', 'portal', 'finance'] as PartId[]).map((id) => c.parts[id].name);
-  const rows = [partNames, ['WhatsApp', 'Telegram', 'Instagram', 'Stripe', 'Google Sheets', m.company]];
+function Process({ c }: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'start 0.35'] });
   return (
-    <section ref={ref} className="hero hero--collage hero--aurora hero--type" aria-labelledby="hero-title">
-      <Silk />
-      <Aurora variant="hero" />
-      <BgType rows={rows} />
-      <div className="hero__beam" aria-hidden="true" />
-      <ParticleHero targetId="hero-title" runKey={j.heroH1a} />
-      <div className="wrap hero__grid">
-        <div className="hero__copy" data-enter>
-          <h1 id="hero-title" className="display display--hero is-assembling">
-            {j.heroH1a} <span className="grad">{j.heroH1b}</span>
-          </h1>
-          <p className="lead lead--words">
-            {words.map((w, i) => (
-              <span key={i} style={{ ['--i' as string]: i }}>
-                {w}{' '}
-              </span>
-            ))}
+    <section className="process" aria-labelledby="process-title">
+      <div className="wrap">
+        <div className="shead">
+          <h2 id="process-title" className="h2" data-reveal="words">
+            <Words text={c.home.processH2} />
+          </h2>
+          <p className="lead" data-reveal="">
+            {c.home.processLead}
           </p>
-          <div className="hero__actions">
-            <a className="btn btn--primary" href={href('pricing')}>
-              {c.actions.primary}
-              <ArrowRight className="flip" aria-hidden="true" />
-            </a>
-            <a className="btn btn--quiet" href={href('contact')}>
-              {c.actions.secondary}
-            </a>
+        </div>
+        <div ref={ref}>
+          <ol className="pcards">
+            {c.home.steps.map((s, i) => (
+              <ProcessCard key={s.t} i={i} s={s} p={p} />
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------- 5 leads */
+
+const SCATTER = [
+  { x: -320, y: 150, r: -16 },
+  { x: -150, y: 260, r: 12 },
+  { x: 20, y: 120, r: -8 },
+  { x: 190, y: 280, r: 18 },
+  { x: 340, y: 170, r: -12 },
+];
+
+function Chip({ i, p, label, sub, icon }: { i: number; p: MotionValue<number>; label: string; sub: string; icon: string }) {
+  const s = SCATTER[i % SCATTER.length];
+  const x = useTransform(p, [0, 0.8], [s.x, 0]);
+  const y = useTransform(p, [0, 0.8], [s.y, 0]);
+  const rotate = useTransform(p, [0, 0.8], [s.r, 0]);
+  return (
+    <motion.li className="chip" style={still ? undefined : { x, y, rotate }}>
+      <img src={icon} alt="" width={28} height={28} className={icon.includes('ui-') ? 'chip__ui' : ''} />
+      <span>
+        <b>{label}</b>
+        <small>{sub}</small>
+      </span>
+    </motion.li>
+  );
+}
+
+function Leads({ hc, b }: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start 0.95', 'center 0.6'] });
+  const draw = useTransform(p, [0.7, 1], [0, 1]);
+  const pop = useTransform(p, [0.75, 1], [0.85, 1]);
+  const icons = ['/icons/ui-globe.svg', '/icons/instagram.svg', '/icons/whatsapp.svg', '/icons/telegram.svg', '/icons/ui-phone.svg'];
+  return (
+    <section className="leads" aria-labelledby="leads-title">
+      <div className="wrap">
+        <div className="shead">
+          <h2 id="leads-title" className="h2" data-reveal="words">
+            <Words text={hc.leads.h2} />
+          </h2>
+          <p className="lead" data-reveal="">
+            {hc.leads.lead}
+          </p>
+        </div>
+        <div ref={ref} className="leads__field" role="img" aria-label={hc.leads.alt}>
+          <ul className="leads__chips" aria-hidden="true">
+            {hc.leads.sources.map((s, i) => (
+              <Chip key={s.label} i={i} p={p} label={s.label} sub={s.sub} icon={icons[i]} />
+            ))}
+          </ul>
+          <svg className="leads__wires" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
+            {[100, 300, 500, 700, 900].map((x) => (
+              <motion.path
+                key={x}
+                d={`M${x} 0 C ${x} 70, 500 50, 500 120`}
+                pathLength={1}
+                style={still ? undefined : { pathLength: draw }}
+              />
+            ))}
+          </svg>
+          <motion.div className="leads__crm" style={still ? undefined : { scale: pop }} aria-hidden="true">
+            <img src="/icons/ui-inbox.svg" alt="" width={28} height={28} />
+            {hc.leads.target}
+            <span className="live-dot" />
+          </motion.div>
+          <div className="leads__team" aria-hidden="true">
+            <span className="leads__drop" />
+            <span className="leads__teampill">
+              <img src="/icons/ui-users.svg" alt="" width={22} height={22} />
+              {b.team}
+            </span>
           </div>
-          <ul className="hero__pills">
-            {pills.map((p, i) => (
-              <li key={p} style={{ ['--i' as string]: i }}>
-                <i aria-hidden="true" />
-                {p}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------- 6 figures */
+
+function Figures({ hc }: Props) {
+  return (
+    <section className="figures" aria-labelledby="figures-title">
+      <div className="wrap">
+        <h2 id="figures-title" className="h2" data-reveal="words">
+          <Words text={hc.figures.h2} />
+        </h2>
+        <ul className="figs">
+          {hc.figures.items.map((f, i) => (
+            <li key={f.l} className="fig" data-reveal="" style={{ ['--i' as string]: i }}>
+              <Counter value={f.v} className="fig__v" />
+              <span className="fig__l">{f.l}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <SpinOnScroll className="figures__star" turns={0.5}>
+        <Star />
+      </SpinOnScroll>
+      <SpinOnScroll className="figures__flower" turns={-0.3}>
+        <Flower />
+      </SpinOnScroll>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------- 7 built for */
+
+function Slit({ src, alt, w, h, pos }: { src: string; alt: string; w: number; h: number; pos?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'center center'] });
+  const clip = useTransform(p, [0, 1], ['inset(46% 0% 46% 0% round 24px)', 'inset(0% 0% 0% 0% round 24px)']);
+  const scale = useTransform(p, [0, 1], [1.3, 1]);
+  return (
+    <motion.div ref={ref} className="slit" style={still ? undefined : { clipPath: clip }}>
+      <motion.img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        width={w}
+        height={h}
+        style={{ objectPosition: pos, ...(still ? {} : { scale }) }}
+      />
+    </motion.div>
+  );
+}
+
+function BuiltFor({ c, j }: Props) {
+  const s = c.systems;
+  return (
+    <section className="built" aria-labelledby="built-title">
+      <div className="wrap built__grid">
+        <div className="built__text">
+          <h2 id="built-title" className="h2" data-reveal="words">
+            <Words text={s.builtForH2} />
+          </h2>
+          <p className="lead" data-reveal="">
+            {s.builtForLead}
+          </p>
+          <ul className="tags" data-reveal="">
+            {s.builtForList.map((x, i) => (
+              <li key={x} style={{ ['--i' as string]: i }}>
+                <Br plus={i % 2 === 0}>{x}</Br>
               </li>
             ))}
           </ul>
-        </div>
-        <div className="hframe hframe--glass hframe--ops" data-enter-stage>
-          <LiveOps c={c} m={m} />
-        </div>
-      </div>
-    </section>
-  );
-};
-
-/* Static: the scene and the moments rewrite their own DOM, so React never re-renders them. */
-const SystemScene = memo(({ c, j, m }: { c: SiteCopy; j: JourneyCopy; m: MockCopy }) => (
-  <section
-    className="sc"
-    id="system"
-    data-big-scene="powers-of-ten-pullback"
-    data-big-scene-opts='{"hold":1}'
-    style={{ ['--h' as string]: 1 }}
-    aria-labelledby="pb-h"
-  >
-    <div className="sc__stage">
-      <div className="pb__ground" aria-hidden="true" />
-      <div className="pb__copy">
-        <p className="t-label">{j.scene.label}</p>
-        <h2 id="pb-h">{j.scene.h2}</h2>
-        <p>{j.scene.p}</p>
-        <div className="btn-row">
-          <a className="btn btn--quiet" href={href('systems')}>
-            {j.scene.action}
-            <ArrowRight className="flip" aria-hidden="true" />
+          <a className="btn btn--ink" href={href('systems')} data-magnetic="">
+            <span>{c.nav.systems}</span>
+            <ArrowUpRight className="flip" aria-hidden="true" />
           </a>
         </div>
-      </div>
-      <div className="pb__device">
-        <div className="pb__screen">
-          <Scaled w={1280} h={800}>
-            <Dashboard c={c} m={m} />
-          </Scaled>
+        <div className="built__photos">
+          <Slit src="/img/clinic.jpg" alt={s.clinicAlt} w={960} h={1438} />
+          <Slit src="/img/salon.jpg" alt={s.salonAlt} w={960} h={540} pos="35% 50%" />
         </div>
       </div>
-    </div>
-  </section>
-));
-
-const Process = memo(({ c, j, hc }: Props) => (
-  <section className="section section--elevated" id="process" data-moment="pinned-chapters" aria-labelledby="process-title">
-    <div className="wrap mo-pc__grid">
-      <div className="mo-pc__text">
-        <h2 id="process-title" className="h2">
-          {c.home.processH2}
-        </h2>
-        <ol className="mo-pc__steps">
-          {c.home.steps.map((s, i) => (
-            <li key={s.t} className="mo-pc__step">
-              <h3>{s.t}</h3>
-              <p>{s.b}</p>
-              <figure className={`mo-pc__visual mo-pc__visual--lit mo-pc__visual--t${i + 1}`}>
-                {i === 0 && <WorkflowMap title={hc.map.title} steps={hc.map.steps} />}
-                {i === 1 && <BuildWindow c={c} j={j} />}
-                {i === 2 && <OwnWindow j={j} />}
-              </figure>
-            </li>
-          ))}
-        </ol>
-      </div>
-      <div className="mo-pc__visuals frame" />
-    </div>
-  </section>
-));
-
-const Leads = memo(({ hc }: { hc: HomeCopy }) => {
-  const icons = ['ui:globe', 'instagram', 'whatsapp', 'telegram', 'ui:phone'];
-  const spec = {
-    layout: 'fanin',
-    alt: hc.leads.alt,
-    sources: hc.leads.sources.map((s, i) => ({ label: s.label, sub: s.sub, icon: icons[i] })),
-    target: { label: hc.leads.target, icon: 'ui:inbox' },
-    then: { label: hc.leads.then, icon: 'ui:users', meta: 'live' },
-    motion: { cycle: 3.4 },
-    phoneLoop: true,
-  };
-  return (
-    <section className="section" id="leads" aria-labelledby="leads-title">
-      <div className="wrap">
-        <div className="section__head">
-          <h2 id="leads-title" className="h2">
-            {hc.leads.h2}
-          </h2>
-          <p className="lead">{hc.leads.lead}</p>
-        </div>
-        <div
-          className="vframe vframe--wide"
-          data-fx="gradient-mesh"
-          data-fx-seed="58"
-          data-fx-palette='{"bg":"#170f22","surface":"#2a1f52","muted":"#6b5cff","accent":"#ff3d8b","ink":"#ffb8a8"}'
-          data-fx-params='{"speed":0.07,"tint":0.55,"calm":0.55,"calmX":0.5,"calmY":0.5,"softness":0.6}'
-        >
-          <Diagram spec={spec} />
-        </div>
-      </div>
+      <VelocityMarquee items={j.trades} className="built__marquee" />
     </section>
   );
-});
+}
 
-const Figures = memo(({ hc }: { hc: HomeCopy }) => (
-  <section className="section figures" id="figures" aria-labelledby="figures-title">
-    <div className="wrap">
-      <h2 id="figures-title" className="h2">
-        {hc.figures.h2}
-      </h2>
-      <div className="figs" data-moment="counter-rolls" data-moment-opts='{"duration": 1600, "stagger": 120}'>
-        {hc.figures.items.map((f) => (
-          <div key={f.l} className="fig">
-            <p className="t-stat">{f.v}</p>
-            <p className="fig__l">{f.l}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-));
-
-export function Home({ c, j, hc, m }: Props) {
-  const h = c.home;
+export function Home(props: Props) {
   return (
     <>
-      <Hero c={c} j={j} hc={hc} m={m} />
-      <SystemScene c={c} j={j} m={m} />
-
-      <PartsAssembly c={c} hc={hc} />
-
-      <Process c={c} j={j} hc={hc} m={m} />
-      <Leads hc={hc} />
-      <Figures hc={hc} />
+      <Hero {...props} />
+      <Builds {...props} />
+      <Stage {...props} />
+      <Process {...props} />
+      <Leads {...props} />
+      <Figures {...props} />
+      <BuiltFor {...props} />
     </>
   );
 }

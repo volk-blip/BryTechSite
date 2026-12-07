@@ -225,10 +225,8 @@ export function applyDynamicPageSeo(lang: Language, activePage: ActivePageView) 
   setOrUpdateMeta('name', 'twitter:title', meta.title);
   setOrUpdateMeta('name', 'twitter:description', meta.description);
 
-  const canonicalUrl =
-    activePage === 'overview'
-      ? `${window.location.origin}${window.location.pathname}`
-      : `${window.location.origin}${window.location.pathname}?page=${activePage}`;
+  // pages live at real paths (/systems, /pricing …), so the path alone is canonical
+  const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
 
   setOrUpdateMeta('property', 'og:url', canonicalUrl);
 

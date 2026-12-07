@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { Language } from '../i18n/translations';
 import { CONTACTS, Route } from './content';
+import { scrollToEl, scrollToTop } from './fx/engine';
 
 const ROUTES: Route[] = ['home', 'systems', 'pricing', 'studio', 'contact', 'credits'];
 
@@ -48,7 +49,7 @@ export function useRoute(): Route {
     const onPop = () => {
       // synchronous, so a View Transition captures the new page
       flushSync(() => setRoute(readRoute()));
-      window.scrollTo(0, 0);
+      scrollToTop();
     };
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -60,7 +61,8 @@ export function useRoute(): Route {
       if (url.pathname !== '/' && !(ROUTES as string[]).includes(ALIAS[first] || first)) return;
       e.preventDefault();
       if (url.hash && url.pathname === window.location.pathname) {
-        document.querySelector(url.hash)?.scrollIntoView();
+        const target = document.querySelector(url.hash);
+        if (target) scrollToEl(target);
         return;
       }
       navigate(url.pathname + window.location.search);

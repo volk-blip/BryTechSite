@@ -1,13 +1,5 @@
 @import "tailwindcss";
-@import "./site/site.css" layer(components);
-@import "./site/kit-bridge.css";
-@import "./site/assembly.css" layer(components);
-@import "./site/mocks.css" layer(components);
-@import "./site/about.css" layer(components);
-@import "./site/mobile.css" layer(components);
-@import "./site/mobile-motion.css" layer(components);
-@import "./site/hero-core.css" layer(components);
-@import "./site/hero-type.css" layer(components);
+@import "./site/brand.css" layer(components);
 
 /* Custom cursor hiding (used only inside the client portal when enabled) */
 @media (min-width: 769px) and (pointer: fine) {
@@ -27,13 +19,13 @@
   height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #181824;
+  background: #ffffff;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2f2e48;
+  background: #0b0b0c;
   border-radius: 9999px;
-  border: 2px solid #181824;
+  border: 3px solid #ffffff;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #535676;
+  background: #ffd60a;
 }

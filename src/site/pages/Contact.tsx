@@ -2,8 +2,11 @@ import React, { useState } from 'react';
 import type { SiteCopy } from '../content';
 import { CONTACTS, PHOTO_CREDITS } from '../content';
 import { copyText, href, INSTAGRAM_URL, TELEGRAM_URL, whatsappUrl } from '../lib';
+import type { BrandCopy } from '../brandCopy';
+import { PageHead } from '../PageHead';
+import { ArrowUpRight } from 'lucide-react';
 
-export function Contact({ c }: { c: SiteCopy }) {
+export function Contact({ c, b }: { c: SiteCopy; b: BrandCopy }) {
   const k = c.contact;
   const [name, setName] = useState('');
   const [business, setBusiness] = useState('');
@@ -40,62 +43,42 @@ export function Contact({ c }: { c: SiteCopy }) {
 
   return (
     <>
-      <header className="page-head page-head--fx">
-        <div
-          className="page-head__fx"
-          aria-hidden="true"
-          data-fx="gradient-mesh"
-          data-fx-palette='{"accent":"#9a3f39","surface":"#2c2b47"}'
-          data-fx-seed="37"
-          data-fx-params='{"speed":0.05,"tint":0.14,"calm":0.85,"calmX":0.22,"calmY":0.55,"softness":0.7}'
-        />
-        <div className="wrap" data-enter>
-          <h1 className="h1">{k.h1}</h1>
-          <p className="lead">{k.lead}</p>
-        </div>
-      </header>
-
-      {/* moment: iris-opens — the form's section sits on the deep ground and opens through a circle */}
-      <section
-        className="section section--deep section--iris"
-        data-moment="iris-opens"
-        data-moment-opts='{"from": "base"}'
-        aria-label={k.formTitle}
-      >
+      <PageHead word={b.giant.contact} kicker={c.nav.contact} title={k.h1} lead={k.lead} />
+      <section className="contact" aria-label={k.formTitle}>
         <div className="wrap contact-grid">
-          <div className="contact-list" data-enter-group="">
+          <div className="contact-list">
             <span className="label" style={{ marginBottom: 4 }}>
               {k.channelsLabel}
             </span>
-            <a className="channel" href={whatsappUrl('')} target="_blank" rel="noopener noreferrer">
-              <img src="/icons/whatsapp.svg" alt="" width={40} height={40} />
-              <span>
-                WhatsApp<small>{CONTACTS.whatsappDisplay}</small>
-              </span>
+            <a className="chan chan--sm" href={whatsappUrl('')} target="_blank" rel="noopener noreferrer" data-reveal="">
+              <img src="/icons/whatsapp.svg" alt="" width={44} height={44} />
+              <span className="chan__name">WhatsApp</span>
+              <span className="chan__sub" dir="ltr">{CONTACTS.whatsappDisplay}</span>
+              <ArrowUpRight className="chan__go flip" aria-hidden="true" />
             </a>
-            <a className="channel" href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
-              <img src="/icons/telegram.svg" alt="" width={40} height={40} />
-              <span>
-                Telegram<small>@{CONTACTS.telegramHandle}</small>
-              </span>
+            <a className="chan chan--sm" href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" data-reveal="">
+              <img src="/icons/telegram.svg" alt="" width={44} height={44} />
+              <span className="chan__name">Telegram</span>
+              <span className="chan__sub" dir="ltr">@{CONTACTS.telegramHandle}</span>
+              <ArrowUpRight className="chan__go flip" aria-hidden="true" />
             </a>
-            <a className="channel" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
-              <img src="/icons/instagram.svg" alt="" width={40} height={40} className="ic-ink" />
-              <span>
-                Instagram<small>@{CONTACTS.instagramHandle}</small>
-              </span>
+            <a className="chan chan--sm" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" data-reveal="">
+              <img src="/icons/instagram.svg" alt="" width={44} height={44} />
+              <span className="chan__name">Instagram</span>
+              <span className="chan__sub" dir="ltr">@{CONTACTS.instagramHandle}</span>
+              <ArrowUpRight className="chan__go flip" aria-hidden="true" />
             </a>
           </div>
 
           <form
-            className="form"
+            className="form" data-reveal=""
             noValidate
             onSubmit={(e) => {
               e.preventDefault();
               sendWhatsApp();
             }}
           >
-            <h2 className="h3">{k.formTitle}</h2>
+            <h2 className="form__h">{k.formTitle}</h2>
             <div className="form__row">
               <div className="field">
                 <label htmlFor="f-name">{k.name}</label>
@@ -142,13 +125,13 @@ export function Contact({ c }: { c: SiteCopy }) {
               )}
             </div>
             <div className="form__actions">
-              <button type="submit" className="btn btn--primary">
+              <button type="submit" className="btn btn--ink btn--lg" data-magnetic="">
                 <img src="/icons/whatsapp.svg" alt="" className="ic" width={20} height={20} />
-                {c.actions.whatsapp}
+                <span>{c.actions.whatsapp}</span>
               </button>
-              <button type="button" className="btn btn--quiet" onClick={sendTelegram}>
+              <button type="button" className="btn btn--line btn--lg" onClick={sendTelegram}>
                 <img src="/icons/telegram.svg" alt="" className="ic" width={20} height={20} />
-                {c.actions.telegram}
+                <span>{c.actions.telegram}</span>
               </button>
             </div>
             {sent && (
@@ -163,16 +146,11 @@ export function Contact({ c }: { c: SiteCopy }) {
   );
 }
 
-export function Credits({ c }: { c: SiteCopy }) {
+export function Credits({ c, b }: { c: SiteCopy; b: BrandCopy }) {
   return (
     <>
-      <header className="page-head">
-        <div className="wrap" data-enter>
-          <h1 className="h1">{c.credits.h1}</h1>
-          <p className="lead">{c.credits.lead}</p>
-        </div>
-      </header>
-      <section className="section" style={{ paddingTop: 0 }}>
+      <PageHead word={b.giant.credits} kicker="BryTech" title={c.credits.h1} lead={c.credits.lead} />
+      <section className="credits">
         <div className="wrap credit-list">
           {PHOTO_CREDITS.map((p) => (
             <div key={p.file} className="credit-item">

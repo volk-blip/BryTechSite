@@ -1,221 +1,193 @@
-import React, { memo } from 'react';
-import { ArrowRight, Check } from 'lucide-react';
-import type { SiteCopy } from '../content';
+import React from 'react';
+import { ArrowUpRight, Bell, Bot, CalendarCheck, Check, UserRound } from 'lucide-react';
+import type { Language } from '../../i18n/translations';
+import type { PartId, SiteCopy } from '../content';
 import { CONTACTS, PARTS } from '../content';
 import type { JourneyCopy } from '../journey';
+import type { BrandCopy } from '../brandCopy';
 import { formatUsd, href, INSTAGRAM_URL, TELEGRAM_URL, whatsappUrl } from '../lib';
-import { Diagram } from '../Visuals';
+import { PageHead } from '../PageHead';
+import { Phone, Screen } from '../phone';
+import { Br, VelocityMarquee, Words } from '../fx/parts';
 
 /*
-  Page plan (taste-skill, kind: software)
-  deal: effect gradient-mesh (the one [data-visual] frame, holding the hub diagram) · moment marquee-row
-  1 head        split: words left, the effect frame right with the pulsing hub (one system, eight parts)
-  2 parts       calm rows: every part with its price and build time
-  3 #flow       lanes diagram: one WhatsApp message, three jobs
-  4 #built-for  photographs + the trades marquee as its last row (beat)
-  5 channels    real messenger icons
+  Systems — page plan
+  1 head      giant PARTS, H1, lead, Get your price
+  2 parts     six rows: number, name, job, three ticks, price; a yellow sweep and the part's phone screen on hover
+  3 flow      "one message, three jobs": WhatsApp → bot → three lanes, pulses running on the wires
+  4 built for the trades marquee and the list
+  5 channels  real messenger icons, big links
 */
 
-type Props = { c: SiteCopy; j: JourneyCopy };
+type Props = { c: SiteCopy; j: JourneyCopy; b: BrandCopy; lang: Language };
 
-const HeadVisual = memo(({ c, j }: Props) => {
-  const spec = {
-    layout: 'hub',
-    alt: j.hubAlt,
-    center: { label: j.hubCenter, icon: 'ui:layout-dashboard' },
-    spokes: [
-      { label: c.parts.website.name, icon: 'ui:globe' },
-      { label: c.parts.booking.name, icon: 'ui:calendar' },
-      { label: c.parts.crm.name, icon: 'ui:users' },
-      { label: c.parts.portal.name, icon: 'ui:user-round' },
-      { label: c.parts.finance.name, icon: 'ui:credit-card' },
-      { label: 'WhatsApp', icon: 'whatsapp' },
-      { label: 'Telegram', icon: 'telegram' },
-      { label: 'Instagram', icon: 'instagram' },
-    ],
-    motion: { cycle: 3.2 },
-    phoneLoop: true,
-    size: 'band',
-  };
+function PartRow({ id, i, c, lang }: { id: PartId; i: number; c: SiteCopy; lang: Language }) {
+  const part = PARTS.find((p) => p.id === id)!;
+  const pc = c.parts[id];
   return (
-    <div
-      className="vframe"
-      data-visual=""
-      data-fx="gradient-mesh"
-      data-fx-seed="31"
-      data-fx-palette='{"accent":"#9a3f39","surface":"#2c2b47"}'
-      data-fx-params='{"speed":0.05,"tint":0.16,"calm":0.75,"calmX":0.5,"calmY":0.5,"softness":0.7}'
-    >
-      <Diagram spec={spec} />
-    </div>
+    <li className="prow" data-reveal="">
+      <span className="prow__n num">0{i + 1}</span>
+      <div className="prow__main">
+        <h2 className="prow__name">{pc.name}</h2>
+        <p className="prow__title">{pc.title}</p>
+        <p className="prow__body">{pc.body}</p>
+      </div>
+      <ul className="prow__ticks">
+        {pc.bullets.map((x) => (
+          <li key={x}>
+            <Check aria-hidden="true" />
+            <span>{x}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="prow__price">
+        <span>{c.systems.from}</span>
+        <b className="num">{formatUsd(part.priceUsd)}</b>
+        <span className="num">
+          {part.days} {c.systems.days}
+        </span>
+      </div>
+      <div className="prow__peek" aria-hidden="true">
+        <Phone>
+          <Screen id={id} c={c} lang={lang} />
+        </Phone>
+      </div>
+    </li>
   );
-});
+}
 
-const Flow = memo(({ j }: { j: JourneyCopy }) => {
-  const spec = {
-    layout: 'lanes',
-    alt: j.lanes.alt,
-    input: { label: j.lanes.input, icon: 'whatsapp' },
-    core: { label: j.lanes.core, icon: 'ui:bot' },
-    lanes: [
-      { label: j.lanes.outs[0], icon: 'ui:calendar', done: true },
-      { label: j.lanes.outs[1], icon: 'ui:users', done: true },
-      { label: j.lanes.outs[2], icon: 'ui:bell', done: true },
-    ],
-    motion: { cycle: 3.6 },
-    phoneLoop: true,
-  };
+function Flow({ j }: { j: JourneyCopy }) {
+  const icons = [CalendarCheck, UserRound, Bell];
   return (
-    <div className="panel panel--diagram">
-      <Diagram spec={spec} />
-    </div>
+    <section className="flow" aria-labelledby="flow-title">
+      <div className="wrap">
+        <div className="shead">
+          <h2 id="flow-title" className="h2" data-reveal="words">
+            <Words text={j.lanes.h2} />
+          </h2>
+          <p className="lead" data-reveal="">
+            {j.lanes.lead}
+          </p>
+        </div>
+        <div className="flow__map" role="img" aria-label={j.lanes.alt} data-reveal="">
+          <div className="flow__node flow__node--in" aria-hidden="true">
+            <img src="/icons/whatsapp.svg" alt="" width={36} height={36} />
+            <span>{j.lanes.input}</span>
+          </div>
+          <div className="flow__wire flow__wire--a" aria-hidden="true">
+            <i />
+          </div>
+          <div className="flow__node flow__node--core" aria-hidden="true">
+            <Bot />
+            <span>{j.lanes.core}</span>
+          </div>
+          <svg className="flow__fan" viewBox="0 0 200 300" preserveAspectRatio="none" aria-hidden="true">
+            {[50, 150, 250].map((y, i) => (
+              <g key={y}>
+                <path d={`M0 150 C 100 150, 100 ${y}, 200 ${y}`} className="flow__path" />
+                <circle r="6" className="flow__pulse" style={{ ['--d' as string]: `${i * 0.25}s` }}>
+                  <animateMotion dur="2.4s" begin={`${i * 0.25}s`} repeatCount="indefinite" path={`M0 150 C 100 150, 100 ${y}, 200 ${y}`} />
+                </circle>
+              </g>
+            ))}
+          </svg>
+          <ul className="flow__outs" aria-hidden="true">
+            {j.lanes.outs.map((o, i) => {
+              const Ic = icons[i];
+              return (
+                <li key={o} style={{ ['--i' as string]: i }}>
+                  <Ic />
+                  <span>{o}</span>
+                  <Check className="flow__ok" />
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+    </section>
   );
-});
+}
 
-const Marquee = memo(({ items }: { items: string[] }) => (
-  <div className="marquee" data-moment="marquee-row" data-moment-opts='{"speed": 34}'>
-    <ul className="mo-mq__track">
-      {items.map((t) => (
-        <li key={t}>{t}</li>
-      ))}
-    </ul>
-  </div>
-));
-
-export function Systems({ c, j }: Props) {
+export function Systems({ c, j, b, lang }: Props) {
   const s = c.systems;
+  const order: PartId[] = ['website', 'booking', 'crm', 'bots', 'portal', 'finance'];
   return (
     <>
-      <header className="page-head page-head--split">
-        <div className="wrap split split--head">
-          <div className="split__text" data-enter>
-            <h1 className="h1">{s.h1}</h1>
-            <p className="lead">{s.lead}</p>
-            <div>
-              <a className="btn btn--primary" href={href('pricing')}>
-                {c.actions.primary}
-                <ArrowRight className="flip" aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-          <div data-enter-stage>
-            <HeadVisual c={c} j={j} />
-          </div>
-        </div>
-      </header>
+      <PageHead word={b.giant.systems} kicker={c.nav.systems} title={s.h1} lead={s.lead}>
+        <a className="btn btn--ink btn--lg" href={href('pricing')} data-magnetic="">
+          <span>{c.actions.primary}</span>
+          <ArrowUpRight className="flip" aria-hidden="true" />
+        </a>
+      </PageHead>
 
-      <section className="section" style={{ paddingTop: 24 }} aria-label={c.nav.systems}>
+      <section className="parts" aria-label={c.home.partsH2}>
         <div className="wrap">
-          <div data-enter-group="">
-          {PARTS.map((p) => {
-            const pc = c.parts[p.id];
-            return (
-              <article key={p.id} className="part-row">
-                <div>
-                  <span className="label">{pc.name}</span>
-                  <h2 className="h3" style={{ marginTop: 8, fontSize: 'clamp(24px, 2.2vw, 30px)' }}>
-                    {pc.title}
-                  </h2>
-                  <p>{pc.body}</p>
-                </div>
-                <ul className="ticks">
-                  {pc.bullets.map((b) => (
-                    <li key={b}>
-                      <Check aria-hidden="true" />
-                      <span>{b}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="part-row__price">
-                  <span className="label">{s.from}</span>
-                  <b className="num">{formatUsd(p.priceUsd)}</b>
-                  <span className="label">
-                    {p.days} {s.days}
-                  </span>
-                </div>
-              </article>
-            );
-          })}
-          </div>
+          <ol className="prows">
+            {order.map((id, i) => (
+              <PartRow key={id} id={id} i={i} c={c} lang={lang} />
+            ))}
+          </ol>
         </div>
       </section>
 
-      <section className="section section--elevated" id="flow" aria-labelledby="flow-title">
+      <Flow j={j} />
+
+      <section className="built built--plain" aria-labelledby="built-title">
         <div className="wrap">
-          <div className="section__head">
-            <h2 id="flow-title" className="h2">
-              {j.lanes.h2}
+          <div className="shead">
+            <h2 id="built-title" className="h2" data-reveal="words">
+              <Words text={s.builtForH2} />
             </h2>
-            <p className="lead">{j.lanes.lead}</p>
+            <p className="lead" data-reveal="">
+              {s.builtForLead}
+            </p>
           </div>
-          <Flow j={j} />
+          <ul className="tags tags--big" data-reveal="">
+            {s.builtForList.map((x, i) => (
+              <li key={x} style={{ ['--i' as string]: i }}>
+                <Br plus={i % 2 === 0}>{x}</Br>
+              </li>
+            ))}
+          </ul>
         </div>
+        <VelocityMarquee items={j.trades} className="built__marquee" />
       </section>
 
-      <section className="section" id="built-for" aria-labelledby="built-for-title">
-        <div className="wrap split">
-          <div className="split__text">
-            <h2 id="built-for-title" className="h2">
-              {s.builtForH2}
-            </h2>
-            <p className="lead">{s.builtForLead}</p>
-            <ul className="ticks ticks--quiet" style={{ marginTop: 8 }}>
-              {s.builtForList.map((x) => (
-                <li key={x}>
-                  <Check aria-hidden="true" />
-                  <span>{x}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="photos">
-            <div className="photo">
-              <img src="/img/clinic.jpg" alt={s.clinicAlt} loading="lazy" decoding="async" width={960} height={1438} />
-            </div>
-            <div className="photo">
-              <img
-                src="/img/salon.jpg"
-                alt={s.salonAlt}
-                loading="lazy"
-                decoding="async"
-                width={960}
-                height={539}
-                style={{ objectPosition: '35% 50%' }}
-              />
-            </div>
-          </div>
-        </div>
-        <div className="wrap" style={{ marginTop: 80 }}>
-          <Marquee items={j.trades} />
-        </div>
-      </section>
-
-      <section className="section section--elevated" aria-labelledby="channels">
+      <section className="channels" aria-labelledby="channels-title">
         <div className="wrap">
-          <div className="section__head">
-            <h2 id="channels" className="h2">
-              {s.channelsH2}
+          <div className="shead">
+            <h2 id="channels-title" className="h2" data-reveal="words">
+              <Words text={s.channelsH2} />
             </h2>
-            <p className="lead">{s.channelsLead}</p>
+            <p className="lead" data-reveal="">
+              {s.channelsLead}
+            </p>
           </div>
-          <div className="channels" data-enter-group="">
-            <a className="channel" href={whatsappUrl('')} target="_blank" rel="noopener noreferrer">
-              <img src="/icons/whatsapp.svg" alt="" width={40} height={40} />
-              <span>
-                WhatsApp<small>{CONTACTS.whatsappDisplay}</small>
+          <div className="chans">
+            <a className="chan" href={whatsappUrl('')} target="_blank" rel="noopener noreferrer" data-reveal="">
+              <img src="/icons/whatsapp.svg" alt="" width={56} height={56} />
+              <span className="chan__name">WhatsApp</span>
+              <span className="chan__sub num" dir="ltr">
+                {CONTACTS.whatsappDisplay}
               </span>
+              <ArrowUpRight className="chan__go flip" aria-hidden="true" />
             </a>
-            <a className="channel" href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
-              <img src="/icons/telegram.svg" alt="" width={40} height={40} />
-              <span>
-                Telegram<small>@{CONTACTS.telegramHandle}</small>
+            <a className="chan" href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" data-reveal="">
+              <img src="/icons/telegram.svg" alt="" width={56} height={56} />
+              <span className="chan__name">Telegram</span>
+              <span className="chan__sub" dir="ltr">
+                @{CONTACTS.telegramHandle}
               </span>
+              <ArrowUpRight className="chan__go flip" aria-hidden="true" />
             </a>
-            <a className="channel" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
-              <img src="/icons/instagram.svg" alt="" width={40} height={40} className="ic-ink" />
-              <span>
-                Instagram<small>@{CONTACTS.instagramHandle}</small>
+            <a className="chan" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" data-reveal="">
+              <img src="/icons/instagram.svg" alt="" width={56} height={56} />
+              <span className="chan__name">Instagram</span>
+              <span className="chan__sub" dir="ltr">
+                @{CONTACTS.instagramHandle}
               </span>
+              <ArrowUpRight className="chan__go flip" aria-hidden="true" />
             </a>
           </div>
         </div>
