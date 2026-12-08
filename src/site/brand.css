@@ -356,15 +356,15 @@ body {
 .js .enter {
   animation: enterUp 1s var(--ease) calc(var(--e, 0) * 70ms + 80ms) both;
 }
-/* the hero heading is the largest text on the first screen: it rises without fading,
-   so it counts as painted on the very first frame */
+/* text in the first screen rises without fading, so it is readable (and counted as painted)
+   on the very first frame; buttons and small items keep the fade */
 @keyframes enterRise {
   from {
     transform: translateY(22px);
   }
 }
-.js .hero__h1.enter {
-  animation: enterRise 0.9s var(--ease) both;
+.js :is(h1, h2, p).enter {
+  animation-name: enterRise;
 }
 
 .js [data-reveal]:not([data-reveal='words']) {

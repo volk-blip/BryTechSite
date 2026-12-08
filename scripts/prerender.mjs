@@ -10,7 +10,12 @@ const ssrDir = path.join(root, 'dist-ssr');
 const entry = fs.readdirSync(ssrDir).find((f) => /^entry-server\.(m?js)$/.test(f));
 const { render, headHtml, allPages, href, ORIGIN } = await import(pathToFileURL(path.join(ssrDir, entry)).href);
 
-const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+// Inline the site stylesheet (about 14 KB compressed): the first paint no longer waits for a second request.
+// Later pages are rendered in the browser, so nothing is lost by not caching it separately.
+const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8').replace(
+  /<link rel="stylesheet" crossorigin href="\/assets\/(index-[^"]+\.css)">/,
+  (_, file) => `<style>${fs.readFileSync(path.join(dist, 'assets', file), 'utf8')}</style>`,
+);
 
 const FONT_PRELOAD = {
   en: ['sora-latin'],
