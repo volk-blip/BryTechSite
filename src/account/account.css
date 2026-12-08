@@ -1,19 +1,73 @@
 /* =====================================================================
-   BryTech client area — the site's paper, ink and signal yellow, set as an app.
-   Loaded only with the client area.
+   BryTech client area — the site's graphite, aluminium and signal, set as an app.
+   Graphite surfaces carry the work, aluminium plates carry what needs a decision,
+   the signal colour marks the one thing to do. Loaded only with the client area.
    ===================================================================== */
 
+.acc,
+.amodal,
+.atoasts {
+  --bg: #121417;
+  --card: #1a1d21;
+  --well: #0f1114;
+  --hair: rgba(217, 220, 225, 0.08);
+  --hair2: rgba(217, 220, 225, 0.15);
+  --ok: #d9dce1;
+  --ok-bg: rgba(217, 220, 225, 0.1);
+  --wait: #ff7a47;
+  --wait-bg: rgba(255, 90, 31, 0.14);
+  --warn: #ff7a47;
+  --warn-bg: rgba(255, 90, 31, 0.16);
+  --info-bg: rgba(217, 220, 225, 0.08);
+}
+/* aluminium plates inside the app */
+.acc-plate,
+.ac--ink,
+.acc-side--ink,
+.acc-viewas,
+.apaper__sheet,
+.astat--due,
+.alog__art {
+  --paper: var(--c-light);
+  --ink: var(--c-dark);
+  --muted: #4b5058;
+  --bg: #c9cdd3;
+  --card: #e3e5e9;
+  --well: #cdd0d6;
+  --hair: rgba(18, 20, 23, 0.1);
+  --hair2: rgba(18, 20, 23, 0.18);
+  --ok: #121417;
+  --ok-bg: rgba(18, 20, 23, 0.08);
+  --wait: #a8350d;
+  --warn: #a8350d;
+  color: var(--ink);
+}
+/* type on the signal colour is graphite */
+.acc .on-signal,
+.ab--yellow,
+.acc-nav__item.is-on,
+.acc-ws__demo,
+.ahead__demo,
+.aneeds__n,
+.aneeds__ic,
+.acc-viewas button,
+.apal__list button.is-on,
+.adoc.is-sign .adoc__ic,
+.ainv--due .ainv__ic,
+.ainv--overdue .ainv__ic,
+.ameets__date,
+.aparts__item.is-on,
+.achat__send,
+.acheck-list label.is-done .acheck-list__box,
+.amsg--sys .amsg__bubble,
+.abadge--warn,
+.acc-tabs a.is-on {
+  --ink: var(--c-dark);
+  --muted: rgba(18, 20, 23, 0.72);
+  color: var(--c-dark);
+}
+
 .acc {
-  --bg: #f5f5f2;
-  --card: #fff;
-  --hair: rgba(11, 11, 12, 0.08);
-  --hair2: rgba(11, 11, 12, 0.14);
-  --ok: #138a4b;
-  --ok-bg: #e3f5ea;
-  --wait-bg: #fff3b8;
-  --warn: #c4260f;
-  --warn-bg: #ffe5df;
-  --info-bg: #e9e9e6;
   --r: 22px;
   --side: 272px;
   font-family: var(--font);
@@ -29,8 +83,8 @@
   box-sizing: border-box;
 }
 .acc ::selection {
-  background: var(--yellow);
-  color: var(--ink);
+  background: var(--c-signal);
+  color: var(--c-dark);
 }
 :where(.acc) :where(h1, h2, h3, p) {
   margin: 0;
@@ -52,7 +106,7 @@
   flex: none;
 }
 .acc :focus-visible {
-  outline: 2.5px solid var(--ink);
+  outline: 2px solid var(--c-signal);
   outline-offset: 2px;
   border-radius: 10px;
 }
@@ -64,7 +118,7 @@
   padding: 11px 14px;
   border-radius: 14px;
   border: 1.5px solid var(--hair2);
-  background: var(--card);
+  background: var(--well);
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 :where(.acc) :where(textarea) {
@@ -72,12 +126,12 @@
   line-height: 1.5;
 }
 :where(.acc) :where(input, select, textarea):hover {
-  border-color: rgba(11, 11, 12, 0.28);
+  border-color: color-mix(in srgb, var(--ink) 28%, transparent);
 }
 :where(.acc) :where(input, select, textarea):focus {
   outline: none;
-  border-color: var(--ink);
-  box-shadow: 0 0 0 4px rgba(255, 214, 10, 0.55);
+  border-color: var(--c-signal);
+  box-shadow: 0 0 0 4px rgba(255, 90, 31, 0.22);
 }
 :where(.acc) :where(input[type='checkbox']) {
   width: auto;
@@ -87,16 +141,20 @@
   padding: 0;
   border: 0;
   min-height: 46px;
-  accent-color: var(--ink);
+  accent-color: var(--c-signal);
   background: none;
   box-shadow: none;
 }
 :where(.acc) :where(select) {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%230b0b0c' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23d9dce1' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 14px center;
   padding-inline-end: 38px;
+}
+.acc-side--ink select,
+.acc-plate select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23121417' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 .acc[dir='rtl'] select {
   background-position: left 14px center;
@@ -165,17 +223,17 @@
 }
 .ab--ink {
   background: var(--ink);
-  color: #fff;
+  color: var(--paper);
 }
 .ab--ink:hover:not(:disabled) {
-  box-shadow: 0 10px 24px -12px rgba(11, 11, 12, 0.6);
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.6);
 }
 .ab--yellow {
-  background: var(--yellow);
-  color: var(--ink);
+  background: var(--c-signal);
+  color: var(--c-dark);
 }
 .ab--yellow:hover:not(:disabled) {
-  box-shadow: 0 10px 22px -12px rgba(160, 120, 0, 0.7);
+  box-shadow: 0 10px 24px -12px rgba(255, 90, 31, 0.6);
 }
 .ab--line {
   border-color: var(--ink);
@@ -183,7 +241,7 @@
 }
 .ab--line:hover:not(:disabled) {
   background: var(--ink);
-  color: #fff;
+  color: var(--paper);
 }
 .ab--ghost {
   background: transparent;
@@ -191,16 +249,16 @@
 }
 .ab--ghost:hover:not(:disabled) {
   color: var(--ink);
-  background: rgba(11, 11, 12, 0.05);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
 }
 .ab--danger {
   background: transparent;
   color: var(--warn);
-  border-color: rgba(196, 38, 15, 0.35);
+  border-color: rgba(255, 90, 31, 0.4);
 }
 .ab--danger:hover:not(:disabled) {
-  background: var(--warn);
-  color: #fff;
+  background: var(--c-signal);
+  color: var(--c-dark);
 }
 .ab--sm {
   min-height: 38px;
@@ -230,7 +288,7 @@
   height: 19px;
 }
 .acc-icon:hover {
-  background: rgba(11, 11, 12, 0.06);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
 }
 .acc-icon:active {
   transform: scale(0.94);
@@ -244,7 +302,7 @@
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 4px;
-  text-decoration-color: var(--yellow);
+  text-decoration-color: var(--c-signal);
 }
 .alink:hover {
   text-decoration-color: var(--ink);
@@ -351,8 +409,7 @@
   font-weight: 600;
   padding: 2px 9px;
   border-radius: 999px;
-  background: var(--ink);
-  color: var(--yellow);
+  background: var(--c-signal);
 }
 .acc-side__label {
   font-size: 12px;
@@ -376,7 +433,7 @@
   text-decoration: none;
   font-weight: 500;
   font-size: 14.5px;
-  color: #3d3d41;
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
   position: relative;
   transition: background-color 0.2s, color 0.2s;
 }
@@ -389,8 +446,7 @@
   color: var(--ink);
 }
 .acc-nav__item.is-on {
-  background: var(--yellow);
-  color: var(--ink);
+  background: var(--c-signal);
   font-weight: 600;
 }
 .acc-nav__count {
@@ -400,13 +456,14 @@
   padding: 0 7px;
   border-radius: 999px;
   background: var(--ink);
-  color: #fff;
+  color: var(--paper);
   font-size: 12px;
   display: grid;
   place-items: center;
 }
 .acc-nav__item.is-on .acc-nav__count {
-  background: var(--ink);
+  background: var(--c-dark);
+  color: var(--c-light);
 }
 .acc-side__foot {
   margin-top: auto;
@@ -447,36 +504,39 @@ select.acc-lang {
 
 /* the admin sidebar is ink */
 .acc-side--ink {
-  background: var(--ink);
-  color: #fff;
+  background: var(--paper);
   border-color: transparent;
 }
 .acc-side--ink .acc-nav__item {
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(18, 20, 23, 0.74);
 }
 .acc-side--ink .acc-nav__item:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-}
-.acc-side--ink .acc-nav__item.is-on {
-  background: var(--yellow);
+  background: rgba(18, 20, 23, 0.07);
   color: var(--ink);
 }
+.acc-side--ink .acc-nav__item.is-on {
+  background: var(--c-dark);
+  color: var(--c-light);
+}
+.acc-side--ink .acc-nav__item.is-on svg {
+  color: var(--c-signal);
+}
 .acc-side--ink .acc-nav__count {
-  background: var(--red);
+  background: var(--c-signal);
+  color: var(--c-dark);
 }
 .acc-side--ink .acc-side__foot {
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(18, 20, 23, 0.12);
 }
 .acc-side--ink .acc-side__link {
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(18, 20, 23, 0.66);
 }
 .acc-side--ink .acc-side__link:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+  background: rgba(18, 20, 23, 0.07);
 }
 .acc-side--ink .acc-icon:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(18, 20, 23, 0.08);
 }
 
 .acc-main {
@@ -493,7 +553,7 @@ select.acc-lang {
   gap: 12px;
   min-height: 72px;
   padding: 12px clamp(16px, 3vw, 40px);
-  background: rgba(245, 245, 242, 0.86);
+  background: rgba(18, 20, 23, 0.82);
   backdrop-filter: blur(14px) saturate(1.4);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
   border-bottom: 1px solid var(--hair);
@@ -560,9 +620,10 @@ select.acc-lang {
   min-width: 18px;
   height: 18px;
   border-radius: 999px;
-  background: var(--red);
-  color: #fff;
+  background: var(--c-signal);
+  color: var(--c-dark);
   font-size: 11px;
+  font-weight: 700;
   display: grid;
   place-items: center;
   padding: 0 5px;
@@ -577,7 +638,7 @@ select.acc-lang {
   border-radius: 20px;
   background: var(--card);
   border: 1px solid var(--hair);
-  box-shadow: 0 24px 60px -24px rgba(11, 11, 12, 0.35);
+  box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--ink) 35%, transparent);
   transform-origin: top right;
 }
 .acc-pop__title {
@@ -627,7 +688,7 @@ select.acc-lang {
   padding: 4px 4px 4px 12px;
 }
 .acc-me:hover {
-  background: rgba(11, 11, 12, 0.06);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
 }
 .acc-page {
   width: 100%;
@@ -651,21 +712,19 @@ select.acc-lang {
   gap: 12px;
   min-height: 44px;
   padding: 6px 16px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--paper);
   font-size: 14px;
 }
 .acc-viewas svg {
   width: 18px;
   height: 18px;
-  color: var(--yellow);
+  color: var(--red-ink, #a8350d);
 }
 .acc-viewas button {
   border: 0;
   border-radius: 999px;
   padding: 6px 14px;
-  background: var(--yellow);
-  color: var(--ink);
+  background: var(--c-signal);
   font-weight: 600;
   font-size: 13px;
 }
@@ -714,8 +773,7 @@ select.acc-lang {
   margin-inline-start: 10px;
   padding: 3px 10px;
   border-radius: 999px;
-  background: var(--ink);
-  color: var(--yellow);
+  background: var(--c-signal);
   letter-spacing: 0;
   text-transform: none;
   font-size: 11.5px;
@@ -731,6 +789,7 @@ select.acc-lang {
 .ac {
   background: var(--card);
   border: 1px solid var(--hair);
+  box-shadow: inset 0 1px 0 rgba(217, 220, 225, 0.04);
   border-radius: var(--r);
   padding: 22px;
   min-width: 0;
@@ -748,13 +807,16 @@ select.acc-lang {
   letter-spacing: -0.02em;
 }
 .ac--ink {
-  background: var(--ink);
-  color: #fff;
-  border-color: var(--ink);
+  background: var(--paper);
+  border-color: var(--paper);
 }
 .ac--yellow {
-  background: var(--yellow);
-  border-color: var(--yellow);
+  background: var(--card);
+  border-color: var(--hair);
+  box-shadow: inset 0 3px 0 var(--c-signal);
+}
+.ac--yellow .aring__fg {
+  stroke: var(--c-signal);
 }
 .agrid {
   display: grid;
@@ -805,19 +867,18 @@ select.acc-lang {
 }
 .abadge--wait {
   background: var(--wait-bg);
-  color: #6b5600;
+  color: var(--wait);
 }
 .abadge--warn {
-  background: var(--warn-bg);
-  color: var(--warn);
+  background: var(--c-signal);
 }
 .abadge--info {
   background: var(--ink);
-  color: #fff;
+  color: var(--paper);
 }
 .abadge--muted {
   background: var(--info-bg);
-  color: #45454a;
+  color: var(--muted);
 }
 .abadge--ink {
   background: transparent;
@@ -829,7 +890,7 @@ select.acc-lang {
   display: block;
   height: 8px;
   border-radius: 999px;
-  background: rgba(11, 11, 12, 0.08);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
   overflow: hidden;
   flex: 1;
 }
@@ -845,13 +906,13 @@ select.acc-lang {
   transform-origin: right;
 }
 .abar--yellow i {
-  background: var(--yellow);
+  background: var(--c-signal);
 }
 .abar--ok i {
   background: var(--ok);
 }
 .ac--yellow .abar {
-  background: rgba(11, 11, 12, 0.12);
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
 }
 .aring {
   position: relative;
@@ -865,7 +926,7 @@ select.acc-lang {
 }
 .aring__bg {
   fill: none;
-  stroke: rgba(11, 11, 12, 0.12);
+  stroke: color-mix(in srgb, var(--ink) 12%, transparent);
 }
 .aring__fg {
   fill: none;
@@ -888,13 +949,13 @@ select.acc-lang {
 .aspark i {
   flex: 1;
   border-radius: 6px;
-  background: rgba(11, 11, 12, 0.12);
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
   transform-origin: bottom;
   animation: aspark-in 0.8s var(--ease) both;
   animation-delay: calc(var(--i) * 60ms);
 }
 .aspark i.is-last {
-  background: var(--yellow);
+  background: var(--c-signal);
 }
 @keyframes aspark-in {
   from {
@@ -995,7 +1056,7 @@ select.acc-lang {
   padding: 4px;
   gap: 2px;
   border-radius: 14px;
-  background: rgba(11, 11, 12, 0.06);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
   margin-bottom: 14px;
   flex-wrap: wrap;
 }
@@ -1007,7 +1068,7 @@ select.acc-lang {
   background: none;
   font-weight: 600;
   font-size: 13.5px;
-  color: #45454a;
+  color: var(--muted);
   transition: background-color 0.2s, color 0.2s;
 }
 .aseg button:hover {
@@ -1016,7 +1077,7 @@ select.acc-lang {
 .aseg button.is-on {
   background: var(--card);
   color: var(--ink);
-  box-shadow: 0 1px 0 rgba(11, 11, 12, 0.08), 0 4px 12px -6px rgba(11, 11, 12, 0.25);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent), 0 4px 12px -6px color-mix(in srgb, var(--ink) 25%, transparent);
 }
 .achips {
   display: flex;
@@ -1040,7 +1101,7 @@ select.acc-lang {
 .achips button.is-on {
   background: var(--ink);
   border-color: var(--ink);
-  color: #fff;
+  color: var(--paper);
 }
 .atools {
   display: flex;
@@ -1080,7 +1141,7 @@ select.acc-lang {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(11, 11, 12, 0.42);
+  background: rgba(8, 9, 11, 0.62);
   backdrop-filter: blur(4px);
   animation: amodal-fade 0.2s ease both;
   font-family: var(--font);
@@ -1089,12 +1150,13 @@ select.acc-lang {
   width: min(520px, 100%);
   max-height: calc(100dvh - 32px);
   overflow: auto;
-  background: var(--card, #fff);
+  background: var(--card);
+  border: 1px solid var(--hair2);
   border-radius: 26px;
   padding: 24px;
   color: var(--ink);
   outline: none;
-  box-shadow: 0 40px 80px -30px rgba(11, 11, 12, 0.5);
+  box-shadow: 0 40px 80px -30px color-mix(in srgb, var(--ink) 50%, transparent);
   animation: amodal-in 0.32s var(--ease) both;
 }
 .amodal__box.is-wide {
@@ -1118,7 +1180,8 @@ select.acc-lang {
   height: 40px;
   border-radius: 12px;
   border: 0;
-  background: #f5f5f2;
+  background: var(--bg);
+  color: var(--ink);
   display: grid;
   place-items: center;
   flex: none;
@@ -1147,16 +1210,17 @@ select.acc-lang {
   min-height: 46px;
   padding: 11px 14px;
   border-radius: 14px;
-  border: 1.5px solid rgba(11, 11, 12, 0.14);
-  background: #fff;
+  border: 1.5px solid var(--hair2);
+  background: var(--well);
+  color: var(--ink);
   box-sizing: border-box;
 }
 .amodal input:focus,
 .amodal textarea:focus,
 .amodal select:focus {
   outline: none;
-  border-color: var(--ink);
-  box-shadow: 0 0 0 4px rgba(255, 214, 10, 0.55);
+  border-color: var(--c-signal);
+  box-shadow: 0 0 0 4px rgba(255, 90, 31, 0.22);
 }
 .amodal *,
 .amodal *::before,
@@ -1186,18 +1250,18 @@ select.acc-lang {
   gap: 10px;
   padding: 12px 18px;
   border-radius: 999px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--c-light);
+  color: var(--c-dark);
   font-weight: 500;
   font-size: 14px;
-  box-shadow: 0 16px 40px -16px rgba(11, 11, 12, 0.6);
+  box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.7);
   animation: atoast-in 0.4s var(--ease-back) both;
 }
 .atoast__dot {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: var(--yellow);
+  background: var(--c-signal);
 }
 @keyframes atoast-in {
   from {
@@ -1256,7 +1320,7 @@ select.acc-lang {
   font-size: 12.5px;
 }
 .apal__list button.is-on {
-  background: var(--yellow);
+  background: var(--c-signal);
 }
 .apal__foot {
   display: flex;
@@ -1264,7 +1328,7 @@ select.acc-lang {
   gap: 8px;
   margin-top: 12px !important;
   padding-top: 12px;
-  border-top: 1px solid rgba(11, 11, 12, 0.08);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
   color: var(--muted);
   font-size: 13px;
 }
@@ -1288,8 +1352,7 @@ select.acc-lang {
   height: 34px;
   padding: 0 10px;
   border-radius: 999px;
-  background: var(--yellow);
-  color: var(--ink);
+  background: var(--c-signal);
   display: grid;
   place-items: center;
   font-size: 15px;
@@ -1298,12 +1361,12 @@ select.acc-lang {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: rgba(255, 255, 255, 0.75);
+  color: rgba(18, 20, 23, 0.75);
   margin: auto 0;
   padding: 24px 0;
 }
 .aneeds__none svg {
-  color: var(--yellow);
+  color: #a8350d;
 }
 .aneeds__list {
   display: grid;
@@ -1319,13 +1382,13 @@ select.acc-lang {
   padding: 8px 12px 8px 8px;
   border: 0;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.06);
-  color: #fff;
+  background: rgba(18, 20, 23, 0.06);
+  color: var(--ink);
   text-align: start;
   transition: background-color 0.2s, transform 0.3s var(--ease);
 }
 .aneeds__list button:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(18, 20, 23, 0.12);
   transform: translateX(3px);
 }
 .acc[dir='rtl'] .aneeds__list button:hover {
@@ -1335,8 +1398,7 @@ select.acc-lang {
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: var(--yellow);
-  color: var(--ink);
+  background: var(--c-signal);
   display: grid;
   place-items: center;
 }
@@ -1350,7 +1412,7 @@ select.acc-lang {
   text-overflow: ellipsis;
 }
 .aneeds__list small {
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(18, 20, 23, 0.62);
   font-size: 12.5px;
   white-space: nowrap;
 }
@@ -1390,12 +1452,13 @@ select.acc-lang {
   padding: 14px 16px;
   border-radius: 16px;
   border: 0;
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--hair);
   text-align: start;
   transition: background-color 0.2s, transform 0.3s var(--ease);
 }
 .aprog__next:hover {
-  background: #fff;
+  background: var(--well);
   transform: translateY(-2px);
 }
 .aprog__next small {
@@ -1410,7 +1473,7 @@ select.acc-lang {
 }
 .aprog__next span {
   font-size: 13px;
-  color: #4a4a10;
+  color: var(--muted);
 }
 .asys {
   display: grid;
@@ -1432,7 +1495,7 @@ select.acc-lang {
 }
 .asys button:hover .asys__name b {
   text-decoration: underline;
-  text-decoration-color: var(--yellow);
+  text-decoration-color: var(--c-signal);
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
 }
@@ -1552,20 +1615,20 @@ select.acc-lang {
 }
 .afeed__dot--deploy,
 .afeed__dot--invoice {
-  background: var(--yellow);
-  box-shadow: inset 0 0 0 2px var(--ink);
+  background: var(--c-signal);
 }
 .afeed__dot--milestone {
-  background: var(--ok);
+  background: var(--c-light);
 }
 .afeed__dot--message,
 .afeed__dot--request {
-  background: var(--red);
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--c-signal);
 }
 .afeed__dot--doc,
 .afeed__dot--meeting,
 .afeed__dot--account {
-  background: #9a9a9e;
+  background: var(--muted);
 }
 .acheck-list {
   display: grid;
@@ -1609,8 +1672,8 @@ select.acc-lang {
   transition: all 0.3s var(--ease-back);
 }
 .acheck-list label.is-done .acheck-list__box {
-  background: var(--yellow);
-  border-color: var(--yellow);
+  background: var(--c-signal);
+  border-color: var(--c-signal);
 }
 .acheck-list label.is-done .acheck-list__box svg {
   opacity: 1;
@@ -1665,22 +1728,22 @@ select.acc-lang {
 .atl__item--done .atl__dot {
   background: var(--ink);
   border-color: var(--ink);
-  color: var(--yellow);
+  color: var(--paper);
 }
 .atl__item--now .atl__dot {
   border-color: var(--ink);
   box-shadow: inset 0 0 0 5px var(--card), inset 0 0 0 12px var(--ink);
 }
 .atl__item--review .atl__dot {
-  background: var(--yellow);
-  border-color: var(--ink);
+  background: var(--c-signal);
+  border-color: var(--c-signal);
 }
 .atl__item.is-waiting .atl__dot::after {
   content: '';
   position: absolute;
   inset: -6px;
   border-radius: 50%;
-  border: 2px solid var(--yellow);
+  border: 2px solid var(--c-signal);
   animation: atl-pulse 1.8s var(--ease) infinite;
 }
 @keyframes atl-pulse {
@@ -1701,11 +1764,11 @@ select.acc-lang {
   transition: border-color 0.2s, box-shadow 0.3s;
 }
 .atl__item.is-waiting .atl__card {
-  border: 2px solid var(--ink);
-  box-shadow: 6px 6px 0 var(--yellow);
+  border: 1.5px solid var(--c-signal);
+  box-shadow: 6px 6px 0 rgba(255, 90, 31, 0.28);
 }
 .acc[dir='rtl'] .atl__item.is-waiting .atl__card {
-  box-shadow: -6px 6px 0 var(--yellow);
+  box-shadow: -6px 6px 0 rgba(255, 90, 31, 0.28);
 }
 .atl__item--next .atl__card {
   background: transparent;
@@ -1757,7 +1820,7 @@ select.acc-lang {
 }
 .atl__answer--changes {
   background: var(--wait-bg);
-  color: #5b4a00 !important;
+  color: var(--wait) !important;
 }
 .atl__answer q {
   display: block;
@@ -1781,7 +1844,7 @@ select.acc-lang {
 }
 .asyscard:hover {
   transform: translateY(-3px);
-  box-shadow: 0 20px 40px -28px rgba(11, 11, 12, 0.35);
+  box-shadow: 0 20px 40px -28px color-mix(in srgb, var(--ink) 35%, transparent);
 }
 .asyscard__head {
   display: grid;
@@ -1808,16 +1871,17 @@ select.acc-lang {
   font-size: 15px;
   letter-spacing: -0.03em;
   background: var(--ink);
-  color: #fff;
+  color: var(--paper);
 }
 .asyscard__chip--website,
 .asyscard__chip--bots {
-  background: var(--yellow);
-  color: var(--ink);
+  background: var(--c-signal);
+  color: var(--c-dark);
 }
 .asyscard__chip--crm,
 .asyscard__chip--finance {
-  background: var(--stage);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--hair2);
   color: var(--ink);
 }
 .asyscard__addr {
@@ -1999,7 +2063,7 @@ a.asyscard__addr:hover {
   gap: 10px;
   overscroll-behavior: contain;
   background:
-    radial-gradient(circle at 1px 1px, rgba(11, 11, 12, 0.06) 1px, transparent 0) 0 0 / 22px 22px,
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 0) 0 0 / 22px 22px,
     var(--bg);
 }
 .achat__day {
@@ -2038,17 +2102,17 @@ a.asyscard__addr:hover {
   border-radius: 18px 18px 6px 18px;
 }
 .amsg--me .amsg__bubble {
-  background: var(--ink);
-  color: #fff;
-  border-color: var(--ink);
+  background: var(--c-light);
+  color: var(--c-dark);
+  border-color: var(--c-light);
   border-radius: 18px 18px 6px 18px;
 }
 .acc[dir='rtl'] .amsg--me .amsg__bubble {
   border-radius: 18px 18px 18px 6px;
 }
 .amsg--sys .amsg__bubble {
-  background: var(--yellow);
-  border-color: var(--yellow);
+  background: var(--c-signal);
+  border-color: var(--c-signal);
   border-radius: 14px;
   font-size: 13.5px;
 }
@@ -2074,8 +2138,11 @@ a.asyscard__addr:hover {
 .amsg__time svg {
   width: 14px;
   height: 14px;
-  color: var(--yellow);
+  color: var(--c-signal);
   opacity: 1;
+}
+.amsg--me .amsg__time svg {
+  color: #a8350d;
 }
 .amsg__typing {
   display: flex;
@@ -2130,7 +2197,7 @@ a.asyscard__addr:hover {
   flex: none;
   border-radius: 16px;
   border: 0;
-  background: var(--yellow);
+  background: var(--c-signal);
   display: grid;
   place-items: center;
   transition: transform 0.25s var(--ease-back), opacity 0.2s;
@@ -2173,7 +2240,7 @@ a.asyscard__addr:hover {
   transform: translateY(-1px);
 }
 .adoc.is-sign {
-  border: 2px solid var(--ink);
+  border: 1.5px solid var(--c-signal);
 }
 .adoc__ic {
   width: 48px;
@@ -2184,7 +2251,7 @@ a.asyscard__addr:hover {
   place-items: center;
 }
 .adoc.is-sign .adoc__ic {
-  background: var(--yellow);
+  background: var(--c-signal);
 }
 .adoc__ic svg {
   width: 22px;
@@ -2219,11 +2286,11 @@ a.asyscard__addr:hover {
 .apaper__sheet {
   padding: 32px;
   border-radius: 18px;
-  background: #fafaf7;
-  border: 1px solid rgba(11, 11, 12, 0.08);
+  background: var(--paper);
+  border: 0;
   display: grid;
   gap: 12px;
-  box-shadow: 0 1px 0 rgba(11, 11, 12, 0.04), 0 20px 40px -30px rgba(11, 11, 12, 0.3);
+  box-shadow: 0 30px 60px -36px rgba(0, 0, 0, 0.8);
 }
 .apaper__sheet h3 {
   font-size: 26px;
@@ -2232,7 +2299,7 @@ a.asyscard__addr:hover {
   line-height: 1.1;
 }
 .apaper__sheet > p:not(.akicker) {
-  color: #45454a;
+  color: var(--muted);
 }
 .apaper__lines {
   display: grid;
@@ -2242,12 +2309,12 @@ a.asyscard__addr:hover {
 .apaper__lines i {
   height: 8px;
   border-radius: 4px;
-  background: rgba(11, 11, 12, 0.08);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
 .apaper__sig {
   margin-top: 12px !important;
   padding-top: 12px;
-  border-top: 1px solid rgba(11, 11, 12, 0.12);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
   font-size: 22px;
   font-style: italic;
   font-weight: 300;
@@ -2270,7 +2337,7 @@ a.asyscard__addr:hover {
   font-weight: 300;
   font-style: italic;
   letter-spacing: -0.02em;
-  background: linear-gradient(180deg, transparent 0 60%, rgba(255, 214, 10, 0.35) 60%);
+  background: linear-gradient(180deg, transparent 0 60%, rgba(255, 90, 31, 0.26) 60%);
   margin-bottom: 6px;
 }
 
@@ -2287,11 +2354,11 @@ a.asyscard__addr:hover {
   line-height: 1.1;
 }
 .astat--due {
-  background: var(--yellow);
-  border-color: var(--yellow);
+  background: var(--paper);
+  border-color: var(--paper);
 }
-.astat--due small {
-  color: #4a4a10;
+.astat--due b {
+  color: #a8350d;
 }
 .ainvs {
   display: grid;
@@ -2307,7 +2374,7 @@ a.asyscard__addr:hover {
 }
 .ainv--due,
 .ainv--overdue {
-  border: 2px solid var(--ink);
+  border: 1.5px solid var(--c-signal);
 }
 .ainv__ic {
   width: 48px;
@@ -2319,7 +2386,7 @@ a.asyscard__addr:hover {
 }
 .ainv--due .ainv__ic,
 .ainv--overdue .ainv__ic {
-  background: var(--yellow);
+  background: var(--c-signal);
 }
 .ainv__ic svg {
   width: 22px;
@@ -2363,7 +2430,7 @@ a.asyscard__addr:hover {
 .apay__items {
   display: grid;
   border-radius: 16px;
-  background: #f5f5f2;
+  background: var(--bg);
   padding: 6px 16px;
 }
 .apay__items li {
@@ -2374,7 +2441,7 @@ a.asyscard__addr:hover {
   font-size: 14.5px;
 }
 .apay__items li + li {
-  border-top: 1px solid rgba(11, 11, 12, 0.08);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
 }
 .apay__total {
   font-weight: 700;
@@ -2384,7 +2451,7 @@ a.asyscard__addr:hover {
   display: flex;
   gap: 10px;
   font-size: 14px;
-  color: #45454a;
+  color: var(--muted);
 }
 .apay__note svg {
   width: 18px;
@@ -2430,10 +2497,10 @@ a.asyscard__addr:hover {
 .aslots button.is-on {
   background: var(--ink);
   border-color: var(--ink);
-  color: #fff;
+  color: var(--paper);
 }
 .adays button.is-on small {
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(18, 20, 23, 0.7);
 }
 .aslots {
   display: grid;
@@ -2478,10 +2545,11 @@ a.asyscard__addr:hover {
   width: 52px;
   padding: 6px 0;
   border-radius: 14px;
-  background: var(--yellow);
+  background: var(--c-signal);
 }
 .ameets.is-past .ameets__date {
   background: var(--bg);
+  color: var(--c-light);
 }
 .ameets__date small {
   font-size: 11px;
@@ -2551,7 +2619,7 @@ a.asyscard__addr:hover {
   width: 44px;
   height: 26px;
   border-radius: 999px;
-  background: rgba(11, 11, 12, 0.16);
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
   position: relative;
   flex: none;
   transition: background-color 0.25s;
@@ -2564,16 +2632,16 @@ a.asyscard__addr:hover {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(11, 11, 12, 0.3);
+  background: var(--c-light);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
   transition: transform 0.3s var(--ease-back);
 }
 .aswitch input:checked + .aswitch__track {
-  background: var(--ink);
+  background: var(--c-signal);
 }
 .aswitch input:checked + .aswitch__track::after {
   transform: translateX(18px);
-  background: var(--yellow);
+  background: var(--c-dark);
 }
 .acc[dir='rtl'] .aswitch input:checked + .aswitch__track::after {
   transform: translateX(-18px);
@@ -2604,7 +2672,7 @@ a.asyscard__addr:hover {
 .aclient:hover {
   border-color: var(--ink);
   transform: translateY(-2px);
-  box-shadow: 0 14px 30px -24px rgba(11, 11, 12, 0.5);
+  box-shadow: 0 14px 30px -24px color-mix(in srgb, var(--ink) 50%, transparent);
 }
 .aclient__name {
   display: grid;
@@ -2642,9 +2710,10 @@ a.asyscard__addr:hover {
   width: 26px;
   height: 26px;
   border-radius: 999px;
-  background: var(--red);
-  color: #fff;
+  background: var(--c-signal);
+  color: var(--c-dark);
   font-size: 12px;
+  font-weight: 700;
   display: grid;
   place-items: center;
 }
@@ -2656,7 +2725,8 @@ a.asyscard__addr:hover {
   margin: 0;
   padding: 16px;
   border-radius: 16px;
-  background: #f5f5f2;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--hair2);
   font: 500 14px/1.6 var(--font);
   white-space: pre-wrap;
   direction: ltr;
@@ -2680,7 +2750,7 @@ a.asyscard__addr:hover {
   min-height: 48px;
   padding: 8px 12px;
   border-radius: 14px;
-  border: 1.5px solid rgba(11, 11, 12, 0.14);
+  border: 1.5px solid color-mix(in srgb, var(--ink) 14%, transparent);
   cursor: pointer;
   font-weight: 600;
   font-size: 14px;
@@ -2690,7 +2760,7 @@ a.asyscard__addr:hover {
   width: 18px !important;
   min-height: 0 !important;
   height: 18px;
-  accent-color: var(--ink);
+  accent-color: var(--c-dark);
 }
 .aparts__item small {
   margin-inline-start: auto;
@@ -2698,8 +2768,8 @@ a.asyscard__addr:hover {
   font-weight: 500;
 }
 .aparts__item.is-on {
-  border-color: var(--ink);
-  background: var(--yellow);
+  border-color: var(--c-signal);
+  background: var(--c-signal);
 }
 .aparts__item.is-on small {
   color: var(--ink);
@@ -2724,8 +2794,8 @@ a.asyscard__addr:hover {
   border-color: var(--ink);
 }
 .ainbox a.is-fresh {
-  border: 2px solid var(--ink);
-  box-shadow: 4px 4px 0 var(--yellow);
+  border: 1.5px solid var(--c-signal);
+  box-shadow: 4px 4px 0 rgba(255, 90, 31, 0.28);
 }
 .ainbox__main {
   display: grid;
@@ -2738,7 +2808,7 @@ a.asyscard__addr:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #45454a;
+  color: var(--muted);
   font-size: 14px;
 }
 .ainbox svg {
@@ -2809,14 +2879,14 @@ a.asyscard__addr:hover {
 }
 .atabs a.is-on {
   color: var(--ink);
-  border-bottom-color: var(--yellow);
+  border-bottom-color: var(--c-signal);
 }
 .atabs b {
   min-width: 20px;
   height: 20px;
   border-radius: 999px;
-  background: var(--red);
-  color: #fff;
+  background: var(--c-signal);
+  color: var(--c-dark);
   font-size: 11px;
   display: grid;
   place-items: center;
@@ -2888,15 +2958,19 @@ a.asyscard__addr:hover {
   position: relative;
   margin: 14px;
   border-radius: 34px;
-  background: var(--yellow);
+  background: var(--paper);
   overflow: hidden;
   display: grid;
   min-height: 560px;
   isolation: isolate;
 }
 .alog--admin .alog__art {
-  background: var(--ink);
-  color: #fff;
+  --paper: var(--c-dark);
+  --ink: var(--c-light);
+  --muted: #8e939c;
+  background: #1a1d21;
+  box-shadow: inset 0 0 0 1px rgba(217, 220, 225, 0.1);
+  color: var(--c-light);
 }
 .alog__word {
   position: absolute;
@@ -2911,7 +2985,7 @@ a.asyscard__addr:hover {
   animation: alog-word 1.1s var(--ease) both;
 }
 .alog--admin .alog__word {
-  color: rgba(255, 255, 255, 0.95);
+  color: var(--c-signal);
 }
 @keyframes alog-word {
   from {
@@ -3078,7 +3152,7 @@ a.asyscard__addr:hover {
     height: 100dvh;
     transform: translateX(-104%);
     transition: transform 0.4s var(--ease);
-    box-shadow: 20px 0 60px -30px rgba(11, 11, 12, 0.4);
+    box-shadow: 20px 0 60px -30px rgba(0, 0, 0, 0.7);
   }
   .acc[dir='rtl'] .acc-side {
     transform: translateX(104%);
@@ -3099,7 +3173,7 @@ a.asyscard__addr:hover {
     position: fixed;
     inset: 0;
     z-index: 35;
-    background: rgba(11, 11, 12, 0.35);
+    background: rgba(8, 9, 11, 0.6);
     animation: amodal-fade 0.2s both;
   }
   .acc-search kbd,
@@ -3118,7 +3192,7 @@ a.asyscard__addr:hover {
     bottom: 0;
     z-index: 30;
     padding: 6px 6px max(6px, env(safe-area-inset-bottom));
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(26, 29, 33, 0.94);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-top: 1px solid var(--hair);
@@ -3141,8 +3215,7 @@ a.asyscard__addr:hover {
     height: 21px;
   }
   .acc-tabs a.is-on {
-    color: var(--ink);
-    background: var(--yellow);
+    background: var(--c-signal);
   }
   .acc-tabs b {
     position: absolute;
@@ -3151,8 +3224,8 @@ a.asyscard__addr:hover {
     min-width: 17px;
     height: 17px;
     border-radius: 999px;
-    background: var(--red);
-    color: #fff;
+    background: var(--c-signal);
+    color: var(--c-dark);
     font-size: 10px;
     display: grid;
     place-items: center;

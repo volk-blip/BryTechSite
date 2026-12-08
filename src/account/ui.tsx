@@ -140,7 +140,7 @@ export function Bar({ value, tone }: { value: number; tone?: 'yellow' | 'ink' | 
   );
 }
 
-/** Six small bars for a monthly figure; the latest month in yellow. */
+/** Six small bars for a monthly figure; the latest month in the signal colour. */
 export function Spark({ values }: { values: number[] }) {
   if (!values.length) return null;
   const max = Math.max(...values);
@@ -153,11 +153,11 @@ export function Spark({ values }: { values: number[] }) {
   );
 }
 
-const TINTS = ['#FFD60A', '#0b0b0c', '#FF3B1F', '#ecece9'];
+const TINTS = ['#FF5A1F', '#D9DCE1', '#2B3038', '#8E939C'];
 export function Avatar({ name, size = 36, tone }: { name: string; size?: number; tone?: number }) {
   const i = tone ?? [...name].reduce((s, ch) => s + ch.charCodeAt(0), 0) % TINTS.length;
   const bg = TINTS[i];
-  const fg = i === 1 || i === 2 ? '#fff' : '#0b0b0c';
+  const fg = i === 2 ? '#D9DCE1' : '#121417';
   return (
     <span className="aavatar" style={{ width: size, height: size, background: bg, color: fg, fontSize: size * 0.38 }} aria-hidden="true">
       {initials(name)}

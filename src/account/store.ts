@@ -21,8 +21,8 @@ interface State {
 /** The studio admin. Only the hash of the password ships with the site. */
 const ADMIN_CREDENTIALS: Credentials = {
   username: 'admin',
-  salt: 'dIdlP2zc+dKznHjuifP7Mg==',
-  hash: 'R8/wIYxCnkbAh6OGncGgIAcEgMws+CaCyAGihwko+1s=',
+  salt: '+I3kIp3mgWZCfn+koHDhHQ==',
+  hash: 'Hox5F7AVYTjmVscZckQksqoZpI1HjF0AwcCAVoV/FlU=',
 };
 
 let state: State = { workspaces: [] };

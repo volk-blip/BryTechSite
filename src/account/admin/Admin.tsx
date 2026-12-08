@@ -38,7 +38,7 @@ export default function Admin({ lang, t, sub, onLang }: { lang: Language; t: T; 
       <aside className={`acc-side acc-side--ink ${drawer ? 'is-open' : ''}`}>
         <div className="acc-side__top">
           <a className="acc-brand" href={href('home')} aria-label={t('toSite')}>
-            <Mark size={30} tone="paper" />
+            <Mark size={30} />
             <span>BryTech</span>
           </a>
           <button type="button" className="acc-icon acc-side__close" onClick={() => setDrawer(false)} aria-label={t('close')}>

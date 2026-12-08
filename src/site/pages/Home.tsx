@@ -11,16 +11,18 @@ import { formatUsd, href } from '../lib';
 import { Phone, Screen } from '../phone';
 import { Br, Bubble, Counter, Flower, GiantWord, SpinOnScroll, Star, Ticker, VelocityMarquee, Words } from '../fx/parts';
 import { reducedMotion, scrollToY } from '../fx/engine';
+import { CORE_TIMING } from '../three/coreTiming';
 
 /*
   Home — page plan (kind: software studio; the brief: the Dribbble "WaveAI" look, Sora, lots of scroll motion)
-  1 hero      giant SYSTEMS, the phone over it (today's schedule), the yellow panel with the H1 and Get your price
+  1 hero      giant SYSTEMS in signal orange, the phone over it (today's schedule), the aluminium panel with the H1
   2 builds    "What BryTech builds": words rise from masks, lines draw out to two pill buttons, tickers top and bottom
-  3 stage     pinned grey stage: the phone walks through the six parts as you scroll, 01–06
-  3b assemble the six parts as 3D modules click into one stack as the section scrolls in, a yellow spine joins them
+  3 stage     pinned graphite stage: the phone walks through the six parts as you scroll, 01–06
+  3b core      pinned 3D: a chip core on a printed board; the six parts fly in, dock and wire up, a frame builds
+              around everything and signal pulses run both ways once the system is live
   4 process   three numbered cards rise in at different speeds
   5 leads     five channel chips fly in and land on one CRM
-  6 figures   yellow band, four counters
+  6 figures   aluminium band, four counters
   7 built-for photographs open from a slit, the trades marquee runs with the scroll
 */
 
@@ -30,7 +32,7 @@ const ORDER: PartId[] = ['website', 'booking', 'crm', 'bots', 'portal', 'finance
 
 const still = reducedMotion();
 
-const Assemble3D = lazy(() => import('../three/Assemble3D'));
+const Core3D = lazy(() => import('../three/Core3D'));
 
 /* ---------------------------------------------------------------- 1 hero */
 
@@ -267,58 +269,72 @@ function Stage({ c, b, lang }: Props) {
   );
 }
 
-/* ---------------------------------------------------------------- 3b assemble: the six parts click into one system (3D) */
+/* ---------------------------------------------------------------- 3b core: the six parts dock into one core (3D, pinned) */
 
 function Assemble({ c, b, lang }: Props) {
   const ref = useRef<HTMLElement>(null);
-  const near = useInView(ref, { once: true, margin: '600px 0px' });
+  const near = useInView(ref, { once: true, margin: '800px 0px' });
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const scene = useRef<HTMLDivElement>(null);
-  const { scrollYProgress: p } = useScroll({ target: scene, offset: ['start 0.95', 'center 0.58'] });
-  const [placed, setPlaced] = useState(still ? ORDER.length : 0);
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  const [wired, setWired] = useState(still ? ORDER.length : 0);
+  const [live, setLive] = useState(still);
   useMotionValueEvent(p, 'change', (v) => {
-    // a module counts as placed once it has landed in the scene (see assembleScene timing)
-    const n = ORDER.filter((_, i) => v >= (i / ORDER.length) * 0.62 + 0.26).length;
-    setPlaced(n);
+    setWired(ORDER.filter((_, i) => v >= CORE_TIMING.wired(i)).length);
+    setLive(v >= CORE_TIMING.live);
   });
-  const slabs = ORDER.map((id, i) => ({ num: `0${i + 1}`, name: c.parts[id].name, note: b.assemble.notes[id] }));
-  const done = placed === ORDER.length;
+  const modules = ORDER.map((id, i) => ({ num: `0${i + 1}`, name: c.parts[id].name }));
+
 
   return (
-    <section ref={ref} className={`asm${done ? ' is-done' : ''}`} aria-labelledby="asm-title">
-      <div className="wrap asm__wrap">
-        <div className="asm__copy">
-          <p className="asm__kicker">
-            <Br plus>{b.assemble.kicker}</Br>
-          </p>
-          <h2 id="asm-title" className="h2" data-reveal="words">
-            <Words text={b.assemble.h2} />
-          </h2>
-          <p className="lead" data-reveal="">
-            {b.assemble.lead}
-          </p>
-          <ol className="asm__list">
-            {ORDER.map((id, i) => (
-              <li key={id} className={i < placed ? 'is-on' : ''}>
-                <span className="num">0{i + 1}</span>
-                <b>{c.parts[id].name}</b>
-                <span>{b.assemble.notes[id]}</span>
-              </li>
-            ))}
-          </ol>
-          <ul className="asm__facts">
-            {b.assemble.facts.map((f) => (
-              <li key={f}>{f}</li>
-            ))}
-          </ul>
-        </div>
-        <div ref={scene} className="asm__scene">
+    <section ref={ref} className={`core${live ? ' is-live' : ''}`} aria-labelledby="core-title">
+      <div className="core__sticky">
+        <div className="core__scene">
           {mounted && near && (
             <Suspense fallback={null}>
-              <Assemble3D slabs={slabs} rtl={lang === 'he'} progress={p} />
+              <Core3D modules={modules} rtl={lang === 'he'} progress={p} />
             </Suspense>
           )}
+        </div>
+        <div className="wrap core__wrap">
+          <div className="core__copy">
+            <p className="core__kicker">
+              <Br plus>{b.assemble.kicker}</Br>
+            </p>
+            <h2 id="core-title" className="h2" data-reveal="words">
+              <Words text={b.assemble.h2} />
+            </h2>
+            <p className="lead core__lead">{b.assemble.lead}</p>
+            <ol className="core__list">
+              {ORDER.map((id, i) => (
+                <li key={id} className={i < wired ? 'is-on' : ''}>
+                  <span className="core__led" aria-hidden="true" />
+                  <span className="num">0{i + 1}</span>
+                  <b>{c.parts[id].name}</b>
+                  <span className="core__note">{b.assemble.notes[id]}</span>
+                </li>
+              ))}
+            </ol>
+            <div className="core__status" aria-live="polite">
+              <span className="core__meter" aria-hidden="true">
+                <m.i style={still ? undefined : { scaleX: p }} />
+              </span>
+              <span className="core__state num">
+                {live ? (
+                  b.assemble.live
+                ) : (
+                  <>
+                    {wired} / {ORDER.length} {b.assemble.wired}
+                  </>
+                )}
+              </span>
+            </div>
+            <ul className="core__facts">
+              {b.assemble.facts.map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </section>

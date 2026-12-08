@@ -21,7 +21,7 @@ export default function Mark3D({ dark, className = '' }: { dark?: boolean; class
   }, [dark]);
   return (
     <div className={`m3d ${className}`} aria-hidden="true">
-      {flat ? <Mark size={180} tone={dark ? 'paper' : 'ink'} /> : <canvas ref={ref} />}
+      {flat ? <Mark size={180} /> : <canvas ref={ref} />}
     </div>
   );
 }

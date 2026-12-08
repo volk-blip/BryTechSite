@@ -14,15 +14,29 @@ export function mountMark(canvas: HTMLCanvasElement, opts: { dark?: boolean } = 
   camera.position.set(0, 0.4, 12.5);
   camera.lookAt(0, 0, 0);
 
-  const ink = new MeshPhysicalMaterial({ color: new Color(opts.dark ? '#f4f4f1' : '#0b0b0c'), roughness: 0.32, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.18 });
-  const yellow = new MeshPhysicalMaterial({ color: new Color('#ffd60a'), roughness: 0.28, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.12 });
+  // on the aluminium plate the spine and top are graphite metal; on graphite they are brushed aluminium
+  const ink = new MeshPhysicalMaterial({
+    color: new Color(opts.dark ? '#d9dce1' : '#1c2025'),
+    roughness: opts.dark ? 0.26 : 0.3,
+    metalness: opts.dark ? 0.7 : 0.55,
+    clearcoat: 1,
+    clearcoatRoughness: 0.16,
+  });
+  const signal = new MeshPhysicalMaterial({
+    color: new Color('#e03c0a'),
+    roughness: 0.38,
+    metalness: 0,
+    clearcoat: 0.7,
+    clearcoatRoughness: 0.2,
+    envMapIntensity: 0.4,
+  });
 
   const loader = new SVGLoader();
   const parts = (['spine', 'top', 'bottom'] as const).map((k) => {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path d="${MARK_PATHS[k]}"/></svg>`;
     const shapes = loader.parse(svg).paths.flatMap((p) => SVGLoader.createShapes(p));
     const geo = new ExtrudeGeometry(shapes, { depth: 4.2, bevelEnabled: true, bevelThickness: 0.9, bevelSize: 0.7, bevelSegments: 6, curveSegments: 28 });
-    const mesh = new Mesh(geo, k === 'bottom' ? yellow : ink);
+    const mesh = new Mesh(geo, k === 'bottom' ? signal : ink);
     return mesh;
   });
 

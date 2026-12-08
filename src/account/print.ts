@@ -11,7 +11,7 @@ import { invoiceTotal } from './needs';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-const MARK = `<svg width="34" height="34" viewBox="0 0 40 40"><path d="M7 9.8A2.8 2.8 0 0 1 12.6 9.8V30.2A2.8 2.8 0 0 1 7 30.2Z" fill="#0b0b0c"/><path d="M16 7H25.2a5.8 5.8 0 0 1 0 11.6H16a1.6 1.6 0 0 1-1.6-1.6V8.6A1.6 1.6 0 0 1 16 7Z" fill="#0b0b0c"/><path d="M16 21.4H27.2a5.8 5.8 0 0 1 0 11.6H16a1.6 1.6 0 0 1-1.6-1.6V23A1.6 1.6 0 0 1 16 21.4Z" fill="#ffd60a"/></svg>`;
+const MARK = `<svg width="34" height="34" viewBox="0 0 40 40"><path d="M7 9.8A2.8 2.8 0 0 1 12.6 9.8V30.2A2.8 2.8 0 0 1 7 30.2Z" fill="#121417"/><path d="M16 7H25.2a5.8 5.8 0 0 1 0 11.6H16a1.6 1.6 0 0 1-1.6-1.6V8.6A1.6 1.6 0 0 1 16 7Z" fill="#121417"/><path d="M16 21.4H27.2a5.8 5.8 0 0 1 0 11.6H16a1.6 1.6 0 0 1-1.6-1.6V23A1.6 1.6 0 0 1 16 21.4Z" fill="#FF5A1F"/></svg>`;
 
 function shell(lang: Language, title: string, body: string) {
   return `<!doctype html><html lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${esc(title)}</title>
@@ -19,16 +19,16 @@ function shell(lang: Language, title: string, body: string) {
 @font-face{font-family:Sora;font-weight:300 800;src:url(${location.origin}/fonts/sora-latin.woff2) format('woff2')}
 @font-face{font-family:Onest;font-weight:400 800;src:url(${location.origin}/fonts/onest-cyrillic.woff2) format('woff2')}
 @font-face{font-family:Heebo;font-weight:400 800;src:url(${location.origin}/fonts/heebo-hebrew.woff2) format('woff2')}
-*{box-sizing:border-box}body{font-family:Sora,Onest,Heebo,system-ui,sans-serif;color:#0b0b0c;margin:0;padding:56px;font-size:14px;line-height:1.5}
-header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0b0b0c;padding-bottom:24px;margin-bottom:32px}
+*{box-sizing:border-box}body{font-family:Sora,Onest,Heebo,system-ui,sans-serif;color:#121417;margin:0;padding:56px;font-size:14px;line-height:1.5}
+header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #121417;padding-bottom:24px;margin-bottom:32px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:22px;letter-spacing:-.04em}
 h1{font-size:40px;letter-spacing:-.045em;margin:0 0 8px;line-height:1}
-.muted{color:#5e5e62}.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:32px}
-table{width:100%;border-collapse:collapse;margin-bottom:24px}th,td{text-align:start;padding:12px 0;border-bottom:1px solid #e6e6e3}
+.muted{color:#4b5058}.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:32px}
+table{width:100%;border-collapse:collapse;margin-bottom:24px}th,td{text-align:start;padding:12px 0;border-bottom:1px solid #d9dce1}
 td.n,th.n{text-align:end;font-variant-numeric:tabular-nums}
-.total{display:flex;justify-content:space-between;font-size:22px;font-weight:700;border-top:2px solid #0b0b0c;padding-top:16px}
-.stamp{display:inline-block;margin-top:24px;padding:6px 14px;border-radius:999px;background:#ffd60a;font-weight:600}
-.sign{margin-top:48px;padding-top:16px;border-top:1px solid #e6e6e3}
+.total{display:flex;justify-content:space-between;font-size:22px;font-weight:700;border-top:2px solid #121417;padding-top:16px}
+.stamp{display:inline-block;margin-top:24px;padding:6px 14px;border-radius:999px;background:#FF5A1F;font-weight:600}
+.sign{margin-top:48px;padding-top:16px;border-top:1px solid #d9dce1}
 .sign b{font-size:20px}
 @media print{body{padding:24px}}
 </style></head><body>${body}<script>document.fonts.ready.then(()=>setTimeout(()=>print(),150))</script></body></html>`;

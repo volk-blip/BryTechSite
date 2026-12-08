@@ -155,9 +155,9 @@ export function contactShadow(size: number, opacity = 0.32): Mesh {
   c.width = c.height = 128;
   const g = c.getContext('2d')!;
   const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  grad.addColorStop(0, `rgba(11,11,12,${opacity})`);
-  grad.addColorStop(0.55, `rgba(11,11,12,${opacity * 0.35})`);
-  grad.addColorStop(1, 'rgba(11,11,12,0)');
+  grad.addColorStop(0, `rgba(0,0,0,${opacity})`);
+  grad.addColorStop(0.55, `rgba(0,0,0,${opacity * 0.35})`);
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = grad;
   g.fillRect(0, 0, 128, 128);
   const tex = new CanvasTexture(c);

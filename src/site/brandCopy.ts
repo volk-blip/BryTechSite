@@ -14,7 +14,17 @@ export interface BrandCopy {
   builds: { what: string; brand: string; does: string; left: string; right: string; parts: string };
   stage: { label: string; scroll: string; from: string };
   /** the 3D section where the six parts click into one system */
-  assemble: { kicker: string; h2: string; lead: string; notes: Record<'website' | 'booking' | 'crm' | 'bots' | 'portal' | 'finance', string>; facts: string[] };
+  assemble: {
+    kicker: string;
+    h2: string;
+    lead: string;
+    notes: Record<'website' | 'booking' | 'crm' | 'bots' | 'portal' | 'finance', string>;
+    facts: string[];
+    /** "connected", after a count like 4 / 6 */
+    wired: string;
+    /** the status once every part runs on the core */
+    live: string;
+  };
   ticker: string[];
   footer: { line: string; hello: string; menu: string; social: string };
   team: string;
@@ -51,6 +61,8 @@ export const BRAND: Record<Language, BrandCopy> = {
         finance: 'Shows what came in today',
       },
       facts: ['One database', 'One login', 'One team'],
+      wired: 'connected',
+      live: 'One core runs every part',
     },
     ticker: ['Website', 'Booking', 'CRM', 'WhatsApp bots', 'Client portal', 'Finance'],
     footer: {
@@ -91,6 +103,8 @@ export const BRAND: Record<Language, BrandCopy> = {
         finance: 'Показывает, что пришло сегодня',
       },
       facts: ['Одна база', 'Один вход', 'Одна команда'],
+      wired: 'подключено',
+      live: 'Одно ядро управляет всеми модулями',
     },
     ticker: ['Сайт', 'Онлайн-запись', 'CRM', 'Боты WhatsApp', 'Кабинет клиента', 'Финансы'],
     footer: {
@@ -131,6 +145,8 @@ export const BRAND: Record<Language, BrandCopy> = {
         finance: 'Показує, що надійшло сьогодні',
       },
       facts: ['Одна база', 'Один вхід', 'Одна команда'],
+      wired: 'підключено',
+      live: 'Одне ядро керує всіма модулями',
     },
     ticker: ['Сайт', 'Онлайн-запис', 'CRM', 'Боти WhatsApp', 'Кабінет клієнта', 'Фінанси'],
     footer: {
@@ -171,6 +187,8 @@ export const BRAND: Record<Language, BrandCopy> = {
         finance: 'מראה מה נכנס היום',
       },
       facts: ['בסיס נתונים אחד', 'כניסה אחת', 'צוות אחד'],
+      wired: 'מחוברים',
+      live: 'ליבה אחת מנהלת את כל הרכיבים',
     },
     ticker: ['אתר', 'זימון תורים', 'CRM', 'בוטים לוואטסאפ', 'אזור לקוח', 'כספים'],
     footer: {

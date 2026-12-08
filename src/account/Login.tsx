@@ -77,7 +77,7 @@ export function Login({ lang, t, mode, onLang }: { lang: Language; t: T; mode: '
         </ul>
       </div>
 
-      <div className="alog__panel">
+      <main className="alog__panel">
         <div className="alog__bar">
           <a className="acc-brand" href={href('home')} aria-label={t('toSite')}>
             <Mark size={30} />
@@ -127,13 +127,13 @@ export function Login({ lang, t, mode, onLang }: { lang: Language; t: T; mode: '
             <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
             <span>{t('remember')}</span>
           </label>
-          <Btn type="submit" kind="ink" size="lg" disabled={busy || lock > 0} className="alog__go">
+          <Btn type="submit" kind="yellow" size="lg" disabled={busy || lock > 0} className="alog__go">
             {busy ? t('checking') : t('signIn')}
           </Btn>
 
           {!admin && (
             <div className="alog__demo">
-              <Btn kind="yellow" size="lg" icon={<Sparkles aria-hidden="true" />} disabled={busy || lock > 0} onClick={() => submit(undefined, true)}>
+              <Btn kind="line" size="lg" icon={<Sparkles aria-hidden="true" />} disabled={busy || lock > 0} onClick={() => submit(undefined, true)}>
                 {t('tryDemo')}
               </Btn>
               <small>{t('demoHint')}</small>
@@ -145,7 +145,7 @@ export function Login({ lang, t, mode, onLang }: { lang: Language; t: T; mode: '
         <a className="alog__back" href={href('home')}>
           <ArrowLeft aria-hidden="true" /> {t('toSite')}
         </a>
-      </div>
+      </main>
     </div>
   );
 }
