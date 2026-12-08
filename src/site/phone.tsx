@@ -2,7 +2,7 @@ import React from 'react';
 import { Check, CheckCheck, FileText, Search } from 'lucide-react';
 import type { Language } from '../i18n/translations';
 import type { PartId, SiteCopy } from './content';
-import { Mark } from './fx/parts';
+import { ClientLogo } from './fx/parts';
 import { MOCK } from './mockCopy';
 
 /*
@@ -63,7 +63,7 @@ export function Screen({ id, c, lang }: { id: ScreenId; c: SiteCopy; lang: Langu
         <div className="scr scr--today">
           <div className="scr__head scr__head--yellow">
             <div className="scr__brand">
-              <Mark size={22} />
+              <ClientLogo size={22} />
               <span>{m.company}</span>
             </div>
             <p className="scr__big">{m.today}</p>
@@ -103,7 +103,7 @@ export function Screen({ id, c, lang }: { id: ScreenId; c: SiteCopy; lang: Langu
         <div className="scr scr--site">
           <div className="scr__sitebar">
             <span className="scr__brand">
-              <Mark size={20} />
+              <ClientLogo size={20} />
               <span>{m.company}</span>
             </span>
             <span className="scr__burger" aria-hidden="true">
@@ -250,7 +250,7 @@ export function Screen({ id, c, lang }: { id: ScreenId; c: SiteCopy; lang: Langu
       return (
         <div className="scr scr--portal">
           <div className="scr__brand">
-            <Mark size={20} />
+            <ClientLogo size={20} />
             <span>{m.company}</span>
           </div>
           <p className="scr__title">{f.progress}</p>

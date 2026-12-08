@@ -1,0 +1,32 @@
+# BryTech
+
+> BryTech is a software studio in Kyiv and Tel Aviv, founded by Boris Brygin and Danil Brygin. It builds custom business systems for service businesses such as clinics, beauty salons and studios. Each system is made of parts with a one-time price: the client owns the code and data and pays no per-seat fees.
+
+## Parts and prices (one-time, USD)
+
+- Website, $650, about 5 working days: a site in the client's brand that books visits, takes deposits and sends every lead to the CRM.
+- Booking, $400, about 3 working days: one calendar for staff, rooms and equipment, online booking 24 hours a day, reminders by WhatsApp, Telegram or SMS.
+- CRM, $950, about 6 working days: client cards with visit history, pipelines and tasks, one inbox for the site, Instagram and messengers.
+- Bots, $450, about 3 working days: WhatsApp and Telegram bots that confirm and move bookings, qualify leads and hand the chat to a person.
+- Client portal, $850, about 5 working days: a login for the business's own clients to follow progress, read documents and message the team.
+- Finance, $450, about 3 working days: invoices and payments, staff commissions and stock write-offs.
+
+A full system usually goes live in 2 to 5 weeks. The final price is fixed after a short call, before work starts.
+
+## Languages
+
+Sites and systems are built in English, Ukrainian, Russian and Hebrew (right to left).
+
+## Pages
+
+- [Home](https://www.brytech.pro/): what BryTech builds and how a project runs
+- [Systems](https://www.brytech.pro/systems): the six parts in detail
+- [Pricing](https://www.brytech.pro/pricing): price calculator and pricing questions
+- [About](https://www.brytech.pro/about): the studio and its founders
+- [Contact](https://www.brytech.pro/contact): WhatsApp, Telegram and Instagram
+
+## Contact
+
+- WhatsApp: https://wa.me/380637127001
+- Telegram: https://t.me/Brytech_systems
+- Instagram: https://instagram.com/BryTech_Systems

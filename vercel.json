@@ -1,3 +1,45 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/studio", "destination": "/about", "permanent": true },
+    { "source": "/:lang(ru|uk|he)/studio", "destination": "/:lang/about", "permanent": true },
+    { "source": "/en", "destination": "/", "permanent": true },
+    { "source": "/en/:path*", "destination": "/:path*", "permanent": true },
+    { "source": "/", "has": [{ "type": "query", "key": "lang", "value": "(?<l>ru|uk|he)" }], "destination": "/:l", "permanent": true },
+    { "source": "/index", "destination": "/", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/account", "destination": "/app.html" },
+    { "source": "/account/:path*", "destination": "/app.html" },
+    { "source": "/:lang(ru|uk|he)/account", "destination": "/app.html" },
+    { "source": "/:lang(ru|uk|he)/account/:path*", "destination": "/app.html" }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/fonts/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/(img|icons|og)/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+      ]
+    },
+    {
+      "source": "/account(.*)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    }
+  ]
 }

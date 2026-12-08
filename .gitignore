@@ -10,3 +10,4 @@ coverage/
 # local tooling
 .taste-skill/
 package-lock.json
+dist-ssr/

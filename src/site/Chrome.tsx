@@ -15,7 +15,7 @@ export function Brand({ label }: { label: string }) {
   return (
     <a className="brand" href={href('home')} aria-label={label}>
       <Mark size={30} />
-      <span className="brand__word">BRYTECH</span>
+      <span className="brand__word">BryTech</span>
     </a>
   );
 }
@@ -46,12 +46,10 @@ export function SiteNav({
   lang,
   route,
   onLang,
-  onClientArea,
 }: {
   lang: Language;
   route: Route;
   onLang: (l: Language) => void;
-  onClientArea: () => void;
 }) {
   const c = COPY[lang];
   const b = BRAND[lang];
@@ -113,9 +111,9 @@ export function SiteNav({
           </nav>
           <div className="nav__actions">
             <LangSelect lang={lang} onChange={onLang} label={c.nav.language} />
-            <button type="button" className="br br--link nav__client" onClick={onClientArea}>
+            <a className="br br--link nav__client" href={href('account')}>
               <span className="br__in">{c.nav.clientArea}</span>
-            </button>
+            </a>
             <a className="btn btn--ink btn--sm nav__cta" href={href('pricing')} data-magnetic="">
               <span>{c.actions.primary}</span>
             </a>
@@ -169,16 +167,9 @@ export function SiteNav({
             ))}
           </div>
           <div className="menu__acts">
-            <button
-              type="button"
-              className="btn btn--line"
-              onClick={() => {
-                setOpen(false);
-                onClientArea();
-              }}
-            >
+            <a className="btn btn--line" href={href('account')} onClick={() => setOpen(false)}>
               <span>{c.nav.clientArea}</span>
-            </button>
+            </a>
             <a className="btn btn--ink" href={href('pricing')}>
               <span>{c.actions.primary}</span>
             </a>
@@ -214,7 +205,7 @@ function FootLetter({ ch, i, p }: { ch: string; i: number; p: ReturnType<typeof 
   );
 }
 
-export function SiteFooter({ lang, onAdmin, onClientArea }: { lang: Language; onAdmin: () => void; onClientArea: () => void }) {
+export function SiteFooter({ lang }: { lang: Language }) {
   const c = COPY[lang];
   const b = BRAND[lang];
   return (
@@ -284,13 +275,13 @@ export function SiteFooter({ lang, onAdmin, onClientArea }: { lang: Language; on
           <a className="br br--link" href={href('credits')}>
             <span className="br__in">{c.footer.credits}</span>
           </a>
-          <button type="button" className="br br--link" onClick={onClientArea}>
+          <a className="br br--link" href={href('account')}>
             <span className="br__plus">+</span>
             <span className="br__in">{c.nav.clientArea}</span>
-          </button>
-          <button type="button" className="admin-btn" onClick={onAdmin} aria-label={c.footer.admin} title={c.footer.admin}>
+          </a>
+          <a className="admin-btn" href={href('admin')} rel="nofollow" aria-label={c.footer.admin} title={c.footer.admin}>
             <Shield aria-hidden="true" />
-          </button>
+          </a>
         </span>
       </div>
       <p className="wrap foot__tm">{c.footer.trademarks}</p>

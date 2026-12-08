@@ -15,14 +15,34 @@ import { reducedMotion } from './engine';
 
 /* ---------------------------------------------------------------- brand */
 
-export function Mark({ size = 28 }: { size?: number }) {
+/**
+ * The BryTech mark: a B built from three parts (a spine and two modules),
+ * the way every system is built from parts. Each part is its own shape so it can move.
+ */
+export const MARK_PATHS = {
+  spine: 'M7 9.8A2.8 2.8 0 0 1 12.6 9.8V30.2A2.8 2.8 0 0 1 7 30.2Z',
+  top: 'M16 7H25.2a5.8 5.8 0 0 1 0 11.6H16a1.6 1.6 0 0 1-1.6-1.6V8.6A1.6 1.6 0 0 1 16 7Z',
+  bottom: 'M16 21.4H27.2a5.8 5.8 0 0 1 0 11.6H16a1.6 1.6 0 0 1-1.6-1.6V23A1.6 1.6 0 0 1 16 21.4Z',
+};
+
+export function Mark({ size = 28, tone = 'ink' }: { size?: number; tone?: 'ink' | 'paper' }) {
+  const solid = tone === 'ink' ? 'var(--ink)' : 'var(--paper)';
   return (
     <svg className="mark" width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-      <rect width="40" height="40" rx="11" fill="var(--yellow)" />
-      <path
-        d="M13 9.5H23.5C27.3 9.5 29.8 11.6 29.8 14.8C29.8 17 28.4 18.7 26 19.3C29 19.8 31 21.9 31 25.1C31 28.8 28.1 30.5 23.8 30.5H13V9.5ZM17.6 13.5V17.8H22.6C24.6 17.8 25.6 16.9 25.6 15.6C25.6 14.3 24.6 13.5 22.6 13.5H17.6ZM17.6 21.4V26.5H23C25.2 26.5 26.4 25.6 26.4 24C26.4 22.4 25.2 21.4 23 21.4H17.6Z"
-        fill="var(--ink)"
-      />
+      <path className="mark__spine" d={MARK_PATHS.spine} fill={solid} />
+      <path className="mark__top" d={MARK_PATHS.top} fill={solid} />
+      <path className="mark__bottom" d={MARK_PATHS.bottom} fill="var(--yellow)" />
+    </svg>
+  );
+}
+
+/** A stand-in logo for the client's own company inside the phone screens (not the BryTech mark). */
+export function ClientLogo({ size = 22 }: { size?: number }) {
+  return (
+    <svg className="mark" width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="20" r="18" fill="var(--ink)" />
+      <path d="M12 24c3-7 13-7 16 0" fill="none" stroke="var(--yellow)" strokeWidth="3.4" strokeLinecap="round" />
+      <circle cx="20" cy="15" r="3.2" fill="var(--yellow)" />
     </svg>
   );
 }

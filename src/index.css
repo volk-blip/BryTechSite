@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./fonts.css";
 @import "./site/brand.css" layer(components);
 
 /* Custom cursor hiding (used only inside the client portal when enabled) */

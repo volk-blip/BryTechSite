@@ -1,9 +1,8 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import type { Language } from './i18n/translations';
-import { applyDynamicPageSeo } from './utils/seoManager';
-import type { ActivePageView } from './components/Navbar';
-import { COPY, Route } from './site/content';
-import { initialLang, saveLang, useRoute } from './site/lib';
+import { COPY, type Route } from './site/content';
+import { href, navigate, saveLang, setLinkLang, useLocation } from './site/lib';
+import { applyHead } from './site/seo';
 import { JOURNEY } from './site/journey';
 import { HOME } from './site/homeCopy';
 import { ABOUT } from './site/mockCopy';
@@ -16,56 +15,49 @@ import { Pricing } from './site/pages/Pricing';
 import { Studio } from './site/pages/Studio';
 import { Contact, Credits } from './site/pages/Contact';
 
-const ClientAreaPortal = lazy(() =>
-  import('./components/ClientAreaPortal').then((m) => ({ default: m.ClientAreaPortal })),
-);
+// the client area is its own app: loaded only when someone opens it
+const Account = lazy(() => import('./account/Account'));
 
-const SEO_PAGE: Record<Route, ActivePageView> = {
-  home: 'overview',
-  systems: 'solutions',
-  pricing: 'pricing',
-  studio: 'about',
-  contact: 'contact',
-  credits: 'overview',
-};
-
-export function App() {
-  const [lang, setLang] = useState<Language>(initialLang);
-  const route = useRoute();
-  const [portalOpen, setPortalOpen] = useState(false);
-  const [portalMode, setPortalMode] = useState<'client' | 'admin'>('client');
+export function App({ path }: { path?: string }) {
+  const { lang, view } = useLocation(path);
+  setLinkLang(lang);
+  const isAccount = view === 'account' || view === 'admin';
 
   const c = COPY[lang];
   const j = JOURNEY[lang];
   const b = BRAND[lang];
   const dir = lang === 'he' ? 'rtl' : 'ltr';
 
-  useSmoothScroll(portalOpen);
-  useReveal(`${route}-${lang}`);
+  useSmoothScroll(isAccount);
+  useReveal(`${view}-${lang}`);
   usePointerFx();
 
   useEffect(() => {
     document.documentElement.dir = dir;
     document.documentElement.lang = lang;
-    applyDynamicPageSeo(lang, SEO_PAGE[route]);
-  }, [lang, dir, route]);
+    applyHead(lang, view);
+  }, [lang, dir, view]);
 
   const changeLang = (l: Language) => {
-    setLang(l);
     saveLang(l);
+    navigate(href(view, l) + window.location.search, { replace: true });
   };
 
-  const openPortal = (mode: 'client' | 'admin') => {
-    setPortalMode(mode);
-    setPortalOpen(true);
-  };
+  if (isAccount) {
+    return (
+      <Suspense fallback={<div className="acc-boot" aria-busy="true" />}>
+        <Account lang={lang} admin={view === 'admin'} onLang={changeLang} />
+      </Suspense>
+    );
+  }
 
+  const route = view as Route;
   return (
     <div className="site" dir={dir}>
-      <a className="skip" href="#main">
+      <a className="skip" href="#main" data-native="">
         {c.nav.skip}
       </a>
-      <SiteNav lang={lang} route={route} onLang={changeLang} onClientArea={() => openPortal('client')} />
+      <SiteNav lang={lang} route={route} onLang={changeLang} />
 
       <main id="main" key={`${route}-${lang}`} tabIndex={-1}>
         {route === 'home' && <Home c={c} j={j} hc={HOME[lang]} b={b} lang={lang} />}
@@ -76,21 +68,7 @@ export function App() {
         {route === 'credits' && <Credits c={c} b={b} />}
       </main>
 
-      <SiteFooter lang={lang} onAdmin={() => openPortal('admin')} onClientArea={() => openPortal('client')} />
-
-      {portalOpen && (
-        <Suspense fallback={null}>
-          <div data-lenis-prevent="">
-            <ClientAreaPortal
-              isOpen={portalOpen}
-              onClose={() => setPortalOpen(false)}
-              lang={lang}
-              onChangeLang={changeLang}
-              initialMode={portalMode}
-            />
-          </div>
-        </Suspense>
-      )}
+      <SiteFooter lang={lang} />
     </div>
   );
 }

@@ -1,4 +1,9 @@
+# BryTech — www.brytech.pro
 User-agent: *
 Allow: /
+Disallow: /account
+Disallow: /ru/account
+Disallow: /uk/account
+Disallow: /he/account
 
 Sitemap: https://www.brytech.pro/sitemap.xml
