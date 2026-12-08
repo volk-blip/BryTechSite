@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useEffect } from 'react';
+import { LazyMotion, domAnimation } from 'motion/react';
 import type { Language } from './i18n/translations';
 import { COPY, type Route } from './site/content';
 import { href, navigate, saveLang, setLinkLang, useLocation } from './site/lib';
@@ -53,6 +54,7 @@ export function App({ path }: { path?: string }) {
 
   const route = view as Route;
   return (
+    <LazyMotion features={domAnimation} strict>
     <div className="site" dir={dir}>
       <a className="skip" href="#main" data-native="">
         {c.nav.skip}
@@ -70,6 +72,7 @@ export function App({ path }: { path?: string }) {
 
       <SiteFooter lang={lang} />
     </div>
+    </LazyMotion>
   );
 }
 

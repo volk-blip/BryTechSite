@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useScroll, useTransform } from 'motion/react';
+import { m, useScroll, useTransform } from 'motion/react';
 import type { SiteCopy } from '../content';
 import type { AboutCopy } from '../mockCopy';
 import type { BrandCopy } from '../brandCopy';
@@ -18,16 +18,18 @@ import { reducedMotion } from '../fx/engine';
 const TZ = ['Europe/Kyiv', 'Asia/Jerusalem'];
 
 function Clocks({ a }: { a: AboutCopy }) {
-  const [now, setNow] = useState(() => new Date());
+  // no time on the server: the pre-rendered page shows a placeholder, the browser fills in the live time
+  const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
+    setNow(new Date());
     const t = window.setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(t);
   }, []);
   return (
     <div className="clocks">
       {a.cities.map((city, i) => {
-        let time = '';
-        try {
+        let time = '--:--:--';
+        if (now) try {
           time = new Intl.DateTimeFormat('en-GB', { timeZone: TZ[i], hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(now);
         } catch {
           time = '';
@@ -54,9 +56,9 @@ function Founder({ k, i, c, a }: { k: 'boris' | 'danil'; i: number; c: SiteCopy;
   const still = reducedMotion();
   return (
     <article ref={ref} className={`founder${i % 2 ? ' founder--rev' : ''}`}>
-      <motion.div className="founder__photo" style={still ? undefined : { clipPath: clip }}>
-        <motion.img
-          src={`/img/${k}.jpg`}
+      <m.div className="founder__photo" style={still ? undefined : { clipPath: clip }}>
+        <m.img
+          src={`/img/${k}.webp`}
           alt={p.alt}
           loading={k === 'boris' ? 'eager' : 'lazy'}
           decoding="async"
@@ -65,7 +67,7 @@ function Founder({ k, i, c, a }: { k: 'boris' | 'danil'; i: number; c: SiteCopy;
         <span className="founder__tag">
           <Br>{a.index[i]}</Br>
         </span>
-      </motion.div>
+      </m.div>
       <div className="founder__text">
         <h2 className="founder__name" data-reveal="words">
           <Words text={p.name} />

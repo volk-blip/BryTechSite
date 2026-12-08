@@ -356,6 +356,16 @@ body {
 .js .enter {
   animation: enterUp 1s var(--ease) calc(var(--e, 0) * 70ms + 80ms) both;
 }
+/* the hero heading is the largest text on the first screen: it rises without fading,
+   so it counts as painted on the very first frame */
+@keyframes enterRise {
+  from {
+    transform: translateY(22px);
+  }
+}
+.js .hero__h1.enter {
+  animation: enterRise 0.9s var(--ease) both;
+}
 
 .js [data-reveal]:not([data-reveal='words']) {
   opacity: 0;
@@ -644,6 +654,7 @@ body {
 .giant {
   position: relative;
   width: 100%;
+  container-type: inline-size;
   font-weight: 800;
   letter-spacing: -0.045em;
   white-space: nowrap;
@@ -661,6 +672,7 @@ body {
 .giant__word {
   display: flex;
   font-size: 17vw;
+  font-size: calc(100cqw / var(--em, 5.88));
   line-height: 0.8;
   overflow: hidden;
   padding-top: 0.04em;
@@ -2295,6 +2307,122 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   align-self: end;
+}
+
+/* ---------------------------------------------------------------- 3b assemble (3D) */
+
+.asm {
+  padding-block: clamp(88px, 13vh, 150px) clamp(40px, 6vh, 80px);
+}
+.asm__wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(28px, 4vw, 72px);
+  align-items: center;
+}
+.asm__copy .h2 {
+  margin: 18px 0 16px;
+}
+.asm__list {
+  list-style: none;
+  margin: 32px 0 0;
+  padding: 0;
+  display: grid;
+}
+.asm__list li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 12px;
+  align-items: baseline;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  transition: color 0.5s var(--ease);
+}
+.asm__list li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.asm__list li .num {
+  font-size: 13px;
+  font-weight: 500;
+}
+.asm__list li b {
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+.asm__list li span:last-child {
+  font-size: 14.5px;
+}
+.asm__list li.is-on {
+  color: var(--ink);
+}
+.asm__list li.is-on .num {
+  background: var(--yellow);
+  border-radius: 6px;
+  justify-self: start;
+  padding: 1px 6px;
+}
+.asm__facts {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.asm__facts li {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  font-size: 14px;
+  font-weight: 600;
+  transform: translateY(6px);
+  transition: color 0.4s, transform 0.6s var(--ease-back), background-color 0.4s, border-color 0.4s;
+}
+.asm.is-done .asm__facts li {
+  transform: none;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.asm.is-done .asm__facts li:nth-child(2) {
+  transition-delay: 0.08s;
+}
+.asm.is-done .asm__facts li:nth-child(3) {
+  transition-delay: 0.16s;
+}
+.asm__scene {
+  position: relative;
+  aspect-ratio: 1 / 0.92;
+  border-radius: 36px;
+  background:
+    radial-gradient(60% 55% at 50% 42%, #fff 0%, rgba(255, 255, 255, 0) 100%),
+    var(--stage);
+  overflow: hidden;
+}
+.asm__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+@media (max-width: 900px) {
+  .asm__wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .asm__scene {
+    order: -1;
+    aspect-ratio: 1 / 0.85;
+    border-radius: 28px;
+  }
+  .asm__list li {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+  .asm__list li span:last-child {
+    grid-column: 2;
+  }
 }
 
 /* ---------------------------------------------------------------- 4 process / cards */

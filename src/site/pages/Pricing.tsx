@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { animate, motion, MotionValue, useScroll, useTransform } from 'motion/react';
+import { animate, m, MotionValue, useScroll, useTransform } from 'motion/react';
 import { Check, Plus } from 'lucide-react';
 import type { SiteCopy, PartId } from '../content';
 import { PARTS, PRESETS } from '../content';
@@ -53,9 +53,9 @@ function Letter({ ch, i, n, p }: { ch: string; i: number; n: number; p: MotionVa
   const opacity = useTransform(p, [0, 0.35 + (i / n) * 0.3], [0, 1]);
   if (ch === ' ') return <span className="stmt__sp"> </span>;
   return (
-    <motion.span className="stmt__ch" style={reducedMotion() ? undefined : { x, y, rotate, opacity }}>
+    <m.span className="stmt__ch" style={reducedMotion() ? undefined : { x, y, rotate, opacity }}>
       {ch}
-    </motion.span>
+    </m.span>
   );
 }
 

@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { motion, MotionValue, useMotionValueEvent, useScroll, useTransform } from 'motion/react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { m, MotionValue, useInView, useMotionValueEvent, useScroll, useTransform } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import type { Language } from '../../i18n/translations';
 import type { PartId, SiteCopy } from '../content';
@@ -17,6 +17,7 @@ import { reducedMotion, scrollToY } from '../fx/engine';
   1 hero      giant SYSTEMS, the phone over it (today's schedule), the yellow panel with the H1 and Get your price
   2 builds    "What BryTech builds": words rise from masks, lines draw out to two pill buttons, tickers top and bottom
   3 stage     pinned grey stage: the phone walks through the six parts as you scroll, 01–06
+  3b assemble the six parts as 3D modules click into one stack as the section scrolls in, a yellow spine joins them
   4 process   three numbered cards rise in at different speeds
   5 leads     five channel chips fly in and land on one CRM
   6 figures   yellow band, four counters
@@ -28,6 +29,8 @@ type Props = { c: SiteCopy; j: JourneyCopy; hc: HomeCopy; b: BrandCopy; lang: La
 const ORDER: PartId[] = ['website', 'booking', 'crm', 'bots', 'portal', 'finance'];
 
 const still = reducedMotion();
+
+const Assemble3D = lazy(() => import('../three/Assemble3D'));
 
 /* ---------------------------------------------------------------- 1 hero */
 
@@ -44,11 +47,11 @@ function Hero({ c, b, lang }: Props) {
   return (
     <section ref={ref} className="hero" aria-labelledby="hero-title">
       <div className="wrap hero__wrap">
-        <motion.div className="hero__word" style={still ? undefined : { y: wordY }}>
+        <m.div className="hero__word" style={still ? undefined : { y: wordY }}>
           <GiantWord word={b.giant.home} />
-        </motion.div>
+        </m.div>
 
-        <motion.div className="hero__panel" style={still ? undefined : { clipPath: clip }}>
+        <m.div className="hero__panel" style={still ? undefined : { clipPath: clip }}>
           <div className="hero__edge hero__edge--start" aria-hidden="true">
             <Ticker items={[...names, b.heroCities]} speed={36} className="ticker--v" />
           </div>
@@ -56,7 +59,7 @@ function Hero({ c, b, lang }: Props) {
             <Ticker items={[...names, b.heroCities]} speed={36} reverse className="ticker--v" />
           </div>
 
-          <motion.div className="hero__text" style={still ? undefined : { y: textY }}>
+          <m.div className="hero__text" style={still ? undefined : { y: textY }}>
             <div className="hero__start">
               <p className="hero__kicker enter" style={{ ['--e' as string]: 5 }}>
                 <Br plus>{b.heroKicker}</Br>
@@ -86,14 +89,14 @@ function Hero({ c, b, lang }: Props) {
                 ))}
               </ul>
             </div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
 
-        <motion.div className="hero__phone" style={still ? undefined : { y: phoneY, scale: phoneScale }}>
+        <m.div className="hero__phone" style={still ? undefined : { y: phoneY, scale: phoneScale }}>
           <Phone className="phone--rise">
             <Screen id="today" c={c} lang={lang} />
           </Phone>
-        </motion.div>
+        </m.div>
 
         <SpinOnScroll className="hero__sticker hero__sticker--bubble" turns={-0.2}>
           <Bubble className="pop" />
@@ -130,7 +133,7 @@ function Builds({ c, b }: Props) {
           <Words text={b.builds.what} />
         </span>
         <div className="builds__rail builds__rail--end">
-          <motion.i className="builds__line" style={{ scaleX: still ? 1 : lineA }} />
+          <m.i className="builds__line" style={{ scaleX: still ? 1 : lineA }} />
           <a className="btn btn--ink btn--pill" href={href('systems')} tabIndex={-1} data-magnetic="">
             <span>{b.builds.parts}</span>
           </a>
@@ -154,7 +157,7 @@ function Builds({ c, b }: Props) {
         <span className="builds__side builds__side--r3">{b.builds.right}</span>
 
         <div className="builds__rail builds__rail--start">
-          <motion.i className="builds__line builds__line--start" style={{ scaleX: still ? 1 : lineB }} />
+          <m.i className="builds__line builds__line--start" style={{ scaleX: still ? 1 : lineB }} />
           <a className="btn btn--ink btn--pill" href={href('pricing')} tabIndex={-1} data-magnetic="">
             <span>{c.actions.primary}</span>
           </a>
@@ -243,7 +246,7 @@ function Stage({ c, b, lang }: Props) {
 
             <div className="stage__index">
               <div className="stage__rail" aria-hidden="true">
-                <motion.i style={{ scaleY: fill }} />
+                <m.i style={{ scaleY: fill }} />
               </div>
               <ol>
                 {ORDER.map((pid, i) => (
@@ -264,17 +267,75 @@ function Stage({ c, b, lang }: Props) {
   );
 }
 
+/* ---------------------------------------------------------------- 3b assemble: the six parts click into one system (3D) */
+
+function Assemble({ c, b, lang }: Props) {
+  const ref = useRef<HTMLElement>(null);
+  const near = useInView(ref, { once: true, margin: '600px 0px' });
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const scene = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: p } = useScroll({ target: scene, offset: ['start 0.95', 'center 0.58'] });
+  const [placed, setPlaced] = useState(still ? ORDER.length : 0);
+  useMotionValueEvent(p, 'change', (v) => {
+    // a module counts as placed once it has landed in the scene (see assembleScene timing)
+    const n = ORDER.filter((_, i) => v >= (i / ORDER.length) * 0.62 + 0.26).length;
+    setPlaced(n);
+  });
+  const slabs = ORDER.map((id, i) => ({ num: `0${i + 1}`, name: c.parts[id].name, note: b.assemble.notes[id] }));
+  const done = placed === ORDER.length;
+
+  return (
+    <section ref={ref} className={`asm${done ? ' is-done' : ''}`} aria-labelledby="asm-title">
+      <div className="wrap asm__wrap">
+        <div className="asm__copy">
+          <p className="asm__kicker">
+            <Br plus>{b.assemble.kicker}</Br>
+          </p>
+          <h2 id="asm-title" className="h2" data-reveal="words">
+            <Words text={b.assemble.h2} />
+          </h2>
+          <p className="lead" data-reveal="">
+            {b.assemble.lead}
+          </p>
+          <ol className="asm__list">
+            {ORDER.map((id, i) => (
+              <li key={id} className={i < placed ? 'is-on' : ''}>
+                <span className="num">0{i + 1}</span>
+                <b>{c.parts[id].name}</b>
+                <span>{b.assemble.notes[id]}</span>
+              </li>
+            ))}
+          </ol>
+          <ul className="asm__facts">
+            {b.assemble.facts.map((f) => (
+              <li key={f}>{f}</li>
+            ))}
+          </ul>
+        </div>
+        <div ref={scene} className="asm__scene">
+          {mounted && near && (
+            <Suspense fallback={null}>
+              <Assemble3D slabs={slabs} rtl={lang === 'he'} progress={p} />
+            </Suspense>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ---------------------------------------------------------------- 4 process */
 
 function ProcessCard({ i, s, p }: { i: number; s: { t: string; b: string }; p: MotionValue<number> }) {
   const y = useTransform(p, [0, 1], [160 + i * 90, 0]);
   const r = useTransform(p, [0, 1], [i === 1 ? 0 : i === 0 ? -3 : 3, 0]);
   return (
-    <motion.li className="pcard" style={still ? undefined : { y, rotate: r }}>
+    <m.li className="pcard" style={still ? undefined : { y, rotate: r }}>
       <span className="pcard__n num">0{i + 1}</span>
       <h3 className="pcard__t">{s.t}</h3>
       <p className="pcard__b">{s.b}</p>
-    </motion.li>
+    </m.li>
   );
 }
 
@@ -320,13 +381,13 @@ function Chip({ i, p, label, sub, icon }: { i: number; p: MotionValue<number>; l
   const y = useTransform(p, [0, 0.8], [s.y, 0]);
   const rotate = useTransform(p, [0, 0.8], [s.r, 0]);
   return (
-    <motion.li className="chip" style={still ? undefined : { x, y, rotate }}>
+    <m.li className="chip" style={still ? undefined : { x, y, rotate }}>
       <img src={icon} alt="" width={28} height={28} className={icon.includes('ui-') ? 'chip__ui' : ''} />
       <span>
         <b>{label}</b>
         <small>{sub}</small>
       </span>
-    </motion.li>
+    </m.li>
   );
 }
 
@@ -355,7 +416,7 @@ function Leads({ hc, b }: Props) {
           </ul>
           <svg className="leads__wires" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
             {[100, 300, 500, 700, 900].map((x) => (
-              <motion.path
+              <m.path
                 key={x}
                 d={`M${x} 0 C ${x} 70, 500 50, 500 120`}
                 pathLength={1}
@@ -363,11 +424,11 @@ function Leads({ hc, b }: Props) {
               />
             ))}
           </svg>
-          <motion.div className="leads__crm" style={still ? undefined : { scale: pop }} aria-hidden="true">
+          <m.div className="leads__crm" style={still ? undefined : { scale: pop }} aria-hidden="true">
             <img src="/icons/ui-inbox.svg" alt="" width={28} height={28} />
             {hc.leads.target}
             <span className="live-dot" />
-          </motion.div>
+          </m.div>
           <div className="leads__team" aria-hidden="true">
             <span className="leads__drop" />
             <span className="leads__teampill">
@@ -417,8 +478,8 @@ function Slit({ src, alt, w, h, pos }: { src: string; alt: string; w: number; h:
   const clip = useTransform(p, [0, 1], ['inset(46% 0% 46% 0% round 24px)', 'inset(0% 0% 0% 0% round 24px)']);
   const scale = useTransform(p, [0, 1], [1.3, 1]);
   return (
-    <motion.div ref={ref} className="slit" style={still ? undefined : { clipPath: clip }}>
-      <motion.img
+    <m.div ref={ref} className="slit" style={still ? undefined : { clipPath: clip }}>
+      <m.img
         src={src}
         alt={alt}
         loading="lazy"
@@ -427,7 +488,7 @@ function Slit({ src, alt, w, h, pos }: { src: string; alt: string; w: number; h:
         height={h}
         style={{ objectPosition: pos, ...(still ? {} : { scale }) }}
       />
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -456,8 +517,8 @@ function BuiltFor({ c, j }: Props) {
           </a>
         </div>
         <div className="built__photos">
-          <Slit src="/img/clinic.jpg" alt={s.clinicAlt} w={960} h={1438} />
-          <Slit src="/img/salon.jpg" alt={s.salonAlt} w={960} h={540} pos="35% 50%" />
+          <Slit src="/img/clinic.webp" alt={s.clinicAlt} w={960} h={1438} />
+          <Slit src="/img/salon.webp" alt={s.salonAlt} w={960} h={540} pos="35% 50%" />
         </div>
       </div>
       <VelocityMarquee items={j.trades} className="built__marquee" />
@@ -471,6 +532,7 @@ export function Home(props: Props) {
       <Hero {...props} />
       <Builds {...props} />
       <Stage {...props} />
+      <Assemble {...props} />
       <Process {...props} />
       <Leads {...props} />
       <Figures {...props} />

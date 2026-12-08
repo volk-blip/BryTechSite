@@ -1,19 +1,8 @@
-@import "tailwindcss";
+/* Cascade order: base reset, then the site's own styles. The client area's styles load unlayered, so they win. */
+@layer base, components;
+@import "./reset.css" layer(base);
 @import "./fonts.css";
 @import "./site/brand.css" layer(components);
-
-/* Custom cursor hiding (used only inside the client portal when enabled) */
-@media (min-width: 769px) and (pointer: fine) {
-  body.custom-cursor-enabled,
-  body.custom-cursor-enabled a,
-  body.custom-cursor-enabled button,
-  body.custom-cursor-enabled [role="button"],
-  body.custom-cursor-enabled input,
-  body.custom-cursor-enabled select,
-  body.custom-cursor-enabled textarea {
-    cursor: none !important;
-  }
-}
 
 ::-webkit-scrollbar {
   width: 10px;

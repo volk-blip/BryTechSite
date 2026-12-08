@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion, useScroll, useTransform } from 'motion/react';
+import { m, useScroll, useTransform } from 'motion/react';
 import { Br, GiantWord } from './fx/parts';
 import { reducedMotion } from './fx/engine';
 
@@ -25,9 +25,9 @@ export function PageHead({
   return (
     <header className="phead">
       <div className="wrap">
-        <motion.div style={still ? undefined : { y }}>
+        <m.div style={still ? undefined : { y }}>
           <GiantWord word={word} />
-        </motion.div>
+        </m.div>
         <div className="phead__row">
           <div className="phead__main">
             <p className="phead__kicker enter" style={{ ['--e' as string]: 4 }}>

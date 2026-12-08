@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useScroll, useSpring, useTransform } from 'motion/react';
+import { m, useScroll, useSpring, useTransform } from 'motion/react';
 import { ArrowUpRight, Shield } from 'lucide-react';
 import type { Language } from '../i18n/translations';
 import { COPY, CONTACTS, LANGS, Route } from './content';
@@ -39,7 +39,7 @@ function LangSelect({ lang, onChange, label }: { lang: Language; onChange: (l: L
 function Progress() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 220, damping: 40, mass: 0.3 });
-  return <motion.div className="progress" style={{ scaleX }} aria-hidden="true" />;
+  return <m.div className="progress" style={{ scaleX }} aria-hidden="true" />;
 }
 
 export function SiteNav({
@@ -199,9 +199,9 @@ function FootLetter({ ch, i, p }: { ch: string; i: number; p: ReturnType<typeof 
   const start = 0.05 + i * 0.07;
   const y = useTransform(p, [start, Math.min(1, start + 0.45)], ['85%', '0%']);
   return (
-    <motion.span className="footword__ch" style={{ y: reducedMotion() ? 0 : y }}>
+    <m.span className="footword__ch" style={{ y: reducedMotion() ? 0 : y }}>
       {ch}
-    </motion.span>
+    </m.span>
   );
 }
 

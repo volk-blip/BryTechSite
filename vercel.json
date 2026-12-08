@@ -10,10 +10,10 @@
     { "source": "/index", "destination": "/", "permanent": true }
   ],
   "rewrites": [
-    { "source": "/account", "destination": "/app.html" },
-    { "source": "/account/:path*", "destination": "/app.html" },
-    { "source": "/:lang(ru|uk|he)/account", "destination": "/app.html" },
-    { "source": "/:lang(ru|uk|he)/account/:path*", "destination": "/app.html" }
+    { "source": "/account", "destination": "/app" },
+    { "source": "/account/:path*", "destination": "/app" },
+    { "source": "/:lang(ru|uk|he)/account", "destination": "/app" },
+    { "source": "/:lang(ru|uk|he)/account/:path*", "destination": "/app" }
   ],
   "headers": [
     {

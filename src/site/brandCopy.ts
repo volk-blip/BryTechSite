@@ -13,6 +13,8 @@ export interface BrandCopy {
   heroFact: string;
   builds: { what: string; brand: string; does: string; left: string; right: string; parts: string };
   stage: { label: string; scroll: string; from: string };
+  /** the 3D section where the six parts click into one system */
+  assemble: { kicker: string; h2: string; lead: string; notes: Record<'website' | 'booking' | 'crm' | 'bots' | 'portal' | 'finance', string>; facts: string[] };
   ticker: string[];
   footer: { line: string; hello: string; menu: string; social: string };
   team: string;
@@ -36,6 +38,20 @@ export const BRAND: Record<Language, BrandCopy> = {
       parts: 'See the six parts',
     },
     stage: { label: 'Part', scroll: 'Scroll to switch parts', from: 'From' },
+    assemble: {
+      kicker: 'One system',
+      h2: 'Six parts click into one system',
+      lead: 'Each part is built to work with the others: one database, one login and one team that built all of it.',
+      notes: {
+        website: 'Sends every lead to the CRM',
+        booking: 'Puts the visit in the calendar',
+        crm: 'Keeps the client card and history',
+        bots: 'Confirm and remind on WhatsApp',
+        portal: 'Clients rebook and pay themselves',
+        finance: 'Shows what came in today',
+      },
+      facts: ['One database', 'One login', 'One team'],
+    },
     ticker: ['Website', 'Booking', 'CRM', 'WhatsApp bots', 'Client portal', 'Finance'],
     footer: {
       line: 'Custom business systems',
@@ -62,6 +78,20 @@ export const BRAND: Record<Language, BrandCopy> = {
       parts: 'Смотреть шесть модулей',
     },
     stage: { label: 'Модуль', scroll: 'Листайте, чтобы сменить модуль', from: 'От' },
+    assemble: {
+      kicker: 'Одна система',
+      h2: 'Шесть модулей собираются в одну систему',
+      lead: 'Каждый модуль работает с остальными: одна база, один вход и одна команда, которая сделала всё это.',
+      notes: {
+        website: 'Передаёт каждую заявку в CRM',
+        booking: 'Ставит визит в календарь',
+        crm: 'Хранит карточку и историю клиента',
+        bots: 'Подтверждают и напоминают в WhatsApp',
+        portal: 'Клиент сам записывается и платит',
+        finance: 'Показывает, что пришло сегодня',
+      },
+      facts: ['Одна база', 'Один вход', 'Одна команда'],
+    },
     ticker: ['Сайт', 'Онлайн-запись', 'CRM', 'Боты WhatsApp', 'Кабинет клиента', 'Финансы'],
     footer: {
       line: 'Системы для бизнеса',
@@ -88,6 +118,20 @@ export const BRAND: Record<Language, BrandCopy> = {
       parts: 'Дивитися шість модулів',
     },
     stage: { label: 'Модуль', scroll: 'Гортайте, щоб змінити модуль', from: 'Від' },
+    assemble: {
+      kicker: 'Одна система',
+      h2: 'Шість модулів складаються в одну систему',
+      lead: 'Кожен модуль працює з іншими: одна база, один вхід і одна команда, яка зробила все це.',
+      notes: {
+        website: 'Передає кожну заявку в CRM',
+        booking: 'Ставить візит у календар',
+        crm: 'Зберігає картку та історію клієнта',
+        bots: 'Підтверджують і нагадують у WhatsApp',
+        portal: 'Клієнт сам записується й платить',
+        finance: 'Показує, що надійшло сьогодні',
+      },
+      facts: ['Одна база', 'Один вхід', 'Одна команда'],
+    },
     ticker: ['Сайт', 'Онлайн-запис', 'CRM', 'Боти WhatsApp', 'Кабінет клієнта', 'Фінанси'],
     footer: {
       line: 'Системи для бізнесу',
@@ -114,6 +158,20 @@ export const BRAND: Record<Language, BrandCopy> = {
       parts: 'לששת הרכיבים',
     },
     stage: { label: 'רכיב', scroll: 'גללו כדי להחליף רכיב', from: 'החל מ־' },
+    assemble: {
+      kicker: 'מערכת אחת',
+      h2: 'שישה רכיבים שמתחברים למערכת אחת',
+      lead: 'כל רכיב בנוי לעבוד עם האחרים: בסיס נתונים אחד, כניסה אחת וצוות אחד שבנה את הכול.',
+      notes: {
+        website: 'מעביר כל פנייה ל־CRM',
+        booking: 'מכניס את התור ליומן',
+        crm: 'שומר את כרטיס הלקוח וההיסטוריה',
+        bots: 'מאשרים ומזכירים בוואטסאפ',
+        portal: 'הלקוחות קובעים ומשלמים לבד',
+        finance: 'מראה מה נכנס היום',
+      },
+      facts: ['בסיס נתונים אחד', 'כניסה אחת', 'צוות אחד'],
+    },
     ticker: ['אתר', 'זימון תורים', 'CRM', 'בוטים לוואטסאפ', 'אזור לקוח', 'כספים'],
     footer: {
       line: 'מערכות עסקיות בהתאמה',

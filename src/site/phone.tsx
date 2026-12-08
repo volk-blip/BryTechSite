@@ -112,7 +112,7 @@ export function Screen({ id, c, lang }: { id: ScreenId; c: SiteCopy; lang: Langu
             </span>
           </div>
           <div className="scr__hero">
-            <img src="/img/salon.jpg" alt="" loading="lazy" decoding="async" />
+            <img src="/img/salon.webp" alt="" loading="lazy" decoding="async" />
             <p>{c.parts.website.title}</p>
           </div>
           <ul className="scr__menu">

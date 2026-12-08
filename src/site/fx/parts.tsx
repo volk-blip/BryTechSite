@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   animate,
-  motion,
+  m,
   useAnimationFrame,
   useInView,
   useMotionValue,
@@ -63,6 +63,15 @@ export function Br({ children, plus, className = '' }: { children: React.ReactNo
  * A word set to the exact width of its box; letters drop in one by one on load.
  * Decorative: the real heading lives elsewhere, so it is hidden from screen readers.
  */
+/* Width of each giant word at font-size 1 (measured in Chrome with the site's fonts at weight 800).
+   With it the server-rendered word already has its fitted size, so nothing moves when the page wakes up. */
+const GIANT_EM: Record<string, number> = {
+  SYSTEMS: 4.7227, PARTS: 3.3631, PRICE: 3.112, STUDIO: 3.9689, HELLO: 3.3261, CREDITS: 4.4688,
+  СИСТЕМЫ: 5.2106, МОДУЛИ: 4.5059, ЦЕНА: 2.8183, СТУДИЯ: 4.1248, ПРИВЕТ: 4.0319, АВТОРЫ: 4.3048,
+  СИСТЕМИ: 5.0537, МОДУЛІ: 4.0478, ЦІНА: 2.4973, СТУДІЯ: 3.6669, ПРИВІТ: 3.7109, АВТОРИ: 4.1478,
+  מערכות: 3.2963, רכיבים: 2.9266, מחיר: 2.1323, סטודיו: 2.8319, שלום: 2.3931, קרדיטים: 3.6948,
+};
+
 export function GiantWord({ word, className = '', delay = 0 }: { word: string; className?: string; delay?: number }) {
   const box = useRef<HTMLDivElement>(null);
   const probe = useRef<HTMLSpanElement>(null);
@@ -93,7 +102,12 @@ export function GiantWord({ word, className = '', delay = 0 }: { word: string; c
   }, [word]);
 
   return (
-    <div ref={box} className={`giant ${ready ? 'is-ready' : ''} ${className}`} aria-hidden="true">
+    <div
+      ref={box}
+      className={`giant ${ready ? 'is-ready' : ''} ${className}`}
+      aria-hidden="true"
+      style={GIANT_EM[word] ? ({ ['--em' as string]: GIANT_EM[word] } as React.CSSProperties) : undefined}
+    >
       <span ref={probe} className="giant__probe">
         {word}
       </span>
@@ -200,10 +214,10 @@ export function VelocityMarquee({ items, base = -2.2, className = '' }: { items:
 
   return (
     <div className={`vmq ${className}`} dir="ltr">
-      <motion.div className="vmq__track" style={{ x: pct, skewX: reduced ? 0 : skew }}>
+      <m.div className="vmq__track" style={{ x: pct, skewX: reduced ? 0 : skew }}>
         {seq(false)}
         {seq(true)}
-      </motion.div>
+      </m.div>
     </div>
   );
 }
@@ -285,8 +299,8 @@ export function SpinOnScroll({ children, turns = 0.5, className = '' }: { childr
   const { scrollY } = useScroll();
   const rotate = useTransform(scrollY, (v) => (reducedMotion() ? 0 : (v / 1000) * 360 * turns));
   return (
-    <motion.div className={className} style={{ rotate }} aria-hidden="true">
+    <m.div className={className} style={{ rotate }} aria-hidden="true">
       {children}
-    </motion.div>
+    </m.div>
   );
 }
