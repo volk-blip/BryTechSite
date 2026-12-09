@@ -27,14 +27,14 @@ const META: Record<Language, Record<Route, PageMeta>> = {
         'Six parts of a custom business system: a website that books visits, online booking, a CRM, WhatsApp and Telegram bots, a client portal and finance. Prices and build times for each.',
     },
     pricing: {
-      title: 'Pricing: Custom CRM & Booking System from $400 | BryTech',
+      title: 'Pricing: Custom CRM, Booking & Website from $200 | BryTech',
       description:
-        'One-time prices for each part of your system, from $400. Tick the parts you need and see the total and build time. No per-seat fees, and you own the code and data.',
+        'One-time prices for each part of your system. The website is $200 with any other part, and a custom system is priced after a short call. No per-seat fees, and you own the code and data.',
     },
     studio: {
-      title: 'About BryTech: Boris & Danil Brygin, Kyiv and Tel Aviv',
+      title: 'About BryTech: Boris & Danil Brygin, the founders who build your system',
       description:
-        'BryTech is a software studio in Kyiv and Tel Aviv founded by Boris and Danil Brygin. We build custom CRM, booking and automation systems for service businesses.',
+        'Meet Boris and Danil Brygin, the founders of BryTech. You work with them directly: a fixed price before work starts, launch in 2 to 5 weeks, and the code and data are yours.',
     },
     contact: {
       title: 'Contact BryTech: WhatsApp, Telegram & Instagram',
@@ -58,14 +58,14 @@ const META: Record<Language, Record<Route, PageMeta>> = {
         'Шесть частей системы для бизнеса: сайт с записью, онлайн-запись, CRM, боты для WhatsApp и Telegram, кабинет клиента и финансы. Цена и срок для каждой части.',
     },
     pricing: {
-      title: 'Цены на CRM и систему онлайн-записи от $400 | BryTech',
+      title: 'Цены на CRM, онлайн-запись и сайт от $200 | BryTech',
       description:
-        'Разовая цена за каждую часть системы, от $400. Отметьте нужные части и сразу увидите сумму и срок. Без оплаты за пользователей, код и данные принадлежат вам.',
+        'Разовая цена за каждую часть системы. Сайт стоит $200 с любым другим модулем, а свою систему оценим после короткого звонка. Без оплаты за пользователей, код и данные принадлежат вам.',
     },
     studio: {
-      title: 'О BryTech: Борис и Данил Брыгины, Киев и Тель-Авив',
+      title: 'О BryTech: Борис и Данил Брыгины, основатели, которые делают вашу систему',
       description:
-        'BryTech — студия разработки в Киеве и Тель-Авиве, основанная Борисом и Данилом Брыгиными. Мы делаем CRM, онлайн-запись и автоматизацию для бизнеса в сфере услуг.',
+        'Знакомьтесь: Борис и Данил Брыгины, основатели BryTech. Вы работаете с ними напрямую: цена фиксируется до начала работы, запуск за 2–5 недель, код и данные ваши.',
     },
     contact: {
       title: 'Связаться с BryTech: WhatsApp, Telegram, Instagram',
@@ -89,14 +89,14 @@ const META: Record<Language, Record<Route, PageMeta>> = {
         'Шість частин системи для бізнесу: сайт із записом, онлайн-запис, CRM, боти для WhatsApp і Telegram, кабінет клієнта та фінанси. Ціна і строк для кожної частини.',
     },
     pricing: {
-      title: 'Ціни на CRM і систему онлайн-запису від $400 | BryTech',
+      title: 'Ціни на CRM, онлайн-запис і сайт від $200 | BryTech',
       description:
-        'Разова ціна за кожну частину системи, від $400. Позначте потрібні частини й одразу побачите суму та строк. Без оплати за користувачів, код і дані належать вам.',
+        'Разова ціна за кожну частину системи. Сайт коштує $200 з будь-яким іншим модулем, а свою систему оцінимо після короткого дзвінка. Без оплати за користувачів, код і дані належать вам.',
     },
     studio: {
-      title: 'Про BryTech: Борис і Даніл Бригіни, Київ і Тель-Авів',
+      title: 'Про BryTech: Борис і Даніл Бригіни, засновники, які роблять вашу систему',
       description:
-        'BryTech — студія розробки в Києві та Тель-Авіві, заснована Борисом і Данилом Бригіними. Ми робимо CRM, онлайн-запис і автоматизацію для бізнесу у сфері послуг.',
+        'Знайомтеся: Борис і Даніл Бригіни, засновники BryTech. Ви працюєте з ними напряму: ціна фіксується до початку роботи, запуск за 2–5 тижнів, код і дані ваші.',
     },
     contact: {
       title: 'Зв’язатися з BryTech: WhatsApp, Telegram, Instagram',
@@ -120,14 +120,14 @@ const META: Record<Language, Record<Route, PageMeta>> = {
         'שישה רכיבים של מערכת עסקית: אתר שקובע תורים, זימון תורים אונליין, CRM, בוטים לוואטסאפ וטלגרם, אזור לקוח וכספים. מחיר וזמן בנייה לכל רכיב.',
     },
     pricing: {
-      title: 'מחירים: מערכת CRM וזימון תורים החל מ-$400 | BryTech',
+      title: 'מחירים: CRM, זימון תורים ואתר החל מ-$200 | BryTech',
       description:
-        'מחיר חד-פעמי לכל רכיב במערכת, החל מ-$400. סמנו את הרכיבים שאתם צריכים וראו מיד את הסכום ואת זמן הבנייה. בלי תשלום לפי משתמש, הקוד והנתונים שלכם.',
+        'מחיר חד-פעמי לכל רכיב במערכת. האתר עולה $200 עם כל רכיב נוסף, ומערכת בהתאמה מלאה מתומחרת אחרי שיחה קצרה. בלי תשלום לפי משתמש, הקוד והנתונים שלכם.',
     },
     studio: {
-      title: 'אודות BryTech: בוריס ודניל בריגין, קייב ותל אביב',
+      title: 'אודות BryTech: בוריס ודניל בריגין, המייסדים שבונים את המערכת שלכם',
       description:
-        'BryTech הוא סטודיו לפיתוח תוכנה בקייב ובתל אביב שהקימו בוריס ודניל בריגין. אנחנו בונים CRM, זימון תורים ואוטומציה לעסקי שירות.',
+        'הכירו את בוריס ודניל בריגין, המייסדים של BryTech. עובדים איתם ישירות: מחיר קבוע לפני תחילת העבודה, השקה תוך 2 עד 5 שבועות, והקוד והנתונים שלכם.',
     },
     contact: {
       title: 'צרו קשר עם BryTech: וואטסאפ, טלגרם, אינסטגרם',
@@ -179,7 +179,7 @@ function organization() {
     description:
       'Software studio that builds custom business systems for service businesses: websites with booking, online booking, CRM, WhatsApp and Telegram bots, client portals and finance.',
     slogan: `${en.home.h1a} ${en.home.h1b}`,
-    priceRange: '$400–$3,750',
+    priceRange: '$200–$3,300',
     founder: [
       { '@type': 'Person', '@id': `${ORIGIN}/about#boris`, name: 'Boris Brygin', jobTitle: 'Founder' },
       { '@type': 'Person', '@id': `${ORIGIN}/about#danil`, name: 'Danil Brygin', jobTitle: 'Co-founder and CTO' },

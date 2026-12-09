@@ -6,10 +6,11 @@ import { href, navigate, saveLang, setLinkLang, useLocation } from './site/lib';
 import { applyHead } from './site/seo';
 import { JOURNEY } from './site/journey';
 import { HOME } from './site/homeCopy';
-import { ABOUT } from './site/mockCopy';
+import { ABOUT } from './site/aboutCopy';
 import { BRAND } from './site/brandCopy';
 import { usePointerFx, useReveal, useSmoothScroll } from './site/fx/engine';
 import { SiteFooter, SiteNav } from './site/Chrome';
+import { BlueprintHost } from './site/blueprint/Host';
 import { Home } from './site/pages/Home';
 import { Systems } from './site/pages/Systems';
 import { Pricing } from './site/pages/Pricing';
@@ -66,11 +67,12 @@ export function App({ path }: { path?: string }) {
         {route === 'systems' && <Systems c={c} j={j} b={b} lang={lang} />}
         {route === 'pricing' && <Pricing c={c} j={j} b={b} />}
         {route === 'studio' && <Studio c={c} a={ABOUT[lang]} b={b} />}
-        {route === 'contact' && <Contact c={c} b={b} />}
+        {route === 'contact' && <Contact c={c} b={b} lang={lang} />}
         {route === 'credits' && <Credits c={c} b={b} />}
       </main>
 
-      <SiteFooter lang={lang} />
+      <SiteFooter lang={lang} route={route} />
+      <BlueprintHost lang={lang} route={route} />
     </div>
     </LazyMotion>
   );

@@ -7,6 +7,8 @@ import { BRAND } from './brandCopy';
 import { href, INSTAGRAM_URL, TELEGRAM_URL, whatsappUrl } from './lib';
 import { Br, Mark, Star, Words } from './fx/parts';
 import { reducedMotion } from './fx/engine';
+import { openBlueprint } from './blueprint/bus';
+import { BLUEPRINT } from './blueprint/copy';
 
 const NAV_ROUTES: Route[] = ['systems', 'pricing', 'studio', 'contact'];
 type NavKey = 'systems' | 'pricing' | 'studio' | 'contact';
@@ -205,30 +207,37 @@ function FootLetter({ ch, i, p }: { ch: string; i: number; p: ReturnType<typeof 
   );
 }
 
-export function SiteFooter({ lang }: { lang: Language }) {
+export function SiteFooter({ lang, route }: { lang: Language; route?: Route }) {
   const c = COPY[lang];
   const b = BRAND[lang];
   return (
     <footer className="foot">
-      <section className="close" aria-labelledby="close-title">
-        <div className="wrap close__in">
-          <h2 id="close-title" className="close__h" data-reveal="words">
-            <Words text={c.close.h2} />
-          </h2>
-          <p className="close__lead" data-reveal="">
-            {c.close.lead}
-          </p>
-          <div className="close__acts" data-reveal="">
-            <a className="btn btn--yellow btn--lg" href={href('pricing')} data-magnetic="">
-              <span>{c.actions.primary}</span>
-              <ArrowUpRight className="flip" aria-hidden="true" />
-            </a>
-            <a className="btn btn--line btn--lg" href={href('contact')}>
-              <span>{c.actions.secondary}</span>
-            </a>
+      {/* the About page ends on its own call to the blueprint, so the closing call is not repeated there */}
+      {route !== 'studio' && (
+        <section className="close" aria-labelledby="close-title">
+          <div className="wrap close__in">
+            <h2 id="close-title" className="close__h" data-reveal="words">
+              <Words text={c.close.h2} />
+            </h2>
+            <p className="close__lead" data-reveal="">
+              {c.close.lead}
+            </p>
+            <div className="close__acts" data-reveal="">
+              <a className="btn btn--yellow btn--lg" href={href('pricing')} data-magnetic="">
+                <span>{c.actions.primary}</span>
+                <ArrowUpRight className="flip" aria-hidden="true" />
+              </a>
+              <button type="button" className="btn btn--line btn--lg close__bp" onClick={openBlueprint}>
+                <span className="bp-launch__dot" aria-hidden="true" />
+                <span>{BLUEPRINT[lang].cardButton}</span>
+              </button>
+              <a className="btn btn--line btn--lg" href={href('contact')}>
+                <span>{c.actions.secondary}</span>
+              </a>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <div className="wrap foot__grid">
         <div className="foot__col">

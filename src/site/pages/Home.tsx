@@ -42,7 +42,9 @@ function Hero({ c, b, lang }: Props) {
   const wordY = useTransform(p, [0, 1], ['0%', '-55%']);
   const phoneY = useTransform(p, [0, 1], [0, -220]);
   const phoneScale = useTransform(p, [0, 1], [1, 1.12]);
-  const clip = useTransform(p, [0, 0.8], ['inset(0% 0% 0% 0% round 32px)', 'inset(10% 5% 0% 5% round 56px)']);
+  // the panel shrinks back as the page scrolls: a transform, so the browser never repaints it
+  const panelScale = useTransform(p, [0, 0.8], [1, 0.9]);
+  const panelY = useTransform(p, [0, 0.8], [0, 60]);
   const textY = useTransform(p, [0, 1], [0, 120]);
   const names = ORDER.map((id) => c.parts[id].name);
 
@@ -53,7 +55,7 @@ function Hero({ c, b, lang }: Props) {
           <GiantWord word={b.giant.home} />
         </m.div>
 
-        <m.div className="hero__panel" style={still ? undefined : { clipPath: clip }}>
+        <m.div className="hero__panel" style={still ? undefined : { scale: panelScale, y: panelY }}>
           <div className="hero__edge hero__edge--start" aria-hidden="true">
             <Ticker items={[...names, b.heroCities]} speed={36} className="ticker--v" />
           </div>
@@ -231,6 +233,7 @@ function Stage({ c, b, lang }: Props) {
                     · {part.days} {c.systems.days}
                   </span>
                 </p>
+                {id === 'website' && <p className="deal-tag num">{c.pricing.deal.short}</p>}
               </div>
             </div>
 
@@ -491,10 +494,11 @@ function Figures({ hc }: Props) {
 function Slit({ src, alt, w, h, pos }: { src: string; alt: string; w: number; h: number; pos?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'center center'] });
-  const clip = useTransform(p, [0, 1], ['inset(46% 0% 46% 0% round 24px)', 'inset(0% 0% 0% 0% round 24px)']);
-  const scale = useTransform(p, [0, 1], [1.3, 1]);
+  const frameScale = useTransform(p, [0, 1], [0.78, 1]);
+  const frameY = useTransform(p, [0, 1], [80, 0]);
+  const scale = useTransform(p, [0, 1], [1.35, 1]);
   return (
-    <m.div ref={ref} className="slit" style={still ? undefined : { clipPath: clip }}>
+    <m.div ref={ref} className="slit" style={still ? undefined : { scale: frameScale, y: frameY }}>
       <m.img
         src={src}
         alt={alt}

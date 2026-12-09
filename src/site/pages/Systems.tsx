@@ -46,6 +46,7 @@ function PartRow({ id, i, c, lang }: { id: PartId; i: number; c: SiteCopy; lang:
         <span className="num">
           {part.days} {c.systems.days}
         </span>
+        {id === 'website' && <span className="deal-tag num">{c.pricing.deal.short}</span>}
       </div>
       <div className="prow__peek" aria-hidden="true">
         <Phone>

@@ -1,4 +1,5 @@
 import {
+  AdditiveBlending,
   BoxGeometry,
   CanvasTexture,
   Color,
@@ -23,7 +24,7 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { MARK_PATHS } from '../fx/parts';
-import { clamp01, createStage } from './stage';
+import { clamp01, contactShadow, createStage } from './stage';
 import { CORE_TIMING } from './coreTiming';
 
 export { CORE_TIMING };
@@ -43,6 +44,7 @@ export interface CoreModule {
 const DARK = '#121417';
 const LIGHT = '#d9dce1';
 const SIGNAL = '#ff5a1f';
+const LIME = '#b4f000';
 
 const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
 const outCubic = (x: number) => 1 - Math.pow(1 - x, 3);
@@ -155,6 +157,31 @@ function boardTex() {
   });
 }
 
+/** A soft round glow, added on top of the board under the core when the system is live. */
+function glowTex() {
+  const S = 256;
+  return canvasTex(S, S, (g) => {
+    const r = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+    r.addColorStop(0, 'rgba(255,90,31,.55)');
+    r.addColorStop(0.35, 'rgba(255,90,31,.18)');
+    r.addColorStop(1, 'rgba(255,90,31,0)');
+    g.fillStyle = r;
+    g.fillRect(0, 0, S, S);
+  });
+}
+
+/** A thin ring texture for the "click" a module gives when it is wired in. */
+function ringTex() {
+  const S = 128;
+  return canvasTex(S, S, (g) => {
+    g.strokeStyle = LIME;
+    g.lineWidth = 6;
+    g.beginPath();
+    g.arc(S / 2, S / 2, S / 2 - 6, 0, Math.PI * 2);
+    g.stroke();
+  });
+}
+
 /* ---------------------------------------------------------------- scene */
 
 export function mountCore(canvas: HTMLCanvasElement, modules: CoreModule[], opts: { rtl?: boolean } = {}) {
@@ -220,13 +247,24 @@ export function mountCore(canvas: HTMLCanvasElement, modules: CoreModule[], opts
   const glow = new PointLight(SIGNAL, 0, 9, 1.6);
   glow.position.set(0, 1.4, 0);
   core.add(glow);
+  const coreShadow = contactShadow(4.2, 0.6);
+  coreShadow.position.y = 0.006;
+  root.add(coreShadow);
+  // the live core lights the board around it
+  const under = new Mesh(
+    new PlaneGeometry(9, 9),
+    new MeshBasicMaterial({ map: glowTex(), transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0, toneMapped: false }),
+  );
+  under.rotation.x = -Math.PI / 2;
+  under.position.y = 0.01;
+  root.add(under);
 
   /* rings around the core: they appear when the system goes live */
   const ringA = new Mesh(new TorusGeometry(1.95, 0.014, 8, 160), new MeshBasicMaterial({ color: SIGNAL, toneMapped: false, transparent: true, opacity: 0 }));
   ringA.rotation.x = Math.PI / 2;
   ringA.position.y = 0.95;
   root.add(ringA);
-  const ringB = new Mesh(new TorusGeometry(2.5, 0.008, 8, 180), new MeshBasicMaterial({ color: LIGHT, transparent: true, opacity: 0 }));
+  const ringB = new Mesh(new TorusGeometry(2.5, 0.008, 8, 180), new MeshBasicMaterial({ color: LIME, toneMapped: false, transparent: true, opacity: 0 }));
   ringB.rotation.x = Math.PI / 2 + 0.22;
   ringB.position.y = 1.15;
   root.add(ringB);
@@ -243,7 +281,8 @@ export function mountCore(canvas: HTMLCanvasElement, modules: CoreModule[], opts
   const traceMat = new MeshStandardMaterial({ color: '#5a606a', roughness: 0.4, metalness: 0.8 });
   const traceLit = new MeshBasicMaterial({ color: SIGNAL, toneMapped: false });
   const pulseOut = new MeshBasicMaterial({ color: SIGNAL, toneMapped: false });
-  const pulseIn = new MeshBasicMaterial({ color: LIGHT, toneMapped: false });
+  const pulseIn = new MeshBasicMaterial({ color: LIME, toneMapped: false });
+  const clickTex = ringTex();
   const pulseGeo = new SphereGeometry(0.075, 12, 8);
 
   type Mod = {
@@ -258,6 +297,9 @@ export function mountCore(canvas: HTMLCanvasElement, modules: CoreModule[], opts
     path: CurvePath<Vector3>;
     count: number;
     pulses: Mesh[];
+    shadow: Mesh;
+    click: Mesh;
+    clickMat: MeshBasicMaterial;
   };
   const mods: Mod[] = modules.slice(0, 6).map((mod, i) => {
     const sideLeft = (i < 3) !== rtl;
@@ -305,10 +347,22 @@ export function mountCore(canvas: HTMLCanvasElement, modules: CoreModule[], opts
       root.add(pm);
     });
 
+    // a soft shadow under the module, darker as it lands
+    const shadow = contactShadow(2.9, 0.55);
+    shadow.scale.set(1, 1, 0.62);
+    shadow.position.set(home.x, 0.004, home.z);
+    root.add(shadow);
+    // the click: a lime ring that opens around the module the moment it is wired in
+    const clickMat = new MeshBasicMaterial({ map: clickTex, transparent: true, depthWrite: false, opacity: 0, toneMapped: false });
+    const click = new Mesh(new PlaneGeometry(1, 1), clickMat);
+    click.rotation.x = -Math.PI / 2;
+    click.position.set(home.x, 0.03, home.z);
+    root.add(click);
+
     // every module arrives from above and behind, on the side away from the text
     const from = new Vector3(home.x * 0.45 + (rtl ? -6.5 : 6.5), 7 + (i % 3) * 1.3, home.z - 7 - (i % 3) * 1.2);
     const spin = new Vector3(0.9 - (i % 2) * 1.7, sx * (1.6 + i * 0.25), 0.6 - (i % 3) * 0.5);
-    return { g, home, from, spin, led, ledMat, trace, glowTrace, path, count, pulses };
+    return { g, home, from, spin, led, ledMat, trace, glowTrace, path, count, pulses, shadow, click, clickMat };
   });
 
   /* the frame: twelve bars that build around the board, then glass, then signal corners */
@@ -394,10 +448,15 @@ export function mountCore(canvas: HTMLCanvasElement, modules: CoreModule[], opts
   let cur = 0;
   const t0 = performance.now() / 1000;
   const tmp = new Vector3();
+  const ctrl = new Vector3();
+  const a1 = new Vector3();
+  const a2 = new Vector3();
 
   stage.onFrame((t, dt) => {
     const time = t - t0;
-    cur = stage.reduced ? want : cur + (want - cur) * Math.min(1, (dt || 1) * 5.5);
+    // critically damped follow of the scroll: frame-rate independent, never overshoots
+    cur = stage.reduced ? want : cur + (want - cur) * (1 - Math.exp(-(dt || 1) * 6.5));
+    if (Math.abs(want - cur) < 0.00005) cur = want;
     const p = cur;
     place(p, time);
 
@@ -409,19 +468,37 @@ export function mountCore(canvas: HTMLCanvasElement, modules: CoreModule[], opts
     const heat = 0.35 + 0.65 * cIn;
     dieMat.color.setRGB(lerp(0.23, 1, heat), lerp(0.11, 1, heat), lerp(0.06, 1, heat));
     glow.intensity = cIn * (6 + live * (10 + beat * 6));
+    (under.material as MeshBasicMaterial).opacity = live * (0.75 + beat * 0.25);
+    (coreShadow.material as MeshBasicMaterial).opacity = cIn;
 
     // modules fly in and dock; traces draw; LEDs light
     mods.forEach((m, i) => {
       const [a, b] = CORE_TIMING.land(i);
-      const k = outCubic(seg(p, a, b));
-      tmp.copy(m.from).lerp(m.home, k);
+      const raw = seg(p, a, b);
+      const k = outCubic(raw);
+      // an arc, not a straight line: the module swings over and drops onto its pad
+      ctrl.set(lerp(m.from.x, m.home.x, 0.7), m.home.y + 2.4, lerp(m.from.z, m.home.z, 0.75));
+      a1.copy(m.from).lerp(ctrl, k);
+      a2.copy(ctrl).lerp(m.home, k);
+      tmp.copy(a1).lerp(a2, k);
+      // the last stretch settles with a small press, like a part clicking into a socket
+      const settle = seg(raw, 0.82, 1);
+      tmp.y -= Math.sin(settle * Math.PI) * 0.09;
+      // once live, the parts breathe a little
+      tmp.y += stage.reduced ? 0 : live * Math.sin(time * 1.3 + i * 1.1) * 0.035;
       m.g.position.copy(tmp);
-      m.g.rotation.set(m.spin.x * (1 - k), m.spin.y * (1 - k), m.spin.z * (1 - k));
+      const r = 1 - outCubic(seg(raw, 0, 0.92));
+      m.g.rotation.set(m.spin.x * r, m.spin.y * r, m.spin.z * r);
       m.g.visible = k > 0.001;
+      (m.shadow.material as MeshBasicMaterial).opacity = Math.pow(k, 2);
+      m.shadow.scale.set(lerp(1.8, 1, k), 1, lerp(1.1, 0.62, k));
       const draw = seg(p, b - 0.02, CORE_TIMING.wired(i));
       m.trace.geometry.setDrawRange(0, Math.floor((m.count * draw) / 6) * 6);
       const on = draw >= 1;
-      m.ledMat.color.set(on ? SIGNAL : '#2a2e34');
+      m.ledMat.color.set(on ? LIME : '#2a2e34');
+      const ck = seg(p, CORE_TIMING.wired(i) - 0.005, CORE_TIMING.wired(i) + 0.05);
+      m.clickMat.opacity = ck > 0 && ck < 1 ? (1 - ck) * 0.9 : 0;
+      m.click.scale.setScalar(lerp(2.2, 4.2, outCubic(ck)));
       // once live the trace glows from the core outwards
       m.glowTrace.visible = live > 0;
       m.glowTrace.geometry.setDrawRange(0, Math.floor((m.count * live) / 6) * 6);

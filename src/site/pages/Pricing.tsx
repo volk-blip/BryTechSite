@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { animate, m, MotionValue, useScroll, useTransform } from 'motion/react';
-import { Check, Plus } from 'lucide-react';
+import { Check, Plus, Sparkles } from 'lucide-react';
 import type { SiteCopy, PartId } from '../content';
-import { PARTS, PRESETS } from '../content';
+import { PARTS, PRESETS, partPrice, selectionTotal } from '../content';
 import { copyText, formatUsd, TELEGRAM_URL, whatsappUrl } from '../lib';
 import type { JourneyCopy } from '../journey';
 import type { BrandCopy } from '../brandCopy';
@@ -13,7 +13,8 @@ import { reducedMotion } from '../fx/engine';
 /*
   Pricing — page plan
   1 head      giant PRICE, H1, lead
-  2 the tool  packages as toggles, parts as rows, a black summary whose total rolls to each new figure
+  2 the tool  the website deal, packages and a custom system as toggles, parts as rows,
+              an aluminium summary whose total rolls to each new figure
   3 statement "You own the code." letters fly in from scattered places as the section crosses the screen
   4 questions
 */
@@ -95,13 +96,18 @@ function Statement({ j }: { j: JourneyCopy }) {
 export function Pricing({ c, j, b }: { c: SiteCopy; j: JourneyCopy; b: BrandCopy }) {
   const p = c.pricing;
   const [picked, setPicked] = useState<Set<PartId>>(() => new Set(PRESETS[1].parts));
+  const [custom, setCustom] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [summaryVisible, setSummaryVisible] = useState(true);
   const summaryRef = useRef<HTMLDivElement>(null);
 
   const chosen = PARTS.filter((x) => picked.has(x.id));
-  const total = chosen.reduce((s, x) => s + x.priceUsd, 0);
+  const withOthers = chosen.some((x) => x.id !== 'website') || custom;
+  const price = (id: PartId) => partPrice(id, withOthers);
+  const total = chosen.reduce((s, x) => s + price(x.id), 0);
   const days = chosen.reduce((s, x) => s + x.days, 0);
+  const websiteFull = PARTS.find((x) => x.id === 'website')!.priceUsd;
+  const saved = picked.has('website') && withOthers ? websiteFull - price('website') : 0;
 
   useEffect(() => {
     const el = summaryRef.current;
@@ -127,7 +133,7 @@ export function Pricing({ c, j, b }: { c: SiteCopy; j: JourneyCopy; b: BrandCopy
   const presetTotals = useMemo(
     () =>
       Object.fromEntries(
-        PRESETS.map((pr) => [pr.id, PARTS.filter((x) => pr.parts.includes(x.id)).reduce((s, x) => s + x.priceUsd, 0)]),
+        PRESETS.map((pr) => [pr.id, selectionTotal(pr.parts)]),
       ),
     [],
   );
@@ -135,9 +141,10 @@ export function Pricing({ c, j, b }: { c: SiteCopy; j: JourneyCopy; b: BrandCopy
   const message = () =>
     [
       p.message,
-      ...chosen.map((x) => `• ${c.parts[x.id].name} — ${formatUsd(x.priceUsd)}`),
-      `${p.total}: ${formatUsd(total)}`,
-      `${p.time}: ${days} ${p.daysUnit}`,
+      ...chosen.map((x) => `• ${c.parts[x.id].name} — ${formatUsd(price(x.id))}`),
+      ...(custom ? [`• ${p.custom.name} — ${p.custom.total}`] : []),
+      `${p.total}: ${chosen.length ? formatUsd(total) : ''}${custom ? `${chosen.length ? ' + ' : ''}${p.custom.name} (${p.custom.total})` : ''}`,
+      `${p.time}: ${chosen.length ? `${days} ${p.daysUnit}` : ''}${custom ? `${chosen.length ? ', ' : ''}${p.custom.days}` : ''}`,
     ].join('\n');
 
   const sendTelegram = async () => {
@@ -146,7 +153,8 @@ export function Pricing({ c, j, b }: { c: SiteCopy; j: JourneyCopy; b: BrandCopy
     window.open(TELEGRAM_URL, '_blank', 'noopener');
   };
 
-  const empty = chosen.length === 0;
+  const empty = chosen.length === 0 && !custom;
+  const onlyCustom = chosen.length === 0 && custom;
 
   return (
     <>
@@ -155,6 +163,10 @@ export function Pricing({ c, j, b }: { c: SiteCopy; j: JourneyCopy; b: BrandCopy
       <section className="pricer" aria-label={p.summary}>
         <div className="wrap pricer__grid">
           <div>
+            <p className={`deal${saved ? ' is-on' : ''}`}>
+              <span className="deal__badge num">{p.deal.badge}</span>
+              <span>{p.deal.text}</span>
+            </p>
             <span className="label" id="presets-label">
               {p.presetsLabel}
             </span>
@@ -167,6 +179,7 @@ export function Pricing({ c, j, b }: { c: SiteCopy; j: JourneyCopy; b: BrandCopy
                   aria-pressed={sameSet(pr.parts, picked)}
                   onClick={() => {
                     setNote(null);
+                    setCustom(false);
                     setPicked(new Set(pr.parts));
                   }}
                 >
@@ -174,6 +187,21 @@ export function Pricing({ c, j, b }: { c: SiteCopy; j: JourneyCopy; b: BrandCopy
                   <small className="num">{formatUsd(presetTotals[pr.id])}</small>
                 </button>
               ))}
+              <button
+                type="button"
+                className="preset preset--custom"
+                aria-pressed={custom && picked.size === 0}
+                onClick={() => {
+                  setNote(null);
+                  setCustom(true);
+                  setPicked(new Set());
+                }}
+              >
+                <span>
+                  <Sparkles aria-hidden="true" /> {p.custom.name}
+                </span>
+                <small>{p.custom.total}</small>
+              </button>
             </div>
 
             <fieldset className="opts">
@@ -191,9 +219,21 @@ export function Pricing({ c, j, b }: { c: SiteCopy; j: JourneyCopy; b: BrandCopy
                       <span>{pc.title}</span>
                     </span>
                     <span className="opt__price">
-                      <b className="num">{formatUsd(x.priceUsd)}</b>
+                      {x.id === 'website' && withOthers ? (
+                        <b className="num">
+                          <s>{formatUsd(x.priceUsd)}</s> <em>{formatUsd(price(x.id))}</em>
+                        </b>
+                      ) : (
+                        <b className="num">{formatUsd(x.priceUsd)}</b>
+                      )}
                       <small className="num">
-                        {x.days} {p.daysUnit}
+                        {x.id === 'website' && !withOthers ? (
+                          <span className="opt__deal">{p.deal.short}</span>
+                        ) : (
+                          <>
+                            {x.days} {p.daysUnit}
+                          </>
+                        )}
                       </small>
                     </span>
                     <span className="opt__box" aria-hidden="true">
@@ -202,21 +242,54 @@ export function Pricing({ c, j, b }: { c: SiteCopy; j: JourneyCopy; b: BrandCopy
                   </label>
                 );
               })}
+              <label className="opt opt--custom">
+                <input
+                  type="checkbox"
+                  checked={custom}
+                  onChange={() => {
+                    setNote(null);
+                    setCustom((v) => !v);
+                  }}
+                />
+                <span className="opt__n num" aria-hidden="true">
+                  +
+                </span>
+                <span className="opt__body">
+                  <strong>{p.custom.name}</strong>
+                  <span>{p.custom.title}</span>
+                </span>
+                <span className="opt__price">
+                  <b>{p.custom.total}</b>
+                  <small>{p.custom.days}</small>
+                </span>
+                <span className="opt__box" aria-hidden="true">
+                  <Check />
+                </span>
+              </label>
             </fieldset>
           </div>
 
           <div className="summary" ref={summaryRef} aria-live="polite">
             <span className="label">{p.total}</span>
-            <div className="summary__total num">{empty ? '—' : <RollingUsd value={total} />}</div>
+            <div className={`summary__total num${onlyCustom ? ' is-text' : ''}`}>
+              {empty ? '—' : onlyCustom ? p.custom.total : <RollingUsd value={total} />}
+            </div>
+            {custom && !onlyCustom && <p className="summary__plus">+ {p.custom.name} · {p.custom.total}</p>}
+            {saved > 0 && (
+              <p className="summary__save num">
+                {p.deal.save} {formatUsd(saved)}
+              </p>
+            )}
             <div className="summary__meta">
               <div>
                 <span className="label">{p.time}</span>
-                <b className="num">{empty ? '—' : `${days} ${p.daysUnit}`}</b>
+                <b className="num">{empty ? '—' : onlyCustom ? p.custom.days : `${days} ${p.daysUnit}`}</b>
               </div>
               <div>
                 <span className="label">{p.summary}</span>
                 <b className="num">
                   {chosen.length} / {PARTS.length}
+                  {custom ? ' +' : ''}
                 </b>
               </div>
             </div>
@@ -227,6 +300,7 @@ export function Pricing({ c, j, b }: { c: SiteCopy; j: JourneyCopy; b: BrandCopy
                 {chosen.map((x) => (
                   <li key={x.id}>{c.parts[x.id].name}</li>
                 ))}
+                {custom && <li className="is-custom">{p.custom.name}</li>}
               </ul>
             )}
             <ul className="summary__ticks">
@@ -287,10 +361,8 @@ export function Pricing({ c, j, b }: { c: SiteCopy; j: JourneyCopy; b: BrandCopy
 
       <div className={`pbar${!summaryVisible && !empty ? ' is-on' : ''}`} aria-hidden={summaryVisible}>
         <div>
-          <b className="num">{formatUsd(total)}</b>
-          <small>
-            {days} {p.daysUnit}
-          </small>
+          <b className="num">{onlyCustom ? p.custom.total : formatUsd(total)}</b>
+          <small>{onlyCustom ? p.custom.days : `${days} ${p.daysUnit}`}</small>
         </div>
         <a
           className="btn btn--yellow btn--sm"

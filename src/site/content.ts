@@ -22,6 +22,21 @@ export const PARTS: { id: PartId; priceUsd: number; days: number }[] = [
   { id: 'finance', priceUsd: 450, days: 3 },
 ];
 
+/** The website's price when it comes with any other part, or with a custom system. */
+export const WEBSITE_WITH_ANY_USD = 200;
+
+/** One part's price inside a selection: the website drops to $200 once anything else is chosen. */
+export function partPrice(id: PartId, withOthers: boolean): number {
+  if (id === 'website' && withOthers) return WEBSITE_WITH_ANY_USD;
+  return PARTS.find((x) => x.id === id)!.priceUsd;
+}
+
+/** Total of a selection, with the website deal applied. */
+export function selectionTotal(ids: PartId[], custom = false): number {
+  const others = ids.some((x) => x !== 'website') || custom;
+  return ids.reduce((s, id) => s + partPrice(id, others), 0);
+}
+
 export type PresetId = 'start' | 'business' | 'complete';
 export const PRESETS: { id: PresetId; parts: PartId[] }[] = [
   { id: 'start', parts: ['website', 'booking', 'bots'] },
@@ -132,14 +147,12 @@ export interface SiteCopy {
     notes: [string, string, string];
     copied: string;
     message: string;
+    /** the custom system: a part priced after a call */
+    custom: { name: string; title: string; total: string; days: string };
+    /** the website deal */
+    deal: { badge: string; text: string; short: string; save: string };
     faqH2: string;
     faq: { q: string; a: string }[];
-  };
-  studio: {
-    h1: string;
-    lead: string;
-    principlesH2: string;
-    principles: { t: string; b: string }[];
   };
   contact: {
     h1: string;
@@ -296,7 +309,7 @@ const en: SiteCopy = {
     lead: 'We reply with a plan for your system and a fixed price.',
   },
   footer: {
-    tagline: 'Custom business systems from Kyiv and Tel Aviv.',
+    tagline: 'Custom business systems, built around how you work.',
     credits: 'Photographs via Wikimedia Commons',
     trademarks: 'Product names and logos are trademarks of their owners.',
     admin: 'Admin sign-in',
@@ -337,8 +350,14 @@ const en: SiteCopy = {
     notes: ['You own the code and the data', 'No per-seat fees', 'Final price fixed after a short call'],
     copied: 'Your summary is copied. Paste it into the Telegram chat that just opened.',
     message: 'Hello BryTech, I would like a price for this system:',
+    custom: { name: 'Custom system', title: 'Integrations, dashboards, AI agents, a mobile app or a process no list covers', total: 'After a call', days: 'agreed on the call' },
+    deal: { badge: 'Website $200', text: 'Take any other part and your website costs $200 instead of $650.', short: '$200 with any other part', save: 'Website deal, you save' },
     faqH2: 'Questions about pricing',
     faq: [
+      {
+        q: 'Why is the website only $200 with another part?',
+        a: 'The website is built on the same system as the other parts, so most of the work is already done. Take any other part, or a custom system, and the website costs $200 instead of $650.',
+      },
       {
         q: 'Why is the final price fixed after a call?',
         a: 'The prices here are for each part as standard. On the call we check your workflow and fix the price before any work starts.',
@@ -355,17 +374,6 @@ const en: SiteCopy = {
         q: 'Can you move our existing client base?',
         a: 'Yes. We import clients, visit history and services from Excel, Google Sheets or your current CRM at no extra cost.',
       },
-    ],
-  },
-  studio: {
-    h1: 'A software studio in Kyiv and Tel Aviv',
-    lead: 'BryTech designs and builds custom business systems in English, Ukrainian, Russian and Hebrew.',
-    principlesH2: 'How we work with clients',
-    principles: [
-      { t: 'You own the system', b: 'The code and the data belong to your business.' },
-      { t: 'No per-seat fees', b: 'Add staff and branches without paying more each month.' },
-      { t: 'One platform', b: 'Website, CRM, bookings and bots share one database.' },
-      { t: 'Four languages', b: 'English, Ukrainian, Russian and Hebrew, right to left included.' },
     ],
   },
   contact: {
@@ -527,7 +535,7 @@ const ru: SiteCopy = {
     lead: 'Мы ответим планом вашей системы и фиксированной ценой.',
   },
   footer: {
-    tagline: 'Индивидуальные системы для бизнеса из Киева и Тель-Авива.',
+    tagline: 'Индивидуальные системы для бизнеса, построенные под то, как вы работаете.',
     credits: 'Фотографии с Wikimedia Commons',
     trademarks: 'Названия и логотипы продуктов принадлежат их владельцам.',
     admin: 'Вход для администратора',
@@ -568,8 +576,14 @@ const ru: SiteCopy = {
     notes: ['Код и данные принадлежат вам', 'Без оплаты за сотрудников', 'Итоговая цена фиксируется после короткого созвона'],
     copied: 'Описание скопировано. Вставьте его в открывшийся чат Telegram.',
     message: 'Здравствуйте, BryTech. Хочу узнать цену на такую систему:',
+    custom: { name: 'Своя система', title: 'Интеграции, дашборды, AI-агенты, мобильное приложение или процесс, которого нет в списке', total: 'После звонка', days: 'обсудим на звонке' },
+    deal: { badge: 'Сайт за $200', text: 'Возьмите любой другой модуль, и сайт обойдётся в $200 вместо $650.', short: '$200 с любым другим модулем', save: 'Скидка на сайт, экономия' },
     faqH2: 'Вопросы о ценах',
     faq: [
+      {
+        q: 'Почему сайт стоит всего $200 вместе с другим модулем?',
+        a: 'Сайт строится на той же системе, что и остальные модули, поэтому большая часть работы уже сделана. Возьмите любой другой модуль или свою систему, и сайт обойдётся в $200 вместо $650.',
+      },
       {
         q: 'Почему итоговая цена фиксируется после созвона?',
         a: 'Здесь указаны стандартные цены каждой части. На созвоне мы разбираем ваши процессы и фиксируем цену до начала работ.',
@@ -586,17 +600,6 @@ const ru: SiteCopy = {
         q: 'Можно перенести нашу текущую базу клиентов?',
         a: 'Да. Мы переносим клиентов, историю визитов и услуги из Excel, Google Sheets или вашей CRM без доплаты.',
       },
-    ],
-  },
-  studio: {
-    h1: 'Студия разработки в Киеве и Тель-Авиве',
-    lead: 'BryTech проектирует и строит индивидуальные системы для бизнеса на английском, украинском, русском и иврите.',
-    principlesH2: 'Как мы работаем с клиентами',
-    principles: [
-      { t: 'Система ваша', b: 'Код и данные принадлежат вашему бизнесу.' },
-      { t: 'Без оплаты за сотрудников', b: 'Добавляйте сотрудников и филиалы без роста ежемесячных платежей.' },
-      { t: 'Одна платформа', b: 'Сайт, CRM, записи и боты работают с одной базой данных.' },
-      { t: 'Четыре языка', b: 'Английский, украинский, русский и иврит, включая письмо справа налево.' },
     ],
   },
   contact: {
@@ -758,7 +761,7 @@ const uk: SiteCopy = {
     lead: 'Ми відповімо планом вашої системи та фіксованою ціною.',
   },
   footer: {
-    tagline: 'Індивідуальні системи для бізнесу з Києва та Тель-Авіва.',
+    tagline: 'Індивідуальні системи для бізнесу, побудовані під те, як ви працюєте.',
     credits: 'Фотографії з Wikimedia Commons',
     trademarks: 'Назви та логотипи продуктів належать їхнім власникам.',
     admin: 'Вхід для адміністратора',
@@ -799,8 +802,14 @@ const uk: SiteCopy = {
     notes: ['Код і дані належать вам', 'Без оплати за співробітників', 'Остаточна ціна фіксується після короткого дзвінка'],
     copied: 'Опис скопійовано. Вставте його у відкритий чат Telegram.',
     message: 'Вітаю, BryTech. Хочу дізнатися ціну на таку систему:',
+    custom: { name: 'Своя система', title: 'Інтеграції, дашборди, AI-агенти, мобільний застосунок або процес, якого немає в списку', total: 'Після дзвінка', days: 'обговоримо на дзвінку' },
+    deal: { badge: 'Сайт за $200', text: 'Візьміть будь-який інший модуль, і сайт коштуватиме $200 замість $650.', short: '$200 з будь-яким іншим модулем', save: 'Знижка на сайт, економія' },
     faqH2: 'Питання про ціни',
     faq: [
+      {
+        q: 'Чому сайт коштує лише $200 разом з іншим модулем?',
+        a: 'Сайт будується на тій самій системі, що й інші модулі, тому більшість роботи вже зроблено. Візьміть будь-який інший модуль або свою систему, і сайт коштуватиме $200 замість $650.',
+      },
       {
         q: 'Чому остаточна ціна фіксується після дзвінка?',
         a: 'Тут указані стандартні ціни кожної частини. На дзвінку ми розбираємо ваші процеси й фіксуємо ціну до початку робіт.',
@@ -817,17 +826,6 @@ const uk: SiteCopy = {
         q: 'Чи можна перенести нашу поточну базу клієнтів?',
         a: 'Так. Ми переносимо клієнтів, історію візитів і послуги з Excel, Google Sheets або вашої CRM без доплати.',
       },
-    ],
-  },
-  studio: {
-    h1: 'Студія розробки в Києві та Тель-Авіві',
-    lead: 'BryTech проєктує та будує індивідуальні системи для бізнесу англійською, українською, російською та івритом.',
-    principlesH2: 'Як ми працюємо з клієнтами',
-    principles: [
-      { t: 'Система ваша', b: 'Код і дані належать вашому бізнесу.' },
-      { t: 'Без оплати за співробітників', b: 'Додавайте співробітників і філії без зростання щомісячних платежів.' },
-      { t: 'Одна платформа', b: 'Сайт, CRM, записи й боти працюють з однією базою даних.' },
-      { t: 'Чотири мови', b: 'Англійська, українська, російська та іврит, зокрема письмо справа наліво.' },
     ],
   },
   contact: {
@@ -989,7 +987,7 @@ const he: SiteCopy = {
     lead: 'נחזור אליכם עם תוכנית למערכת ומחיר קבוע.',
   },
   footer: {
-    tagline: 'מערכות עסקיות בהתאמה אישית מקייב ומתל אביב.',
+    tagline: 'מערכות עסקיות בהתאמה אישית, שנבנות סביב הדרך שבה אתם עובדים.',
     credits: 'צילומים מוויקישיתוף',
     trademarks: 'שמות המוצרים והלוגואים שייכים לבעליהם.',
     admin: 'כניסת מנהל',
@@ -1030,8 +1028,14 @@ const he: SiteCopy = {
     notes: ['הקוד והנתונים בבעלותכם', 'בלי תשלום לפי משתמש', 'המחיר הסופי נקבע אחרי שיחה קצרה'],
     copied: "הסיכום הועתק. הדביקו אותו בצ'אט הטלגרם שנפתח.",
     message: 'שלום BryTech, אשמח להצעת מחיר למערכת הזו:',
+    custom: { name: 'מערכת בהתאמה מלאה', title: 'אינטגרציות, דשבורדים, סוכני AI, אפליקציה או תהליך שלא מופיע ברשימה', total: 'אחרי שיחה', days: 'נסכם בשיחה' },
+    deal: { badge: 'אתר ב־$200', text: 'קחו כל רכיב נוסף והאתר יעלה $200 במקום $650.', short: '$200 עם כל רכיב נוסף', save: 'הנחה על האתר, חוסכים' },
     faqH2: 'שאלות על המחירים',
     faq: [
+      {
+        q: 'למה האתר עולה רק $200 יחד עם רכיב נוסף?',
+        a: 'האתר נבנה על אותה מערכת כמו שאר הרכיבים, כך שרוב העבודה כבר נעשתה. קחו כל רכיב נוסף או מערכת בהתאמה מלאה, והאתר יעלה $200 במקום $650.',
+      },
       {
         q: 'למה המחיר הסופי נקבע אחרי שיחה?',
         a: 'המחירים כאן הם המחיר הרגיל של כל חלק. בשיחה אנחנו בודקים את התהליכים שלכם וקובעים את המחיר לפני שמתחילים לעבוד.',
@@ -1048,17 +1052,6 @@ const he: SiteCopy = {
         q: 'אפשר להעביר את מאגר הלקוחות הקיים שלנו?',
         a: 'כן. אנחנו מייבאים לקוחות, היסטוריית ביקורים ושירותים מאקסל, מ-Google Sheets או מה-CRM הנוכחי שלכם ללא עלות נוספת.',
       },
-    ],
-  },
-  studio: {
-    h1: 'סטודיו לתוכנה בקייב ובתל אביב',
-    lead: 'BryTech מתכננת ובונה מערכות עסקיות בהתאמה אישית באנגלית, באוקראינית, ברוסית ובעברית.',
-    principlesH2: 'איך אנחנו עובדים עם לקוחות',
-    principles: [
-      { t: 'המערכת שלכם', b: 'הקוד והנתונים שייכים לעסק שלכם.' },
-      { t: 'בלי תשלום לפי משתמש', b: 'הוסיפו עובדים וסניפים בלי לשלם יותר כל חודש.' },
-      { t: 'פלטפורמה אחת', b: 'האתר, ה-CRM, התורים והבוטים עובדים על מסד נתונים אחד.' },
-      { t: 'ארבע שפות', b: 'אנגלית, אוקראינית, רוסית ועברית, כולל כתיבה מימין לשמאל.' },
     ],
   },
   contact: {

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { cancelFrame, frame } from 'motion/react';
 import Lenis from 'lenis';
 
 export const reducedMotion = () =>
@@ -10,16 +11,14 @@ let lenis: Lenis | null = null;
 export function useSmoothScroll(paused: boolean) {
   useEffect(() => {
     if (reducedMotion()) return;
-    const l = new Lenis({ lerp: 0.11, wheelMultiplier: 1, touchMultiplier: 1.2 });
+    const l = new Lenis({ lerp: 0.09, wheelMultiplier: 0.95, touchMultiplier: 1.2, smoothWheel: true });
     lenis = l;
-    let raf = 0;
-    const loop = (t: number) => {
-      l.raf(t);
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
+    // Lenis runs inside motion's own frame loop, so the page and every scroll-linked value
+    // move in the same frame: no one-frame lag between them, no shimmer
+    const step = ({ timestamp }: { timestamp: number }) => l.raf(timestamp);
+    frame.update(step, true);
     return () => {
-      cancelAnimationFrame(raf);
+      cancelFrame(step);
       l.destroy();
       lenis = null;
     };
@@ -127,4 +126,13 @@ export function usePointerFx() {
 export function scrollToY(y: number) {
   if (lenis) lenis.scrollTo(y, { duration: 1.1 });
   else window.scrollTo({ top: y, behavior: reducedMotion() ? 'auto' : 'smooth' });
+}
+
+/** Stops the page behind a dialog from scrolling (smooth scroll and native). */
+export function setScrollLock(on: boolean) {
+  if (lenis) {
+    if (on) lenis.stop();
+    else lenis.start();
+  }
+  document.documentElement.classList.toggle('is-locked', on);
 }

@@ -12,8 +12,8 @@
   --well: #0f1114;
   --hair: rgba(217, 220, 225, 0.08);
   --hair2: rgba(217, 220, 225, 0.15);
-  --ok: #d9dce1;
-  --ok-bg: rgba(217, 220, 225, 0.1);
+  --ok: #b4f000;
+  --ok-bg: rgba(180, 240, 0, 0.12);
   --wait: #ff7a47;
   --wait-bg: rgba(255, 90, 31, 0.14);
   --warn: #ff7a47;
@@ -1618,7 +1618,7 @@ select.acc-lang {
   background: var(--c-signal);
 }
 .afeed__dot--milestone {
-  background: var(--c-light);
+  background: var(--c-lime);
 }
 .afeed__dot--message,
 .afeed__dot--request {
@@ -1726,9 +1726,9 @@ select.acc-lang {
   height: 14px;
 }
 .atl__item--done .atl__dot {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
+  background: var(--ok);
+  border-color: var(--ok);
+  color: var(--c-dark);
 }
 .atl__item--now .atl__dot {
   border-color: var(--ink);

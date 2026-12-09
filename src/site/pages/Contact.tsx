@@ -5,9 +5,13 @@ import { copyText, href, INSTAGRAM_URL, TELEGRAM_URL, whatsappUrl } from '../lib
 import type { BrandCopy } from '../brandCopy';
 import { PageHead } from '../PageHead';
 import { ArrowUpRight } from 'lucide-react';
+import type { Language } from '../../i18n/translations';
+import { BLUEPRINT } from '../blueprint/copy';
+import { openBlueprint } from '../blueprint/bus';
 
-export function Contact({ c, b }: { c: SiteCopy; b: BrandCopy }) {
+export function Contact({ c, b, lang }: { c: SiteCopy; b: BrandCopy; lang: Language }) {
   const k = c.contact;
+  const bp = BLUEPRINT[lang];
   const [name, setName] = useState('');
   const [business, setBusiness] = useState('');
   const [need, setNeed] = useState(k.needOptions[0]);
@@ -47,6 +51,14 @@ export function Contact({ c, b }: { c: SiteCopy; b: BrandCopy }) {
       <section className="contact" aria-label={k.formTitle}>
         <div className="wrap contact-grid">
           <div className="contact-list">
+            <div className="bp-card tone-light" data-reveal="">
+              <p className="bp-card__t">{bp.cardTitle}</p>
+              <p className="bp-card__b">{bp.cardBody}</p>
+              <button type="button" className="btn" onClick={openBlueprint}>
+                <span className="bp-launch__dot" aria-hidden="true" />
+                <span>{bp.cardButton}</span>
+              </button>
+            </div>
             <span className="label" style={{ marginBottom: 4 }}>
               {k.channelsLabel}
             </span>

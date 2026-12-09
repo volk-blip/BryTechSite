@@ -23,16 +23,6 @@ export interface MockCopy {
   search: string;
 }
 
-export interface AboutCopy {
-  label: string;
-  cities: [string, string];
-  localTime: string;
-  facts: { v: string; l: string }[];
-  index: [string, string];
-  focus: { boris: [string, string, string]; danil: [string, string, string] };
-  own: { from: string; to: string };
-  seats: { label: string; price: string };
-}
 
 const EVENTS_EN: MockCopy['events'] = [
   { src: 'whatsapp', text: 'Mark L. moved 11:00 → Thu 11:30', to: 'Booking' },
@@ -156,68 +146,5 @@ export const MOCK: Record<Language, MockCopy> = {
     answer: 'נמצאו 23 לקוחות',
     answerAction: 'שליחת הצעה בוואטסאפ',
     search: 'חיפוש לקוחות, תורים, חשבוניות',
-  },
-};
-
-export const ABOUT: Record<Language, AboutCopy> = {
-  en: {
-    label: 'About BryTech',
-    cities: ['Kyiv', 'Tel Aviv'],
-    localTime: 'local time',
-    facts: [
-      { v: '15+', l: 'years in technology and sales' },
-      { v: '2', l: 'founders on every project' },
-      { v: '2', l: 'cities, Kyiv and Tel Aviv' },
-      { v: '4', l: 'languages, Hebrew included' },
-    ],
-    index: ['01 · Founder', '02 · Co-founder and CTO'],
-    focus: { boris: ['Workflow mapping', 'Sales systems', 'Project lead'], danil: ['Architecture', 'AI agents', 'Bots and back end'] },
-    own: { from: 'BryTech', to: 'Your business' },
-    seats: { label: 'Team members', price: '$0 per seat' },
-  },
-  ru: {
-    label: 'О BryTech',
-    cities: ['Киев', 'Тель-Авив'],
-    localTime: 'местное время',
-    facts: [
-      { v: '15+', l: 'лет в технологиях и продажах' },
-      { v: '2', l: 'основателя в каждом проекте' },
-      { v: '2', l: 'города: Киев и Тель-Авив' },
-      { v: '4', l: 'языка, включая иврит' },
-    ],
-    index: ['01 · Основатель', '02 · Сооснователь и CTO'],
-    focus: { boris: ['Разбор процессов', 'Системы продаж', 'Ведение проекта'], danil: ['Архитектура', 'AI-агенты', 'Боты и серверная часть'] },
-    own: { from: 'BryTech', to: 'Ваш бизнес' },
-    seats: { label: 'Сотрудники', price: '$0 за сотрудника' },
-  },
-  uk: {
-    label: 'Про BryTech',
-    cities: ['Київ', 'Тель-Авів'],
-    localTime: 'місцевий час',
-    facts: [
-      { v: '15+', l: 'років у технологіях і продажах' },
-      { v: '2', l: 'засновники в кожному проєкті' },
-      { v: '2', l: 'міста: Київ і Тель-Авів' },
-      { v: '4', l: 'мови, зокрема іврит' },
-    ],
-    index: ['01 · Засновник', '02 · Співзасновник і CTO'],
-    focus: { boris: ['Розбір процесів', 'Системи продажів', 'Ведення проєкту'], danil: ['Архітектура', 'AI-агенти', 'Боти й серверна частина'] },
-    own: { from: 'BryTech', to: 'Ваш бізнес' },
-    seats: { label: 'Співробітники', price: '$0 за співробітника' },
-  },
-  he: {
-    label: 'אודות BryTech',
-    cities: ['קייב', 'תל אביב'],
-    localTime: 'שעון מקומי',
-    facts: [
-      { v: '15+', l: 'שנים בטכנולוגיה ובמכירות' },
-      { v: '2', l: 'מייסדים בכל פרויקט' },
-      { v: '2', l: 'ערים: קייב ותל אביב' },
-      { v: '4', l: 'שפות, כולל עברית' },
-    ],
-    index: ['01 · מייסד', '02 · מייסד-שותף ו-CTO'],
-    focus: { boris: ['מיפוי תהליכים', 'מערכות מכירה', 'ניהול הפרויקט'], danil: ['ארכיטקטורה', 'סוכני AI', 'בוטים ושרתים'] },
-    own: { from: 'BryTech', to: 'העסק שלכם' },
-    seats: { label: 'עובדים', price: '$0 לעובד' },
   },
 };
