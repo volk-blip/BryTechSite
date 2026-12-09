@@ -446,14 +446,17 @@ export function mountCore(canvas: HTMLCanvasElement, modules: CoreModule[], opts
 
   let want = 0;
   let cur = 0;
-  const t0 = performance.now() / 1000;
+  // the clock starts on the first frame (a frame's timestamp can be earlier than the moment of mounting)
+  let t0 = -1;
   const tmp = new Vector3();
   const ctrl = new Vector3();
   const a1 = new Vector3();
   const a2 = new Vector3();
 
   stage.onFrame((t, dt) => {
-    const time = t - t0;
+    if (t0 < 0) t0 = t;
+    const time = Math.max(0, t - t0);
+    if (!Number.isFinite(cur)) cur = Number.isFinite(want) ? want : 0;
     // critically damped follow of the scroll: frame-rate independent, never overshoots
     cur = stage.reduced ? want : cur + (want - cur) * (1 - Math.exp(-(dt || 1) * 6.5));
     if (Math.abs(want - cur) < 0.00005) cur = want;
@@ -497,8 +500,8 @@ export function mountCore(canvas: HTMLCanvasElement, modules: CoreModule[], opts
       const on = draw >= 1;
       m.ledMat.color.set(on ? LIME : '#2a2e34');
       const ck = seg(p, CORE_TIMING.wired(i) - 0.005, CORE_TIMING.wired(i) + 0.05);
-      m.clickMat.opacity = ck > 0 && ck < 1 ? (1 - ck) * 0.9 : 0;
-      m.click.scale.setScalar(lerp(2.2, 4.2, outCubic(ck)));
+      m.clickMat.opacity = ck > 0 && ck < 1 ? (1 - ck) * 0.55 : 0;
+      m.click.scale.setScalar(lerp(1.6, 2.7, outCubic(ck)));
       // once live the trace glows from the core outwards
       m.glowTrace.visible = live > 0;
       m.glowTrace.geometry.setDrawRange(0, Math.floor((m.count * live) / 6) * 6);
@@ -508,7 +511,7 @@ export function mountCore(canvas: HTMLCanvasElement, modules: CoreModule[], opts
       m.pulses.forEach((pm, j) => {
         pm.visible = run;
         if (!run) return;
-        const u = (time * speed + i * 0.17 + j * 0.5) % 1;
+        const u = (((time * speed + i * 0.17 + j * 0.5) % 1) + 1) % 1;
         m.path.getPointAt(j === 0 ? u : 1 - u, pm.position);
         pm.position.y += 0.03;
         const s = 0.6 + 0.4 * Math.sin(u * Math.PI);
@@ -545,11 +548,13 @@ export function mountCore(canvas: HTMLCanvasElement, modules: CoreModule[], opts
   if (stage.reduced) {
     want = 1;
     cur = 1;
-    stage.renderOnce();
   }
+  // place the camera and draw once right away, so no frame ever shows the default camera
+  stage.renderOnce();
 
   return {
     set(v: number) {
+      if (!Number.isFinite(v)) return;
       want = stage.reduced ? 1 : clamp01(v);
     },
     dispose: () => stage.dispose(),

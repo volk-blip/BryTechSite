@@ -70,9 +70,15 @@ export function createStage(canvas: HTMLCanvasElement, opts: { fov?: number; max
     camera.updateProjectionMatrix();
   };
   resize();
+  // a redraw outside the loop still runs the frame callbacks first, so the camera is always placed:
+  // drawing the scene before that shows it from the default camera, inside the subject
+  const drawNow = () => {
+    runFrames(performance.now() / 1000, 0);
+    renderer.render(scene, camera);
+  };
   const ro = new ResizeObserver(() => {
     resize();
-    if (!running) renderer.render(scene, camera);
+    if (!running) drawNow();
   });
   ro.observe(canvas);
 
@@ -84,6 +90,18 @@ export function createStage(canvas: HTMLCanvasElement, opts: { fov?: number; max
   if (!reduced) window.addEventListener('pointermove', onMove, { passive: true });
 
   const frames: ((t: number, dt: number) => void)[] = [];
+  let warned = false;
+  // one failing callback must not stop the others or freeze the canvas on an old frame
+  const runFrames = (t: number, dt: number) => {
+    for (const f of frames) {
+      try {
+        f(t, dt);
+      } catch (err) {
+        if (!warned) console.warn('3D frame skipped', err);
+        warned = true;
+      }
+    }
+  };
   let raf = 0;
   let last = 0;
   let visible = false;
@@ -94,7 +112,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { fov?: number; max
     last = now;
     pointer.x += (target.x - pointer.x) * Math.min(1, dt * 4);
     pointer.y += (target.y - pointer.y) * Math.min(1, dt * 4);
-    for (const f of frames) f(now / 1000, dt);
+    runFrames(now / 1000, dt);
     renderer.render(scene, camera);
   };
   const play = () => {
@@ -126,10 +144,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { fov?: number; max
     pointer,
     reduced,
     onFrame: (fn) => frames.push(fn),
-    renderOnce: () => {
-      for (const f of frames) f(0, 0);
-      renderer.render(scene, camera);
-    },
+    renderOnce: drawNow,
     dispose: () => {
       pause();
       io.disconnect();

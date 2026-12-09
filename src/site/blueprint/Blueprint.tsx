@@ -1,21 +1,27 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, RotateCcw, X } from 'lucide-react';
+import { ArrowRight, Check, Pencil, RotateCcw, Send, X } from 'lucide-react';
 import type { Language } from '../../i18n/translations';
 import { COPY, PARTS, partPrice, type PartId } from '../content';
 import { copyText, formatUsd, TELEGRAM_URL, whatsappUrl } from '../lib';
+import { Mark } from '../fx/parts';
 import { setScrollLock } from '../fx/engine';
-import { BLUEPRINT, type BizId, type PainId } from './copy';
+import { BLUEPRINT, type BizId, type ChannelId, type PainId, type TimeId } from './copy';
 import './blueprint.css';
 
 /*
-  The system blueprint: four short steps that end in a priced plan the visitor can send us in one tap.
-  1 business type   2 what slows them down   3 three numbers (the monthly cost of missed visits updates live)
-  4 the blueprint: recommended parts (the website deal applied), price, build time, payback, send.
-  Every figure is worked out from the visitor's own answers and the public price list.
+  The system blueprint, as a short conversation.
+  BryTech asks three things (business, what slows it down, three numbers); the answers build a live blueprint
+  beside the chat (parts light up, the price and build time update). Then it drafts a message to Boris from the
+  answers; the visitor edits it, says how to reach them and sends it from the page (POST /api/lead, delivered
+  to the studio's Telegram). If that cannot be delivered, the same message opens in WhatsApp or Telegram.
+  Every figure comes from the visitor's own answers and the public price list.
 */
 
 const BIZ: BizId[] = ['clinic', 'beauty', 'fitness', 'auto', 'law', 'school', 'other'];
 const PAINS: PainId[] = ['missed', 'noshow', 'phone', 'twice', 'numbers', 'updates'];
+const CHANNELS: ChannelId[] = ['whatsapp', 'telegram', 'email', 'call'];
+const TIMES: TimeId[] = ['morning', 'afternoon', 'evening', 'any'];
+const ORDER: PartId[] = ['website', 'booking', 'crm', 'bots', 'portal', 'finance'];
 const PAIN_PARTS: Record<PainId, PartId[]> = {
   missed: ['bots', 'crm'],
   noshow: ['booking', 'bots'],
@@ -24,7 +30,26 @@ const PAIN_PARTS: Record<PainId, PartId[]> = {
   numbers: ['finance'],
   updates: ['portal'],
 };
-const ORDER: PartId[] = ['website', 'booking', 'crm', 'bots', 'portal', 'finance'];
+/** pains we point at first for each kind of business (marked "Suggested", never ticked for them) */
+const SUGGEST: Record<BizId, PainId[]> = {
+  clinic: ['noshow', 'phone'],
+  beauty: ['noshow', 'missed'],
+  fitness: ['missed', 'numbers'],
+  auto: ['updates', 'phone'],
+  law: ['updates', 'twice'],
+  school: ['missed', 'numbers'],
+  other: [],
+};
+/** where the sliders start for each kind of business; the visitor moves them to their own numbers */
+const START: Record<BizId, [number, number, number]> = {
+  clinic: [120, 60, 6],
+  beauty: [90, 40, 5],
+  fitness: [200, 20, 10],
+  auto: [40, 120, 2],
+  law: [25, 150, 1],
+  school: [80, 25, 4],
+  other: [60, 50, 4],
+};
 const WEEKS_PER_MONTH = 52 / 12;
 
 function recommend(pains: Set<PainId>): Set<PartId> {
@@ -46,20 +71,60 @@ function Slider({ label, value, set, min, max, stepBy, fmt }: { label: string; v
   );
 }
 
+/** A message from BryTech: typing dots first, then the words. */
+function Bot({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
+  return (
+    <li className="bp-msg bp-msg--bot" style={{ ['--d' as string]: `${delay}ms` }}>
+      <span className="bp-msg__av" aria-hidden="true">
+        <Mark size={18} />
+      </span>
+      <div className="bp-msg__bubble">
+        <span className="bp-msg__dots" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+        <div className="bp-msg__text">{children}</div>
+      </div>
+    </li>
+  );
+}
+
+function Me({ children }: { children: React.ReactNode }) {
+  return (
+    <li className="bp-msg bp-msg--me">
+      <div className="bp-msg__bubble">{children}</div>
+    </li>
+  );
+}
+
 export default function Blueprint({ lang, onClose }: { lang: Language; onClose: () => void }) {
   const t = BLUEPRINT[lang];
   const c = COPY[lang];
   const box = useRef<HTMLDivElement>(null);
+  const thread = useRef<HTMLDivElement>(null);
+  const composer = useRef<HTMLDivElement>(null);
+  const started = useRef(Date.now());
+  const id = useMemo(() => `BT-${Math.floor(1000 + Math.random() * 9000)}`, []);
+
   const [step, setStep] = useState(0);
   const [biz, setBiz] = useState<BizId | null>(null);
+  const [other, setOther] = useState('');
   const [pains, setPains] = useState<Set<PainId>>(new Set());
   const [visits, setVisits] = useState(60);
   const [price, setPrice] = useState(50);
   const [missed, setMissed] = useState(4);
   const [parts, setParts] = useState<Set<PartId>>(new Set());
+  const [note, setNote] = useState('');
+  const [noteEdited, setNoteEdited] = useState(false);
   const [name, setName] = useState('');
-  const [note, setNote] = useState<string | null>(null);
-  const id = useMemo(() => `BT-${Math.floor(1000 + Math.random() * 9000)}`, []);
+  const [channel, setChannel] = useState<ChannelId>('whatsapp');
+  const [contact, setContact] = useState('');
+  const [time, setTime] = useState<TimeId | null>(null);
+  const [hp, setHp] = useState('');
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'fail'>('idle');
+  const [err, setErr] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   // a dialog: the page stops, Escape closes, Tab stays inside
   useEffect(() => {
@@ -67,7 +132,7 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
       if (e.key !== 'Tab' || !box.current) return;
-      const f = box.current.querySelectorAll<HTMLElement>('button:not([disabled]), input, a[href]');
+      const f = box.current.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([tabindex="-1"]), textarea, a[href]');
       if (!f.length) return;
       const first = f[0];
       const last = f[f.length - 1];
@@ -86,18 +151,40 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
     };
   }, [onClose]);
 
-  // each step starts at its heading
+  // each new question scrolls into view after its typing dots, and its first control takes focus
   useEffect(() => {
-    box.current?.querySelector<HTMLElement>('[data-step-title]')?.focus();
+    const el = thread.current;
+    const go = () => el?.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    go();
+    const a = window.setTimeout(go, 750);
+    const b = window.setTimeout(() => composer.current?.querySelector<HTMLElement>('button, input, textarea')?.focus({ preventScroll: true }), 780);
+    return () => {
+      clearTimeout(a);
+      clearTimeout(b);
+    };
   }, [step]);
 
-  const loss = Math.round(missed * price * WEEKS_PER_MONTH);
-  const chosen = ORDER.filter((p) => parts.has(p));
+  const bizLabel = biz === 'other' ? other.trim() || t.biz.other : biz ? t.biz[biz] : '';
+  const shown = step >= 3 ? parts : recommend(pains);
+  const chosen = ORDER.filter((p) => shown.has(p));
   const withOthers = chosen.some((p) => p !== 'website');
   const total = chosen.reduce((s, p) => s + partPrice(p, withOthers), 0);
   const days = chosen.reduce((s, p) => s + PARTS.find((x) => x.id === p)!.days, 0);
+  const loss = Math.round(missed * price * WEEKS_PER_MONTH);
   const payback = loss > 0 && total > 0 ? Math.max(1, Math.ceil(total / loss)) : null;
+  const partNames = chosen.map((p) => c.parts[p].name);
+  const painNames = [...pains].map((p) => t.pains[p]);
 
+  const draft = (ps: PartId[]) => t.draft({ biz: bizLabel, pains: painNames, parts: ps.map((p) => c.parts[p].name), visits });
+
+  const pickBiz = (b: BizId) => {
+    setBiz(b);
+    const [v, p, m] = START[b];
+    setVisits(v);
+    setPrice(p);
+    setMissed(m);
+    if (b !== 'other') window.setTimeout(() => setStep(1), 260);
+  };
   const togglePain = (p: PainId) =>
     setPains((prev) => {
       const next = new Set(prev);
@@ -105,233 +192,411 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
       else next.add(p);
       return next;
     });
-  const togglePart = (p: PartId) =>
-    setParts((prev) => {
-      const next = new Set(prev);
-      if (next.has(p)) next.delete(p);
-      else next.add(p);
-      return next;
-    });
-
   const build = () => {
-    setParts(recommend(pains));
+    const rec = recommend(pains);
+    setParts(rec);
+    if (!noteEdited) setNote(draft(ORDER.filter((p) => rec.has(p))));
     setStep(3);
   };
+  const togglePart = (p: PartId) => {
+    if (step !== 3) return;
+    const next = new Set(parts);
+    if (next.has(p)) next.delete(p);
+    else next.add(p);
+    setParts(next);
+    if (!noteEdited) setNote(draft(ORDER.filter((x) => next.has(x))));
+  };
 
-  const message = () =>
+  const fullText = () =>
     [
-      t.msgHello,
-      `${t.result} ${id}`,
-      biz ? `${t.msgBiz}: ${t.biz[biz]}` : '',
-      pains.size ? `${t.msgPains}: ${[...pains].map((p) => t.pains[p]).join('; ')}` : '',
-      `${t.partsLabel}:`,
-      ...chosen.map((p) => `• ${c.parts[p].name} — ${formatUsd(partPrice(p, withOthers))}`),
-      `${t.total}: ${formatUsd(total)}`,
-      `${t.time}: ${days} ${t.days}`,
-      `${t.msgNumbers}: ${visits} / ${formatUsd(price)} / ${missed}`,
-      `${t.lossNow}: ${formatUsd(loss)} ${t.perMonth}`,
-      name.trim() ? `— ${name.trim()}` : '',
+      note.trim(),
+      '',
+      `${t.title} ${id}`,
+      partNames.length ? `${t.partsLabel}: ${chosen.map((p) => `${c.parts[p].name} ${formatUsd(partPrice(p, withOthers))}`).join(', ')}` : '',
+      total ? `${t.total}: ${formatUsd(total)} · ${days} ${t.days}` : '',
+      name.trim() || contact.trim() ? `— ${[name.trim(), contact.trim() ? `${t.channels[channel]}: ${contact.trim()}` : '', time ? t.times[time] : ''].filter(Boolean).join(', ')}` : '',
     ]
-      .filter(Boolean)
+      .filter((l, i) => l !== '' || i === 1)
       .join('\n');
 
+  const send = async () => {
+    setErr(null);
+    if (contact.trim().length < 3) {
+      setErr(t.contactError);
+      composer.current?.querySelector<HTMLInputElement>('input[name="bp-contact"]')?.focus();
+      return;
+    }
+    setStatus('sending');
+    let ok = false;
+    try {
+      const r = await fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          id,
+          lang,
+          biz: bizLabel,
+          pains: painNames,
+          parts: partNames,
+          total,
+          days,
+          visits,
+          price,
+          missed,
+          loss,
+          message: note.trim() || draft(chosen),
+          name: name.trim(),
+          channel: t.channels[channel],
+          contact: contact.trim(),
+          time: time ? t.times[time] : '',
+          page: window.location.pathname,
+          hp,
+          elapsed: Date.now() - started.current,
+        }),
+      });
+      const j = (await r.json().catch(() => ({}))) as { ok?: boolean };
+      ok = r.ok && Boolean(j.ok);
+    } catch {
+      ok = false;
+    }
+    setStatus(ok ? 'sent' : 'fail');
+    setStep(4);
+  };
+
   const sendTelegram = async () => {
-    await copyText(message());
-    setNote(t.copied);
+    await copyText(fullText());
+    setCopied(true);
     window.open(TELEGRAM_URL, '_blank', 'noopener');
   };
 
   const restart = () => {
     setStep(0);
     setBiz(null);
+    setOther('');
     setPains(new Set());
-    setNote(null);
+    setNoteEdited(false);
+    setStatus('idle');
+    setErr(null);
+    setCopied(false);
   };
 
+  const sheet = (inline: boolean) => (
+    <div className={`bp-sheet${inline ? ' bp-sheet--inline' : ''}`}>
+      <div className="bp-sheet__top">
+        <p className="bp-sheet__title">
+          <span className="bp-sheet__live" aria-hidden="true" />
+          {t.live}
+        </p>
+        <span className="bp-sheet__id num">{id}</span>
+      </div>
+      {bizLabel && <p className="bp-sheet__biz">{bizLabel}</p>}
+      <ul className="bp-sheet__parts" aria-label={t.partsLabel}>
+        {ORDER.map((p) => {
+          const on = shown.has(p);
+          return (
+            <li key={p}>
+              <button type="button" aria-pressed={on} disabled={step !== 3} onClick={() => togglePart(p)}>
+                <span className="bp-sheet__led" aria-hidden="true" />
+                <span>{c.parts[p].name}</span>
+                <b className="num">
+                  {p === 'website' && withOthers && on ? (
+                    <>
+                      <s>{formatUsd(PARTS[0].priceUsd)}</s> {formatUsd(partPrice(p, true))}
+                    </>
+                  ) : (
+                    formatUsd(partPrice(p, withOthers))
+                  )}
+                </b>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {step < 1 && <p className="bp-sheet__hint">{t.liveEmpty}</p>}
+      <div className="bp-sheet__figs">
+        <div>
+          <small>{t.total}</small>
+          <b className="num">{step >= 1 && chosen.length ? formatUsd(total) : '—'}</b>
+        </div>
+        <div>
+          <small>{t.time}</small>
+          <b className="num">{step >= 1 && chosen.length ? `${days} ${t.days}` : '—'}</b>
+        </div>
+        {step >= 2 && (
+          <div className="bp-sheet__loss">
+            <small>{t.lossNow}</small>
+            <b className="num">
+              {formatUsd(loss)} <span>{t.perMonth}</span>
+            </b>
+          </div>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <div className="bp" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={box} className={`bp__box bp__box--s${step}`} role="dialog" aria-modal="true" aria-labelledby="bp-title" data-lenis-prevent="">
+      <div ref={box} className={`bp__box${step < 1 ? ' is-fresh' : ''}`} role="dialog" aria-modal="true" aria-labelledby="bp-title" data-lenis-prevent="">
         <header className="bp__head">
-          <div>
-            <p className="bp__kicker">
-              <span className="bp__dot" aria-hidden="true" /> {t.step} {step + 1} {t.of} 4
-            </p>
-            <h2 id="bp-title" className="bp__title">
-              {t.title}
-            </h2>
-          </div>
+          <p id="bp-title" className="bp__title">
+            <span className="bp__dot" aria-hidden="true" />
+            {t.title}
+          </p>
+          <ol className="bp__steps" aria-hidden="true">
+            {[0, 1, 2, 3].map((i) => (
+              <li key={i} className={i < step ? 'is-done' : i === step ? 'is-now' : ''} />
+            ))}
+          </ol>
           <button type="button" className="bp__x" onClick={onClose} aria-label={t.close}>
             <X aria-hidden="true" />
           </button>
         </header>
-        <div className="bp__bar" aria-hidden="true">
-          {[0, 1, 2, 3].map((i) => (
-            <i key={i} className={i <= step ? 'is-on' : ''} />
-          ))}
-        </div>
 
-        {step === 0 && (
-          <section key="s0" className="bp__step">
-            <p className="bp__sub">{t.sub}</p>
-            <h3 className="bp__q" tabIndex={-1} data-step-title="">
-              {t.q1}
-            </h3>
-            <div className="bp__grid">
-              {BIZ.map((b, i) => (
-                <button
-                  key={b}
-                  type="button"
-                  className="bp__opt"
-                  style={{ ['--i' as string]: i }}
-                  aria-pressed={biz === b}
-                  onClick={() => {
-                    setBiz(b);
-                    window.setTimeout(() => setStep(1), 220);
+        <div className="bp__body">
+          <div className="bp__chat">
+            <div ref={thread} className="bp__thread" data-lenis-prevent="">
+              <ol className="bp__log" role="log" aria-live="polite">
+                <Bot>{t.hello}</Bot>
+                {step >= 1 && (
+                  <>
+                    <Me>{bizLabel}</Me>
+                    <Bot delay={150}>{t.q2(bizLabel)}</Bot>
+                  </>
+                )}
+                {step >= 2 && (
+                  <>
+                    <Me>{painNames.length ? painNames.join(' · ') : t.noPains}</Me>
+                    <Bot delay={150}>{t.q3}</Bot>
+                  </>
+                )}
+                {step >= 3 && (
+                  <>
+                    <Me>{t.numbersAnswer(visits, formatUsd(price), missed)}</Me>
+                    <Bot delay={150}>
+                      <p>{t.summary(partNames.join(', '), formatUsd(total), days)}</p>
+                      {loss > 0 && <p>{t.lossLine(formatUsd(loss))}</p>}
+                      {payback !== null && payback <= 36 && <p className="bp-msg__lime">{t.payback(payback)}</p>}
+                    </Bot>
+                    <li className="bp-msg bp-msg--sheet">{sheet(true)}</li>
+                    <Bot delay={900}>{t.offer}</Bot>
+                  </>
+                )}
+                {step >= 4 && (
+                  <>
+                    <Me>
+                      <span className="bp-msg__note">{note.trim()}</span>
+                    </Me>
+                    <Bot delay={350}>
+                      <p>
+                        <b>{status === 'sent' ? t.sentTitle : t.failTitle}</b>
+                      </p>
+                      <p>{status === 'sent' ? t.sentBody(t.channelIn[channel]) : t.failBody}</p>
+                    </Bot>
+                  </>
+                )}
+              </ol>
+            </div>
+
+            <div ref={composer} className={`bp__composer bp__composer--s${step}`} key={`c${step}`}>
+              {step === 0 && (
+                <>
+                  <div className="bp__chips">
+                    {BIZ.map((b, i) => (
+                      <button key={b} type="button" className="bp-chip" style={{ ['--i' as string]: i }} aria-pressed={biz === b} onClick={() => pickBiz(b)}>
+                        {t.biz[b]}
+                      </button>
+                    ))}
+                  </div>
+                  {biz === 'other' && (
+                    <form
+                      className="bp__row"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (other.trim()) setStep(1);
+                      }}
+                    >
+                      <input className="bp-input" value={other} onChange={(e) => setOther(e.target.value)} placeholder={t.otherPh} aria-label={t.otherPh} maxLength={80} autoFocus />
+                      <button type="submit" className="btn btn--yellow" disabled={!other.trim()}>
+                        <span>{t.next}</span>
+                        <ArrowRight className="flip" aria-hidden="true" />
+                      </button>
+                    </form>
+                  )}
+                </>
+              )}
+
+              {step === 1 && (
+                <>
+                  <div className="bp__chips">
+                    {PAINS.map((p, i) => (
+                      <button key={p} type="button" className="bp-chip bp-chip--check" style={{ ['--i' as string]: i }} aria-pressed={pains.has(p)} onClick={() => togglePain(p)}>
+                        <span className="bp-chip__tick" aria-hidden="true">
+                          <Check />
+                        </span>
+                        <span>{t.pains[p]}</span>
+                        {biz && SUGGEST[biz].includes(p) && !pains.has(p) && <em className="bp-chip__tag">{t.suggested}</em>}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="bp__acts">
+                    <button type="button" className="bp__back" onClick={() => setStep(0)}>
+                      {t.back}
+                    </button>
+                    <button type="button" className="btn btn--yellow" onClick={() => setStep(2)}>
+                      <span>{t.next}</span>
+                      <ArrowRight className="flip" aria-hidden="true" />
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {step === 2 && (
+                <>
+                  <div className="bp__sliders">
+                    <Slider label={t.visits} value={visits} set={setVisits} min={5} max={500} stepBy={5} />
+                    <Slider label={t.price} value={price} set={setPrice} min={10} max={500} stepBy={5} fmt={formatUsd} />
+                    <Slider label={t.missed} value={Math.min(missed, visits)} set={setMissed} min={0} max={Math.max(1, Math.min(60, visits))} stepBy={1} />
+                  </div>
+                  <p className="bp__loss" aria-live="polite">
+                    <span>{t.loss}</span>
+                    <b className="num">{formatUsd(loss)}</b>
+                    <span>{t.perMonth}</span>
+                  </p>
+                  <div className="bp__acts">
+                    <button type="button" className="bp__back" onClick={() => setStep(1)}>
+                      {t.back}
+                    </button>
+                    <button type="button" className="btn btn--yellow" onClick={build}>
+                      <span>{t.build}</span>
+                      <ArrowRight className="flip" aria-hidden="true" />
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {step === 3 && (
+                <form
+                  className="bp-form"
+                  noValidate
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (status !== 'sending') send();
                   }}
                 >
-                  <span className="num">0{i + 1}</span>
-                  {t.biz[b]}
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {step === 1 && (
-          <section key="s1" className="bp__step">
-            <h3 className="bp__q" tabIndex={-1} data-step-title="">
-              {t.q2}
-            </h3>
-            <p className="bp__hint">{t.q2hint}</p>
-            <div className="bp__grid">
-              {PAINS.map((p, i) => (
-                <button key={p} type="button" className="bp__opt bp__opt--check" style={{ ['--i' as string]: i }} aria-pressed={pains.has(p)} onClick={() => togglePain(p)}>
-                  <span className="bp__tick" aria-hidden="true">
-                    <Check />
-                  </span>
-                  {t.pains[p]}
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {step === 2 && (
-          <section key="s2" className="bp__step">
-            <h3 className="bp__q" tabIndex={-1} data-step-title="">
-              {t.q3}
-            </h3>
-            <p className="bp__hint">{t.q3hint}</p>
-            <div className="bp__sliders">
-              <Slider label={t.visits} value={visits} set={setVisits} min={5} max={500} stepBy={5} />
-              <Slider label={t.price} value={price} set={setPrice} min={10} max={500} stepBy={5} fmt={formatUsd} />
-              <Slider label={t.missed} value={missed} set={setMissed} min={0} max={Math.max(1, Math.min(60, visits))} stepBy={1} />
-            </div>
-            <p className="bp__loss" aria-live="polite">
-              <span>{t.loss}</span>
-              <b className="num">{formatUsd(loss)}</b>
-              <span>{t.perMonth}</span>
-            </p>
-          </section>
-        )}
-
-        {step === 3 && (
-          <section key="s3" className="bp__step bp__result">
-            <div className="bp-sheet">
-              <div className="bp-sheet__top">
-                <h3 className="bp-sheet__title" tabIndex={-1} data-step-title="">
-                  {t.result}
-                </h3>
-                <span className="bp-sheet__id num">{id}</span>
-              </div>
-              {biz && <p className="bp-sheet__biz">{t.biz[biz]}</p>}
-              <p className="bp-sheet__label">
-                {t.partsLabel} <small>{t.partsHint}</small>
-              </p>
-              <ul className="bp-sheet__parts">
-                {ORDER.map((p, i) => (
-                  <li key={p} style={{ ['--i' as string]: i }}>
-                    <button type="button" aria-pressed={parts.has(p)} onClick={() => togglePart(p)}>
-                      <span className="bp-sheet__led" aria-hidden="true" />
-                      <span>{c.parts[p].name}</span>
-                      <b className="num">
-                        {p === 'website' && withOthers && parts.has(p) ? (
-                          <>
-                            <s>{formatUsd(PARTS[0].priceUsd)}</s> {formatUsd(partPrice(p, true))}
-                          </>
-                        ) : (
-                          formatUsd(partPrice(p, withOthers))
-                        )}
-                      </b>
+                  <label className="bp-form__note">
+                    <span>
+                      <Pencil aria-hidden="true" /> {t.messageLabel}
+                    </span>
+                    <textarea
+                      value={note}
+                      rows={4}
+                      maxLength={2000}
+                      onChange={(e) => {
+                        setNote(e.target.value);
+                        setNoteEdited(true);
+                      }}
+                    />
+                  </label>
+                  <div className="bp-form__grid">
+                    <label className="bp-form__name">
+                      <span>{t.name}</span>
+                      <input className="bp-input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={80} />
+                    </label>
+                    <div className="bp-form__reach">
+                      <span id="bp-reach">{t.reach}</span>
+                      <div className="bp-seg" role="radiogroup" aria-labelledby="bp-reach">
+                        {CHANNELS.map((ch) => (
+                          <button key={ch} type="button" role="radio" aria-checked={channel === ch} onClick={() => setChannel(ch)}>
+                            {t.channels[ch]}
+                          </button>
+                        ))}
+                      </div>
+                      <input
+                        className="bp-input"
+                        name="bp-contact"
+                        value={contact}
+                        onChange={(e) => {
+                          setContact(e.target.value);
+                          setErr(null);
+                        }}
+                        placeholder={t.contactPh[channel]}
+                        aria-label={t.contactPh[channel]}
+                        inputMode={channel === 'email' ? 'email' : channel === 'telegram' ? 'text' : 'tel'}
+                        autoComplete={channel === 'email' ? 'email' : channel === 'telegram' ? 'off' : 'tel'}
+                        aria-invalid={Boolean(err)}
+                        aria-describedby={err ? 'bp-err' : undefined}
+                        maxLength={120}
+                        dir="ltr"
+                      />
+                      {err && (
+                        <small id="bp-err" className="bp-form__err" role="alert">
+                          {err}
+                        </small>
+                      )}
+                    </div>
+                  </div>
+                  <div className="bp-form__time" role="group" aria-label={t.timeLabel}>
+                    <span>{t.timeLabel}</span>
+                    {TIMES.map((x) => (
+                      <button key={x} type="button" className="bp-mini" aria-pressed={time === x} onClick={() => setTime(time === x ? null : x)}>
+                        {t.times[x]}
+                      </button>
+                    ))}
+                  </div>
+                  {/* a field people never see; bots fill it */}
+                  <input className="bp-hp" tabIndex={-1} aria-hidden="true" autoComplete="off" name="company_site" value={hp} onChange={(e) => setHp(e.target.value)} />
+                  <div className="bp__acts">
+                    <button type="button" className="bp__back" onClick={() => setStep(2)}>
+                      {t.back}
                     </button>
-                  </li>
-                ))}
-              </ul>
-              <div className="bp-sheet__figs">
-                <div>
-                  <small>{t.total}</small>
-                  <b className="num">{chosen.length ? formatUsd(total) : '—'}</b>
-                </div>
-                <div>
-                  <small>{t.time}</small>
-                  <b className="num">{chosen.length ? `${days} ${t.days}` : '—'}</b>
-                </div>
-                <div>
-                  <small>{t.lossNow}</small>
-                  <b className="num">
-                    {formatUsd(loss)} <span>{t.perMonth}</span>
-                  </b>
-                </div>
-              </div>
-              {payback !== null && payback <= 36 && chosen.length > 0 && <p className="bp-sheet__payback">{t.payback(payback)}</p>}
-            </div>
+                    <button type="submit" className="btn btn--yellow btn--lg bp-send" disabled={status === 'sending'}>
+                      <Send aria-hidden="true" />
+                      <span>{status === 'sending' ? t.sending : t.send}</span>
+                    </button>
+                  </div>
+                </form>
+              )}
 
-            <label className="bp__name">
-              <span>{t.name}</span>
-              <input type="text" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={80} />
-            </label>
-            <div className="bp__send">
-              <a className="btn btn--yellow btn--lg" href={whatsappUrl(message())} target="_blank" rel="noopener noreferrer" aria-disabled={!chosen.length} onClick={(e) => !chosen.length && e.preventDefault()}>
-                <img src="/icons/whatsapp.svg" alt="" className="ic" width={20} height={20} />
-                <span>{t.whatsapp}</span>
-              </a>
-              <button type="button" className="btn btn--line btn--lg" onClick={sendTelegram} disabled={!chosen.length}>
-                <img src="/icons/telegram.svg" alt="" className="ic" width={20} height={20} />
-                <span>{t.telegram}</span>
-              </button>
-            </div>
-            {note && (
-              <p className="bp__note" role="status">
-                {note}
-              </p>
-            )}
-            <p className="bp__reply">{t.reply}</p>
-          </section>
-        )}
+              {step === 4 && status === 'sent' && (
+                <div className="bp-done">
+                  <svg className="bp-done__plane" viewBox="0 0 64 64" aria-hidden="true">
+                    <path d="M4 30 60 6 44 58 32 38Z" fill="var(--c-lime)" />
+                    <path d="M32 38 60 6 22 34Z" fill="#8fbf00" />
+                  </svg>
+                  <a className="ulink" href={whatsappUrl(fullText())} target="_blank" rel="noopener noreferrer">
+                    {t.sentFaster}
+                  </a>
+                  <button type="button" className="bp__back" onClick={restart}>
+                    <RotateCcw aria-hidden="true" />
+                    <span>{t.again}</span>
+                  </button>
+                </div>
+              )}
 
-        <footer className="bp__foot">
-          {step > 0 ? (
-            <button type="button" className="bp__back" onClick={() => (step === 3 ? restart() : setStep(step - 1))}>
-              {step === 3 ? <RotateCcw aria-hidden="true" /> : <ArrowLeft className="flip" aria-hidden="true" />}
-              <span>{step === 3 ? t.again : t.back}</span>
-            </button>
-          ) : (
-            <span />
-          )}
-          {step === 1 && (
-            <button type="button" className="btn btn--yellow" onClick={() => setStep(2)}>
-              <span>{t.next}</span>
-              <ArrowRight className="flip" aria-hidden="true" />
-            </button>
-          )}
-          {step === 2 && (
-            <button type="button" className="btn btn--yellow" onClick={build}>
-              <span>{t.build}</span>
-              <ArrowRight className="flip" aria-hidden="true" />
-            </button>
-          )}
-        </footer>
+              {step === 4 && status === 'fail' && (
+                <div className="bp-fail">
+                  <a className="btn btn--yellow btn--lg" href={whatsappUrl(fullText())} target="_blank" rel="noopener noreferrer">
+                    <img src="/icons/whatsapp.svg" alt="" className="ic" width={20} height={20} />
+                    <span>{t.whatsapp}</span>
+                  </a>
+                  <button type="button" className="btn btn--line btn--lg" onClick={sendTelegram}>
+                    <img src="/icons/telegram.svg" alt="" className="ic" width={20} height={20} />
+                    <span>{t.telegram}</span>
+                  </button>
+                  {copied && (
+                    <p className="bp__note" role="status">
+                      {t.copied}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <aside className="bp__aside" aria-label={t.live}>
+            {sheet(false)}
+          </aside>
+        </div>
       </div>
     </div>
   );

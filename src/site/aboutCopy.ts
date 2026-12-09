@@ -76,7 +76,7 @@ export const ABOUT: Record<Language, AboutCopy> = {
     },
     cta: {
       h2: 'See your system before you call',
-      lead: 'Answer four quick questions and get a blueprint of your system with a price.',
+      lead: 'Answer three quick questions, see your system with a price and leave us a message right there.',
       button: 'Build your blueprint',
       or: 'or write to us',
     },
@@ -137,7 +137,7 @@ export const ABOUT: Record<Language, AboutCopy> = {
     },
     cta: {
       h2: 'Увидьте свою систему до звонка',
-      lead: 'Ответьте на четыре коротких вопроса и получите схему своей системы с ценой.',
+      lead: 'Ответьте на три коротких вопроса, посмотрите свою систему с ценой и оставьте нам сообщение прямо там.',
       button: 'Собрать схему',
       or: 'или напишите нам',
     },
@@ -198,7 +198,7 @@ export const ABOUT: Record<Language, AboutCopy> = {
     },
     cta: {
       h2: 'Побачте свою систему до дзвінка',
-      lead: 'Дайте відповідь на чотири короткі запитання й отримайте схему своєї системи з ціною.',
+      lead: 'Дайте відповідь на три короткі запитання, подивіться свою систему з ціною й залиште нам повідомлення просто там.',
       button: 'Зібрати схему',
       or: 'або напишіть нам',
     },
@@ -259,7 +259,7 @@ export const ABOUT: Record<Language, AboutCopy> = {
     },
     cta: {
       h2: 'ראו את המערכת שלכם עוד לפני השיחה',
-      lead: 'ענו על ארבע שאלות קצרות וקבלו שרטוט של המערכת שלכם עם מחיר.',
+      lead: 'ענו על שלוש שאלות קצרות, ראו את המערכת שלכם עם מחיר והשאירו לנו הודעה באותו מקום.',
       button: 'לבנות את השרטוט',
       or: 'או כתבו לנו',
     },
