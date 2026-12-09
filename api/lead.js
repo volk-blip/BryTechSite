@@ -7,9 +7,14 @@
   Without them the function answers 503 and the site falls back to opening WhatsApp with the same message,
   so no lead is lost while the bot is not set up.
 
+  Each lead is also stored for the admin inbox (/account/admin/leads) when Upstash Redis is connected
+  (see api/_kv.js). It counts as delivered when Telegram or the storage took it.
+
   Spam guards: a hidden honeypot field, a minimum time to fill the form, length limits,
   an origin check and a small per-address rate limit.
 */
+
+import { kv, kvReady, LEADS, leadKey } from './_kv.js';
 
 const ORIGINS = /^(https:\/\/(www\.)?brytech\.pro|https:\/\/[a-z0-9-]+\.vercel\.app|http:\/\/localhost(:\d+)?)$/i;
 const WINDOW_MS = 10 * 60 * 1000;
@@ -43,12 +48,15 @@ export function formatLead(d) {
     '',
     `Business: ${d.biz}`,
     d.pains.length ? `Slows them down: ${d.pains.join('; ')}` : '',
-    d.parts.length ? `Parts: ${d.parts.join(', ')}` : '',
+    d.parts.length ? `Parts: ${d.parts.join(', ')}${d.custom ? ' + custom system' : ''}` : d.custom ? 'Parts: custom system' : '',
     d.total ? `Price: ${usd(d.total)} · ${d.days} working days` : '',
     d.visits ? `Visits a week ${d.visits} · average ${usd(d.price)} · missed ${d.missed} · missed visits ≈ ${usd(d.loss)} a month` : '',
     '',
     'Message:',
     d.message,
+    '',
+    d.transcript.length ? 'Chat:' : '',
+    ...d.transcript.map((m) => `${m.role === 'me' ? '›' : '‹'} ${m.text.slice(0, 400)}`),
     '',
     d.page ? `From ${d.page}` : '',
   ];
@@ -72,9 +80,18 @@ export function parseLead(body) {
     price: num(body.price),
     missed: num(body.missed),
     loss: num(body.loss),
+    custom: Boolean(body.custom),
+    mode: body.mode === 'talk' ? 'talk' : 'guided',
+    transcript: Array.isArray(body.transcript)
+      ? body.transcript
+          .slice(-30)
+          .map((m) => ({ role: m && m.role === 'bot' ? 'bot' : 'me', text: str(m && m.text, 1400) }))
+          .filter((m) => m.text)
+      : [],
     message: str(body.message, 2000),
     name: str(body.name, 80),
     channel: str(body.channel, 20) || 'whatsapp',
+    channelId: ['whatsapp', 'telegram', 'email', 'call'].includes(body.channelId) ? body.channelId : '',
     contact: str(body.contact, 120),
     time: str(body.time, 40),
     page: str(body.page, 120),
@@ -104,17 +121,32 @@ export async function POST(request) {
 
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chat = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chat) return json({ ok: false, reason: 'not_configured' }, 503);
+  if ((!token || !chat) && !kvReady()) return json({ ok: false, reason: 'not_configured' }, 503);
 
+  const [stored, sent] = await Promise.all([store(d), token && chat ? telegram(token, chat, d) : false]);
+  if (!stored && !sent) return json({ ok: false, reason: 'delivery' }, 502);
+  return json({ ok: true });
+}
+
+/** Saves the lead for the admin inbox. True when it was stored. */
+export async function store(d) {
+  if (!kvReady()) return false;
+  const key = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  const { hp, elapsed, ...rest } = d;
+  const lead = { ...rest, key, status: 'new', receivedAt: new Date().toISOString() };
+  const out = await kv(['SET', leadKey(key), JSON.stringify(lead)], ['LPUSH', LEADS, key], ['LTRIM', LEADS, '0', '999']);
+  return Boolean(out && out[0] === 'OK');
+}
+
+async function telegram(token, chat, d) {
   try {
     const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ chat_id: chat, text: formatLead(d), disable_web_page_preview: true }),
     });
-    if (!r.ok) return json({ ok: false, reason: 'delivery' }, 502);
-    return json({ ok: true });
+    return r.ok;
   } catch {
-    return json({ ok: false, reason: 'delivery' }, 502);
+    return false;
   }
 }

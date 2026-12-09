@@ -6,12 +6,13 @@
   "scripts": {
     "dev": "vite",
     "start": "vite preview",
-    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "build": "node scripts/check-catalog.mjs && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "preview": "vite preview",
     "clean": "rm -rf dist dist-ssr",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
     "@google/genai": "^2.30.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/three": "^0.186.0",

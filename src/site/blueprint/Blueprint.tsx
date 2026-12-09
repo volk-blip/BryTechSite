@@ -6,12 +6,15 @@ import { copyText, formatUsd, TELEGRAM_URL, whatsappUrl } from '../lib';
 import { Mark } from '../fx/parts';
 import { setScrollLock } from '../fx/engine';
 import { BLUEPRINT, type BizId, type ChannelId, type PainId, type TimeId } from './copy';
+import { understand, type Understood } from './understand';
 import './blueprint.css';
 
 /*
-  The system blueprint, as a short conversation.
-  BryTech asks three things (business, what slows it down, three numbers); the answers build a live blueprint
-  beside the chat (parts light up, the price and build time update). Then it drafts a message to Boris from the
+  The system blueprint, as a short conversation, in two ways:
+  - talk: the visitor describes their business and what they need in their own words; /api/chat (Claude) answers
+    for their case and picks the parts. If the AI cannot be reached, understand() answers from keywords instead.
+  - guided: BryTech asks three things (business, what slows it down, three numbers).
+  Either way the answers build a live blueprint beside the chat (parts light up, the price and build time update). Then it drafts a message to Boris from the
   answers; the visitor edits it, says how to reach them and sends it from the page (POST /api/lead, delivered
   to the studio's Telegram). If that cannot be delivered, the same message opens in WhatsApp or Telegram.
   Every figure comes from the visitor's own answers and the public price list.
@@ -51,6 +54,23 @@ const START: Record<BizId, [number, number, number]> = {
   other: [60, 50, 4],
 };
 const WEEKS_PER_MONTH = 52 / 12;
+const MAX_TALK = 12;
+
+interface Turn {
+  role: 'me' | 'bot';
+  text: string;
+  chips?: string[];
+  parts?: PartId[];
+  custom?: boolean;
+}
+
+function chosen_(set: Set<PartId>): PartId[] {
+  return ORDER.filter((p) => set.has(p));
+}
+function selectionUsd(ids: PartId[]): number {
+  const withOthers = ids.some((p) => p !== 'website');
+  return ids.reduce((s, p) => s + partPrice(p, withOthers), 0);
+}
 
 function recommend(pains: Set<PainId>): Set<PartId> {
   const out = new Set<PartId>(['website']);
@@ -72,9 +92,9 @@ function Slider({ label, value, set, min, max, stepBy, fmt }: { label: string; v
 }
 
 /** A message from BryTech: typing dots first, then the words. */
-function Bot({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
+function Bot({ children, delay = 0, pending = false }: { children?: React.ReactNode; delay?: number; pending?: boolean }) {
   return (
-    <li className="bp-msg bp-msg--bot" style={{ ['--d' as string]: `${delay}ms` }}>
+    <li className={`bp-msg bp-msg--bot${pending ? ' bp-msg--wait' : ''}`} style={{ ['--d' as string]: `${delay}ms` }}>
       <span className="bp-msg__av" aria-hidden="true">
         <Mark size={18} />
       </span>
@@ -125,6 +145,13 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'fail'>('idle');
   const [err, setErr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [mode, setMode] = useState<'guided' | 'talk'>('guided');
+  const [talk, setTalk] = useState<Turn[]>([]);
+  const [ask, setAsk] = useState('');
+  const [thinking, setThinking] = useState(false);
+  const [talkBiz, setTalkBiz] = useState('');
+  const [brief, setBrief] = useState('');
+  const [custom, setCustom] = useState(false);
 
   // a dialog: the page stops, Escape closes, Tab stays inside
   useEffect(() => {
@@ -164,9 +191,24 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
     };
   }, [step]);
 
-  const bizLabel = biz === 'other' ? other.trim() || t.biz.other : biz ? t.biz[biz] : '';
-  const shown = step >= 3 ? parts : recommend(pains);
-  const chosen = ORDER.filter((p) => shown.has(p));
+  // in the talk, each new message scrolls into view
+  useEffect(() => {
+    if (!talk.length && !thinking) return;
+    const el = thread.current;
+    const go = () => el?.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    go();
+    const a = window.setTimeout(go, 250);
+    return () => clearTimeout(a);
+  }, [talk.length, thinking]);
+
+  const talking = mode === 'talk';
+  const lastBot = [...talk].reverse().find((x) => x.role === 'bot');
+  const talkParts = new Set<PartId>(lastBot?.parts || []);
+  const myTurns = talk.filter((x) => x.role === 'me').length;
+  const bizLabel = talking ? talkBiz : biz === 'other' ? other.trim() || t.biz.other : biz ? t.biz[biz] : '';
+  const shown = step >= 3 ? parts : talking ? talkParts : recommend(pains);
+  const figures = (talking || step >= 1) && chosen_(shown).length > 0;
+  const chosen = chosen_(shown);
   const withOthers = chosen.some((p) => p !== 'website');
   const total = chosen.reduce((s, p) => s + partPrice(p, withOthers), 0);
   const days = chosen.reduce((s, p) => s + PARTS.find((x) => x.id === p)!.days, 0);
@@ -198,6 +240,49 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
     if (!noteEdited) setNote(draft(ORDER.filter((p) => rec.has(p))));
     setStep(3);
   };
+  /** The visitor's own words: Claude answers through /api/chat; without it, understand() does. */
+  const sendAsk = async (raw: string) => {
+    const text = raw.trim().slice(0, 1200);
+    if (!text || thinking || myTurns >= MAX_TALK) return;
+    const next: Turn[] = [...talk, { role: 'me', text }];
+    setTalk(next);
+    setAsk('');
+    setMode('talk');
+    setThinking(true);
+    const t0 = Date.now();
+    let res: (Understood & { ok?: boolean }) | null = null;
+    try {
+      const r = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ lang, messages: [{ role: 'bot', text: t.hello }, ...next.map(({ role, text: x }) => ({ role, text: x }))] }),
+      });
+      const j = (await r.json().catch(() => null)) as (Understood & { ok?: boolean }) | null;
+      if (r.ok && j?.ok && j.reply) res = { ...j, parts: (j.parts || []).filter((p) => ORDER.includes(p)) };
+    } catch {
+      res = null;
+    }
+    if (!res) res = understand(lang, next.filter((x) => x.role === 'me').map((x) => x.text));
+    // a beat of typing even when the answer is instant
+    const wait = 700 - (Date.now() - t0);
+    if (wait > 0) await new Promise((ok) => window.setTimeout(ok, wait));
+    const reply = myTurns + 1 >= MAX_TALK ? `${res.reply}\n\n${t.talkLimit}` : res.reply;
+    setTalk([...next, { role: 'bot', text: reply, chips: res.chips, parts: res.parts, custom: res.custom }]);
+    if (res.business) setTalkBiz(res.business);
+    if (res.brief) setBrief(res.brief);
+    setCustom(res.custom);
+    setThinking(false);
+    window.setTimeout(() => composer.current?.querySelector<HTMLElement>('textarea')?.focus({ preventScroll: true }), 60);
+  };
+
+  /** From the talk to the message form: the parts it settled on and a draft in the visitor's words. */
+  const toForm = () => {
+    const ps = talkParts.size ? new Set(talkParts) : recommend(new Set());
+    setParts(ps);
+    if (!noteEdited) setNote(brief || t.briefLocal(talk.filter((x) => x.role === 'me').map((x) => x.text).join(' ')));
+    setStep(3);
+  };
+
   const togglePart = (p: PartId) => {
     if (step !== 3) return;
     const next = new Set(parts);
@@ -212,7 +297,7 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
       note.trim(),
       '',
       `${t.title} ${id}`,
-      partNames.length ? `${t.partsLabel}: ${chosen.map((p) => `${c.parts[p].name} ${formatUsd(partPrice(p, withOthers))}`).join(', ')}` : '',
+      partNames.length ? `${t.partsLabel}: ${chosen.map((p) => `${c.parts[p].name} ${formatUsd(partPrice(p, withOthers))}`).join(', ')}${talking && custom ? ` + ${c.pricing.custom.name}` : ''}` : '',
       total ? `${t.total}: ${formatUsd(total)} · ${days} ${t.days}` : '',
       name.trim() || contact.trim() ? `— ${[name.trim(), contact.trim() ? `${t.channels[channel]}: ${contact.trim()}` : '', time ? t.times[time] : ''].filter(Boolean).join(', ')}` : '',
     ]
@@ -240,13 +325,17 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
           parts: partNames,
           total,
           days,
-          visits,
           price,
           missed,
-          loss,
+          loss: talking ? 0 : loss,
+          visits: talking ? 0 : visits,
+          mode,
+          custom: talking && custom,
+          transcript: talking ? [{ role: 'bot', text: t.hello }, ...talk.map(({ role, text }) => ({ role, text }))] : [],
           message: note.trim() || draft(chosen),
           name: name.trim(),
           channel: t.channels[channel],
+          channelId: channel,
           contact: contact.trim(),
           time: time ? t.times[time] : '',
           page: window.location.pathname,
@@ -278,6 +367,12 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
     setStatus('idle');
     setErr(null);
     setCopied(false);
+    setMode('guided');
+    setTalk([]);
+    setAsk('');
+    setTalkBiz('');
+    setBrief('');
+    setCustom(false);
   };
 
   const sheet = (inline: boolean) => (
@@ -312,17 +407,24 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
           );
         })}
       </ul>
-      {step < 1 && <p className="bp-sheet__hint">{t.liveEmpty}</p>}
+      {talking && custom && (
+        <p className="bp-sheet__custom">
+          <span className="bp-sheet__led is-on" aria-hidden="true" />
+          <span>{c.pricing.custom.name}</span>
+          <b>{c.pricing.custom.total}</b>
+        </p>
+      )}
+      {step < 1 && !talking && <p className="bp-sheet__hint">{t.liveEmpty}</p>}
       <div className="bp-sheet__figs">
         <div>
           <small>{t.total}</small>
-          <b className="num">{step >= 1 && chosen.length ? formatUsd(total) : '—'}</b>
+          <b className="num">{figures ? formatUsd(total) : '—'}</b>
         </div>
         <div>
           <small>{t.time}</small>
-          <b className="num">{step >= 1 && chosen.length ? `${days} ${t.days}` : '—'}</b>
+          <b className="num">{figures ? `${days} ${t.days}` : '—'}</b>
         </div>
-        {step >= 2 && (
+        {step >= 2 && !talking && (
           <div className="bp-sheet__loss">
             <small>{t.lossNow}</small>
             <b className="num">
@@ -357,19 +459,46 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
             <div ref={thread} className="bp__thread" data-lenis-prevent="">
               <ol className="bp__log" role="log" aria-live="polite">
                 <Bot>{t.hello}</Bot>
-                {step >= 1 && (
+                {talking &&
+                  talk.map((x, i) =>
+                    x.role === 'me' ? (
+                      <Me key={i}>
+                        <span className="bp-msg__note">{x.text}</span>
+                      </Me>
+                    ) : (
+                      <Bot key={i} delay={-560}>
+                        {x.text.split(/\n{2,}/).map((para, k) => (
+                          <p key={k}>{para}</p>
+                        ))}
+                        {x.parts && x.parts.length > 0 && (
+                          <p className="bp-msg__lime">
+                            {t.estimate(formatUsd(selectionUsd(x.parts)), x.parts.reduce((s2, p) => s2 + PARTS.find((y) => y.id === p)!.days, 0))}
+                            {x.custom ? `, ${t.plusCustom}` : ''}
+                          </p>
+                        )}
+                      </Bot>
+                    ),
+                  )}
+                {thinking && <Bot pending />}
+                {talking && step >= 3 && (
+                  <>
+                    <li className="bp-msg bp-msg--sheet">{sheet(true)}</li>
+                    <Bot delay={300}>{t.offer}</Bot>
+                  </>
+                )}
+                {!talking && step >= 1 && (
                   <>
                     <Me>{bizLabel}</Me>
                     <Bot delay={150}>{t.q2(bizLabel)}</Bot>
                   </>
                 )}
-                {step >= 2 && (
+                {!talking && step >= 2 && (
                   <>
                     <Me>{painNames.length ? painNames.join(' · ') : t.noPains}</Me>
                     <Bot delay={150}>{t.q3}</Bot>
                   </>
                 )}
-                {step >= 3 && (
+                {!talking && step >= 3 && (
                   <>
                     <Me>{t.numbersAnswer(visits, formatUsd(price), missed)}</Me>
                     <Bot delay={150}>
@@ -400,6 +529,57 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
             <div ref={composer} className={`bp__composer bp__composer--s${step}`} key={`c${step}`}>
               {step === 0 && (
                 <>
+                  {talking && lastBot?.chips && lastBot.chips.length > 0 && !thinking && myTurns < MAX_TALK && (
+                    <div className="bp__chips bp__chips--quick">
+                      {lastBot.chips.map((ch, i) => (
+                        <button key={ch} type="button" className="bp-chip bp-chip--quick" style={{ ['--i' as string]: i }} onClick={() => sendAsk(ch)}>
+                          {ch}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {myTurns < MAX_TALK && (
+                    <form
+                      className="bp-ask"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        sendAsk(ask);
+                      }}
+                    >
+                      <textarea
+                        className="bp-ask__input"
+                        value={ask}
+                        rows={talking ? 1 : 2}
+                        maxLength={1200}
+                        placeholder={talking ? t.askLabel : t.askPh}
+                        aria-label={t.askLabel}
+                        onChange={(e) => setAsk(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                            e.preventDefault();
+                            sendAsk(ask);
+                          }
+                        }}
+                      />
+                      <button type="submit" className="bp-ask__send" disabled={!ask.trim() || thinking} aria-label={t.askSend}>
+                        <Send aria-hidden="true" />
+                      </button>
+                    </form>
+                  )}
+                  {talking && talk.some((x) => x.role === 'bot') && (
+                    <div className="bp__acts bp__acts--talk">
+                      <button type="button" className="bp__back" onClick={restart}>
+                        <RotateCcw aria-hidden="true" />
+                        <span>{t.again}</span>
+                      </button>
+                      <button type="button" className={`btn btn--yellow${lastBot ? ' bp-ready' : ''}`} onClick={toForm} disabled={thinking}>
+                        <span>{t.toBoris}</span>
+                        <ArrowRight className="flip" aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+                  {!talking && <p className="bp__or">{t.orPick}</p>}
+                  {!talking && (
                   <div className="bp__chips">
                     {BIZ.map((b, i) => (
                       <button key={b} type="button" className="bp-chip" style={{ ['--i' as string]: i }} aria-pressed={biz === b} onClick={() => pickBiz(b)}>
@@ -407,7 +587,8 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
                       </button>
                     ))}
                   </div>
-                  {biz === 'other' && (
+                  )}
+                  {!talking && biz === 'other' && (
                     <form
                       className="bp__row"
                       onSubmit={(e) => {
@@ -546,7 +727,7 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
                   {/* a field people never see; bots fill it */}
                   <input className="bp-hp" tabIndex={-1} aria-hidden="true" autoComplete="off" name="company_site" value={hp} onChange={(e) => setHp(e.target.value)} />
                   <div className="bp__acts">
-                    <button type="button" className="bp__back" onClick={() => setStep(2)}>
+                    <button type="button" className="bp__back" onClick={() => setStep(talking ? 0 : 2)}>
                       {t.back}
                     </button>
                     <button type="submit" className="btn btn--yellow btn--lg bp-send" disabled={status === 'sending'}>

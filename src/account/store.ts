@@ -157,7 +157,29 @@ function setSession(s: Session | null, remember = false) {
 }
 
 export function signOut() {
+  setAdminKey(null);
   setSession(null);
+}
+
+/*
+  The admin password, kept for this tab only, opens the chats stored on the server (/api/leads checks it there).
+  A session restored from "keep me signed in" has no key; the Chats page then asks for the password once.
+*/
+const ADMIN_KEY = 'brytech.admin.key';
+export function getAdminKey(): string {
+  try {
+    return sessionStorage.getItem(ADMIN_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+export function setAdminKey(key: string | null) {
+  try {
+    if (key) sessionStorage.setItem(ADMIN_KEY, key);
+    else sessionStorage.removeItem(ADMIN_KEY);
+  } catch {
+    /* ignore */
+  }
 }
 
 /** Five wrong passwords lock sign-in for 30 seconds in this browser. */
@@ -218,6 +240,7 @@ export async function signInAdmin(login: string, password: string, lang: Languag
   if (login.trim().toLowerCase() === cred.username && (await checkPassword(password, cred))) {
     clearFails();
     ensureDemo(lang);
+    setAdminKey(password);
     setSession({ kind: 'admin' }, remember);
     return 'ok';
   }

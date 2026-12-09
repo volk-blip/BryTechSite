@@ -181,8 +181,8 @@ function organization() {
     slogan: `${en.home.h1a} ${en.home.h1b}`,
     priceRange: '$200–$3,300',
     founder: [
-      { '@type': 'Person', '@id': `${ORIGIN}/about#boris`, name: 'Boris Brygin', jobTitle: 'Founder' },
-      { '@type': 'Person', '@id': `${ORIGIN}/about#danil`, name: 'Danil Brygin', jobTitle: 'Co-founder and CTO' },
+      { '@type': 'Person', '@id': `${ORIGIN}/about#boris`, name: 'Boris Brygin', jobTitle: 'Owner' },
+      { '@type': 'Person', '@id': `${ORIGIN}/about#danil`, name: 'Danil Brygin', jobTitle: 'Co-owner' },
     ],
     location: [
       { '@type': 'Place', name: 'Kyiv', address: { '@type': 'PostalAddress', addressLocality: 'Kyiv', addressCountry: 'UA' } },

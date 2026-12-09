@@ -1,13 +1,13 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { m } from 'motion/react';
-import { ArrowUpRight, Copy, Download, Inbox, KeyRound, LogOut, Menu, Plus, Search, Settings as Cog, Upload, Users, X, RefreshCw, MessageCircle } from 'lucide-react';
+import { ArrowUpRight, Copy, Download, Inbox, KeyRound, LogOut, Menu, Plus, Search, Settings as Cog, Upload, Users, X, RefreshCw, MessageCircle, MessagesSquare } from 'lucide-react';
 import type { Language } from '../../i18n/translations';
 import { LANGS, PARTS, COPY, type PartId } from '../../site/content';
 import { href } from '../../site/lib';
 import { Mark } from '../../site/fx/parts';
 import type { T } from '../i18n';
 import type { Workspace } from '../types';
-import { addWorkspace, exportBackup, importBackup, makeCredentials, setAdminPassword, signOut, usernameTaken, useAccount } from '../store';
+import { addWorkspace, exportBackup, getAdminKey, importBackup, makeCredentials, setAdminPassword, signOut, usernameTaken, useAccount } from '../store';
 import { generatePassword } from '../crypto';
 import { newWorkspace } from '../seed';
 import { accHref } from '../ctx';
@@ -15,13 +15,24 @@ import { invoiceTotal, overallProgress } from '../needs';
 import { Avatar, Badge, Bar, Btn, Card, Empty, Field, Modal, Seg, relDay, toast } from '../ui';
 import { PageHead } from '../client/common';
 import { ClientDetail } from './ClientDetail';
+import Leads from './Leads';
 
-type Section = 'clients' | 'inbox' | 'console';
+type Section = 'clients' | 'chats' | 'inbox' | 'console';
 
 export default function Admin({ lang, t, sub, onLang }: { lang: Language; t: T; sub: string[]; onLang: (l: Language) => void }) {
   const { state } = useAccount();
   const [drawer, setDrawer] = useState(false);
-  const section: Section = sub[0] === 'inbox' ? 'inbox' : sub[0] === 'console' ? 'console' : 'clients';
+  const section: Section = sub[0] === 'inbox' ? 'inbox' : sub[0] === 'console' ? 'console' : sub[0] === 'chats' ? 'chats' : 'clients';
+  // new messages from the site chat, for the menu badge (needs the admin key of this tab)
+  const [freshChats, setFreshChats] = useState(0);
+  useEffect(() => {
+    const k = getAdminKey();
+    if (!k) return;
+    fetch('/api/leads', { headers: { authorization: `Bearer ${k}` }, cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { leads?: { status: string }[] } | null) => setFreshChats(j?.leads ? j.leads.filter((l) => l.status === 'new').length : 0))
+      .catch(() => {});
+  }, [section]);
   const clientId = section === 'clients' ? sub[1] : undefined;
   const tab = sub[2];
   const client = clientId ? state.workspaces.find((w) => w.id === clientId) : undefined;
@@ -29,6 +40,7 @@ export default function Admin({ lang, t, sub, onLang }: { lang: Language; t: T; 
 
   const nav: { id: Section; icon: React.ReactNode; label: string; count?: number }[] = [
     { id: 'clients', icon: <Users />, label: t('clients') },
+    { id: 'chats', icon: <MessagesSquare />, label: t('chats'), count: freshChats },
     { id: 'inbox', icon: <Inbox />, label: t('inbox'), count: unread },
     { id: 'console', icon: <Cog />, label: t('adminSettings') },
   ];
@@ -85,6 +97,7 @@ export default function Admin({ lang, t, sub, onLang }: { lang: Language; t: T; 
           <m.div key={`${section}-${clientId || ''}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28 }}>
             {section === 'clients' && !client && <Clients lang={lang} t={t} list={state.workspaces} />}
             {section === 'clients' && client && <ClientDetail w={client} lang={lang} t={t} tab={tab} />}
+            {section === 'chats' && <Leads lang={lang} t={t} />}
             {section === 'inbox' && <AdminInbox lang={lang} t={t} list={state.workspaces} />}
             {section === 'console' && <Console lang={lang} t={t} count={state.workspaces.length} />}
           </m.div>

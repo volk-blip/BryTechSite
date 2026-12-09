@@ -875,6 +875,148 @@
   outline-offset: 3px;
 }
 
+/* the talk: a thinking bubble, the visitor's own words, quick replies */
+.bp-msg--wait .bp-msg__bubble {
+  min-width: 64px;
+  min-height: 42px;
+  animation: none;
+}
+.bp-msg--wait .bp-msg__dots {
+  animation: none;
+}
+.bp-msg--bot .bp-msg__text p {
+  white-space: pre-line;
+}
+.bp-ask {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 6px;
+  border: 1.5px solid rgba(217, 220, 225, 0.15);
+  border-radius: 18px;
+  background: #0f1114;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.bp-ask:focus-within {
+  border-color: var(--c-signal);
+  box-shadow: 0 0 0 4px rgba(255, 90, 31, 0.2);
+}
+.bp-ask__input {
+  flex: 1;
+  min-height: 44px;
+  max-height: 160px;
+  padding: 10px 10px;
+  border: 0;
+  background: none;
+  color: var(--c-light);
+  font: 500 15.5px/1.45 var(--font);
+  resize: none;
+  field-sizing: content;
+}
+.bp-ask__input:focus,
+.bp-ask__input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.bp-ask__input::placeholder {
+  color: rgba(217, 220, 225, 0.42);
+}
+.bp-ask__send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--c-signal);
+  color: var(--c-dark);
+  cursor: pointer;
+  transition:
+    transform 0.2s var(--ease),
+    opacity 0.2s;
+}
+.bp-ask__send svg {
+  width: 19px;
+  height: 19px;
+}
+[dir='rtl'] .bp-ask__send svg {
+  transform: scaleX(-1);
+}
+.bp-ask__send:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.bp-ask__send:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.bp-ask__send:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.bp__or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.bp__or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.bp__chips--quick {
+  margin-bottom: 10px;
+}
+.bp-chip--quick {
+  min-height: 38px;
+  padding: 8px 14px;
+  border-color: rgba(180, 240, 0, 0.35);
+  font-size: 14px;
+  animation-delay: calc(0.1s + var(--i) * 50ms);
+}
+.bp-chip--quick:hover {
+  border-color: var(--c-lime);
+}
+.bp__acts--talk {
+  margin-top: 12px;
+}
+.bp-ready {
+  animation: readyIn 0.5s var(--ease-back) 0.2s both;
+}
+@keyframes readyIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.bp-sheet__custom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 0;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--c-dark);
+  font-size: 14px;
+  font-weight: 600;
+}
+.bp-sheet__custom b {
+  margin-inline-start: auto;
+  font-size: 12.5px;
+}
+.bp-sheet__led.is-on {
+  background: var(--c-signal);
+  box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.25);
+}
+
 /* phones and narrow windows: one column, the blueprint travels inside the chat */
 @media (max-width: 860px) {
   .bp {
@@ -912,6 +1054,20 @@
     padding: 9px 14px;
     font-size: 14px;
   }
+  .bp__chips--quick {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    scrollbar-width: none;
+  }
+  .bp-chip--quick {
+    flex: none;
+    white-space: nowrap;
+  }
+  .bp__acts--talk .bp__back span {
+    white-space: nowrap;
+  }
   .bp-form__grid,
   .bp-fail {
     grid-template-columns: minmax(0, 1fr);
@@ -932,5 +1088,8 @@
   }
   .bp-msg__dots {
     display: none;
+  }
+  .bp-msg--wait .bp-msg__dots {
+    display: flex;
   }
 }
