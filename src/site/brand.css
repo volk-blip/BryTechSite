@@ -737,6 +737,10 @@ body {
 .giant__ch {
   display: inline-block;
 }
+/* no negative tracking after the last letter, or its edge sticks out of the frame */
+.giant__ch:last-child {
+  letter-spacing: 0;
+}
 .js .giant__ch {
   translate: 0 102%;
 }

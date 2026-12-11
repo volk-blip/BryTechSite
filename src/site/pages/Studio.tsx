@@ -91,7 +91,7 @@ function Founder({ k, i, c, a }: { k: 'boris' | 'danil'; i: number; c: SiteCopy;
             decoding="async"
             width={800}
             height={1000}
-            style={{ objectPosition: k === 'boris' ? '50% 18%' : '50% 20%', ...(still ? {} : { y: imgY, scale: 1.16 }) }}
+            style={{ objectPosition: k === 'boris' ? '50% 50%' : '50% 20%', ...(still ? {} : { y: imgY, scale: 1.16 }) }}
           />
           <span className="fcard__grid" aria-hidden="true" />
           <span className="fcard__corner fcard__corner--a" aria-hidden="true" />

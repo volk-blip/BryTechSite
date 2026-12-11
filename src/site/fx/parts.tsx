@@ -63,13 +63,13 @@ export function Br({ children, plus, className = '' }: { children: React.ReactNo
  * A word set to the exact width of its box; letters drop in one by one on load.
  * Decorative: the real heading lives elsewhere, so it is hidden from screen readers.
  */
-/* Width of each giant word at font-size 1 (measured in Chrome with the site's fonts at weight 800).
+/* Width of each giant word at font-size 1 (measured in Chrome with the site's fonts at weight 800, plus 0.045 for the untracked last letter).
    With it the server-rendered word already has its fitted size, so nothing moves when the page wakes up. */
 const GIANT_EM: Record<string, number> = {
-  SYSTEMS: 4.7227, PARTS: 3.3631, PRICE: 3.112, STUDIO: 3.9689, HELLO: 3.3261, CREDITS: 4.4688,
-  СИСТЕМЫ: 5.2106, МОДУЛИ: 4.5059, ЦЕНА: 2.8183, СТУДИЯ: 4.1248, ПРИВЕТ: 4.0319, АВТОРЫ: 4.3048,
-  СИСТЕМИ: 5.0537, МОДУЛІ: 4.0478, ЦІНА: 2.4973, СТУДІЯ: 3.6669, ПРИВІТ: 3.7109, АВТОРИ: 4.1478,
-  מערכות: 3.2963, רכיבים: 2.9266, מחיר: 2.1323, סטודיו: 2.8319, שלום: 2.3931, קרדיטים: 3.6948,
+  SYSTEMS: 4.7677, PARTS: 3.4081, PRICE: 3.157, ABOUT: 3.7502, HELLO: 3.3711, CREDITS: 4.5138,
+  СИСТЕМЫ: 5.2556, МОДУЛИ: 4.5509, ЦЕНА: 2.8633, 'О НАС': 3.172, ПРИВЕТ: 4.0769, АВТОРЫ: 4.3498,
+  СИСТЕМИ: 5.0987, МОДУЛІ: 4.0928, ЦІНА: 2.5423, 'ПРО НАС': 4.5687, ПРИВІТ: 3.7559, АВТОРИ: 4.1928,
+  מערכות: 3.3413, רכיבים: 2.9716, מחיר: 2.1773, אודות: 2.5681, שלום: 2.4381, קרדיטים: 3.7398,
 };
 
 export function GiantWord({ word, className = '', delay = 0 }: { word: string; className?: string; delay?: number }) {
@@ -84,7 +84,8 @@ export function GiantWord({ word, className = '', delay = 0 }: { word: string; c
       const p = probe.current;
       if (!b || !p) return;
       const natural = p.getBoundingClientRect().width;
-      if (natural > 0) setSize((100 * b.clientWidth) / natural);
+      // the last letter keeps its full width (no negative tracking after it), so 0.045em is added
+      if (natural > 0) setSize((100 * b.clientWidth) / (natural + 4.5));
     };
     fit();
     const ro = new ResizeObserver(fit);
