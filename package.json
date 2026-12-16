@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "start": "vite preview",
-    "build": "node scripts/check-catalog.mjs && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "build": "node scripts/check-catalog.mjs && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs && node scripts/offer.mjs",
     "preview": "vite preview",
     "clean": "rm -rf dist dist-ssr",
     "lint": "tsc --noEmit"
