@@ -4,7 +4,7 @@ import type { Language } from '../i18n/translations';
 import { CONTACTS, Route } from './content';
 import { scrollToEl, scrollToTop } from './fx/engine';
 
-export const ROUTES: Route[] = ['home', 'systems', 'pricing', 'studio', 'contact', 'credits'];
+export const ROUTES: Route[] = ['home', 'systems', 'pricing', 'studio', 'contact', 'credits', 'privacy', 'terms', 'accessibility'];
 export const LANG_IDS: Language[] = ['en', 'ru', 'uk', 'he'];
 
 /** A view is a site page or the client area (/account, /account/admin). */

@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, Pencil, RotateCcw, Send, X } from 'lucide-react';
 import type { Language } from '../../i18n/translations';
 import { COPY, PARTS, partPrice, type PartId } from '../content';
-import { copyText, formatUsd, TELEGRAM_URL, whatsappUrl } from '../lib';
+import { copyText, formatUsd, href, TELEGRAM_URL, whatsappUrl } from '../lib';
+import { LEGAL } from '../legalCopy';
 import { Mark } from '../fx/parts';
 import { setScrollLock } from '../fx/engine';
 import { BLUEPRINT, type BizId, type ChannelId, type PainId, type TimeId } from './copy';
@@ -456,8 +457,8 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
 
         <div className="bp__body">
           <div className="bp__chat">
-            <div ref={thread} className="bp__thread" data-lenis-prevent="">
-              <ol className="bp__log" role="log" aria-live="polite">
+            <div ref={thread} className="bp__thread" data-lenis-prevent="" role="log" aria-live="polite" aria-label={COPY[lang].nav.contact} tabIndex={0}>
+              <ol className="bp__log">
                 <Bot>{t.hello}</Bot>
                 {talking &&
                   talk.map((x, i) =>
@@ -566,6 +567,12 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
                       </button>
                     </form>
                   )}
+                  <p className="bp-legal">
+                    {LEGAL[lang].noticeChat}{' '}
+                    <a href={href('privacy', lang)} target="_blank" rel="noopener">
+                      {LEGAL[lang].docs.privacy.h1}
+                    </a>
+                  </p>
                   {talking && talk.some((x) => x.role === 'bot') && (
                     <div className="bp__acts bp__acts--talk">
                       <button type="button" className="bp__back" onClick={restart}>
@@ -670,7 +677,7 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
                     </span>
                     <textarea
                       value={note}
-                      rows={4}
+                      rows={3}
                       maxLength={2000}
                       onChange={(e) => {
                         setNote(e.target.value);
@@ -726,6 +733,12 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
                   </div>
                   {/* a field people never see; bots fill it */}
                   <input className="bp-hp" tabIndex={-1} aria-hidden="true" autoComplete="off" name="company_site" value={hp} onChange={(e) => setHp(e.target.value)} />
+                  <p className="bp-legal">
+                    {LEGAL[lang].noticeLead}{' '}
+                    <a href={href('privacy', lang)} target="_blank" rel="noopener">
+                      {LEGAL[lang].docs.privacy.h1}
+                    </a>
+                  </p>
                   <div className="bp__acts">
                     <button type="button" className="bp__back" onClick={() => setStep(talking ? 0 : 2)}>
                       {t.back}

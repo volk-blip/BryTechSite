@@ -11,7 +11,8 @@ import {
   useVelocity,
   wrap,
 } from 'motion/react';
-import { reducedMotion } from './engine';
+import { Pause, Play } from 'lucide-react';
+import { reducedMotion, useMotionSwitch } from './engine';
 
 /* ---------------------------------------------------------------- brand */
 
@@ -191,7 +192,7 @@ export function VelocityMarquee({ items, base = -2.2, className = '' }: { items:
   const reduced = reducedMotion();
 
   useAnimationFrame((_, delta) => {
-    if (reduced) return;
+    if (reducedMotion()) return;
     let move = dir.current * base * (delta / 1000);
     const f = factor.get();
     if (f < 0) dir.current = -1;
@@ -223,6 +224,18 @@ export function VelocityMarquee({ items, base = -2.2, className = '' }: { items:
   );
 }
 
+/** Stops (or restarts) everything that moves by itself, on the whole site. */
+export function MotionSwitch({ off: offLabel, on: onLabel, className = 'br br--link' }: { off: string; on: string; className?: string }) {
+  const [off, toggle] = useMotionSwitch();
+  const Icon = off ? Play : Pause;
+  return (
+    <button type="button" className={`${className} mswitch`} onClick={toggle}>
+      <Icon aria-hidden="true" />
+      <span>{off ? onLabel : offLabel}</span>
+    </button>
+  );
+}
+
 /* ---------------------------------------------------------------- counter */
 
 /** Rolls a figure up from zero when it enters the screen. Keeps prefixes and suffixes ($0, 15+). */
@@ -230,10 +243,12 @@ export function Counter({ value, className = '' }: { value: string; className?: 
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: '0px 0px -10% 0px' });
   const m = value.match(/^(\D*)(\d+)(.*)$/);
-  const [shown, setShown] = useState(m && !reducedMotion() ? `${m[1]}0${m[3]}` : value);
+  const [shown, setShown] = useState(m ? `${m[1]}0${m[3]}` : value);
 
   useEffect(() => {
-    if (!inView || !m || reducedMotion()) return;
+    // set here, not in the first render, so the page matches its pre-rendered HTML
+    if (reducedMotion()) return setShown(value);
+    if (!inView || !m) return;
     const to = parseInt(m[2], 10);
     const c = animate(0, to, {
       duration: 1.4,

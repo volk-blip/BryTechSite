@@ -1,9 +1,38 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { cancelFrame, frame } from 'motion/react';
 import Lenis from 'lenis';
 
+/** The visitor's own "stop motion" switch, kept in this browser. index.html sets the class before the first paint. */
+export const MOTION_KEY = 'brytech.motion';
+const MOTION_EVENT = 'brytech:motion';
+
+export const motionOff = () => typeof document !== 'undefined' && document.documentElement.classList.contains('calm');
+
 export const reducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  typeof window !== 'undefined' && (motionOff() || window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+/** [off, toggle]: every switch on the page stays in step. */
+export function useMotionSwitch(): [boolean, () => void] {
+  const [off, setOff] = useState(false);
+  useEffect(() => {
+    const read = () => setOff(motionOff());
+    read();
+    window.addEventListener(MOTION_EVENT, read);
+    return () => window.removeEventListener(MOTION_EVENT, read);
+  }, []);
+  const toggle = () => {
+    const next = !motionOff();
+    document.documentElement.classList.toggle('calm', next);
+    try {
+      if (next) localStorage.setItem(MOTION_KEY, 'off');
+      else localStorage.removeItem(MOTION_KEY);
+    } catch {
+      /* private mode: it still works until the page closes */
+    }
+    window.dispatchEvent(new Event(MOTION_EVENT));
+  };
+  return [off, toggle];
+}
 
 let lenis: Lenis | null = null;
 

@@ -25,6 +25,8 @@ Sites and systems are built in English, Ukrainian, Russian and Hebrew (right to 
 - [About](https://www.brytech.pro/about): the studio and its founders
 - [Contact](https://www.brytech.pro/contact): WhatsApp, Telegram and Instagram
 
+- [Privacy](https://www.brytech.pro/privacy), [Terms](https://www.brytech.pro/terms), [Accessibility](https://www.brytech.pro/accessibility)
+
 ## Contact
 
 - WhatsApp: https://wa.me/380637127001

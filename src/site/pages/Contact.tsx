@@ -8,6 +8,7 @@ import { ArrowUpRight } from 'lucide-react';
 import type { Language } from '../../i18n/translations';
 import { BLUEPRINT } from '../blueprint/copy';
 import { openBlueprint } from '../blueprint/bus';
+import { LEGAL } from '../legalCopy';
 
 export function Contact({ c, b, lang }: { c: SiteCopy; b: BrandCopy; lang: Language }) {
   const k = c.contact;
@@ -136,6 +137,12 @@ export function Contact({ c, b, lang }: { c: SiteCopy; b: BrandCopy; lang: Langu
                 </p>
               )}
             </div>
+            <p className="form__legal">
+              {LEGAL[lang].noticeForm}{' '}
+              <a className="link" href={href('privacy')}>
+                {LEGAL[lang].docs.privacy.h1}
+              </a>
+            </p>
             <div className="form__actions">
               <button type="submit" className="btn btn--ink btn--lg" data-magnetic="">
                 <img src="/icons/whatsapp.svg" alt="" className="ic" width={20} height={20} />

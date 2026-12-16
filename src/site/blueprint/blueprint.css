@@ -302,7 +302,7 @@
   animation-delay: 0.7s;
 }
 .bp__composer--s3 {
-  max-height: 64%;
+  max-height: 74%;
   animation-delay: 1.6s;
 }
 .bp__composer--s4 {
@@ -563,7 +563,7 @@
   color: var(--c-signal);
 }
 .bp-form textarea {
-  min-height: 108px;
+  min-height: 84px;
   padding: 12px 14px;
   border: 1.5px solid rgba(255, 90, 31, 0.35);
   border-radius: 14px;
@@ -1091,5 +1091,22 @@
   }
   .bp-msg--wait .bp-msg__dots {
     display: flex;
+  }
+}
+
+.bp-legal {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.bp-legal a {
+  color: var(--c-light);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (max-width: 860px) {
+  .bp__composer--s3 {
+    max-height: 86%;
   }
 }

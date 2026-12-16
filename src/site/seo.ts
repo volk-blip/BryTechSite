@@ -1,6 +1,7 @@
 import type { Language } from '../i18n/translations';
 import { COPY, CONTACTS, PARTS, Route } from './content';
 import { href, LANG_IDS, ROUTES, type View } from './lib';
+import { LEGAL, LEGAL_ROUTES, type LegalRoute } from './legalCopy';
 
 /*
   Search and share metadata for every page in every language.
@@ -14,7 +15,7 @@ interface PageMeta {
   description: string;
 }
 
-const META: Record<Language, Record<Route, PageMeta>> = {
+const META: Record<Language, Record<Exclude<Route, LegalRoute>, PageMeta>> = {
   en: {
     home: {
       title: 'BryTech — Custom CRM, Booking & Bots for Service Businesses',
@@ -141,6 +142,15 @@ const META: Record<Language, Record<Route, PageMeta>> = {
   },
 };
 
+const isLegal = (r: Route): r is LegalRoute => (LEGAL_ROUTES as Route[]).includes(r);
+
+/** Titles come from META; the legal pages carry their own in legalCopy.ts. */
+function routeMeta(lang: Language, route: Route): PageMeta {
+  if (!isLegal(route)) return META[lang][route];
+  const d = LEGAL[lang].docs[route];
+  return { title: `${d.h1} | BryTech`, description: d.description };
+}
+
 const ACCOUNT_META: Record<Language, PageMeta> = {
   en: { title: 'Client area | BryTech', description: 'Sign in to follow your BryTech project.' },
   ru: { title: 'Кабинет клиента | BryTech', description: 'Войдите, чтобы следить за своим проектом BryTech.' },
@@ -153,7 +163,7 @@ const IN_LANG: Record<Language, string> = { en: 'en', ru: 'ru', uk: 'uk', he: 'h
 
 export function pageMeta(lang: Language, view: View): PageMeta & { indexable: boolean } {
   if (view === 'account' || view === 'admin') return { ...ACCOUNT_META[lang], indexable: false };
-  return { ...META[lang][view], indexable: view !== 'credits' };
+  return { ...routeMeta(lang, view), indexable: view !== 'credits' };
 }
 
 export const ogImage = (lang: Language) => `${ORIGIN}/og/og-${lang}.png`;
@@ -249,7 +259,7 @@ const CRUMB_HOME: Record<Language, string> = { en: 'Home', ru: 'Главная',
 export function jsonLd(lang: Language, route: Route): object {
   const c = COPY[lang];
   const url = `${ORIGIN}${href(route, lang)}`;
-  const meta = META[lang][route];
+  const meta = routeMeta(lang, route);
   const page: Record<string, unknown> = {
     '@type':
       route === 'studio' ? 'AboutPage' : route === 'contact' ? 'ContactPage' : route === 'pricing' ? ['WebPage', 'FAQPage'] : 'WebPage',
@@ -265,7 +275,7 @@ export function jsonLd(lang: Language, route: Route): object {
   const graph: object[] = [organization(), website(), page];
 
   if (route !== 'home') {
-    const label = route === 'studio' ? c.nav.studio : route === 'credits' ? c.credits.h1 : c.nav[route as 'systems' | 'pricing' | 'contact'];
+    const label = isLegal(route) ? LEGAL[lang].docs[route].h1 : route === 'studio' ? c.nav.studio : route === 'credits' ? c.credits.h1 : c.nav[route as 'systems' | 'pricing' | 'contact'];
     page.breadcrumb = {
       '@type': 'BreadcrumbList',
       itemListElement: [

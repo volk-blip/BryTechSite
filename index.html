@@ -13,7 +13,7 @@
     <meta name="color-scheme" content="dark" />
     <meta name="author" content="BryTech" />
     <meta name="format-detection" content="telephone=no" />
-    <script>document.documentElement.classList.add('js')</script>
+    <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('brytech.motion')==='off')document.documentElement.classList.add('calm')}catch(e){}</script>
   </head>
   <body>
     <div id="root"><!--app--></div>

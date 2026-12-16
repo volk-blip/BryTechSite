@@ -44,7 +44,7 @@ export const PRESETS: { id: PresetId; parts: PartId[] }[] = [
   { id: 'complete', parts: ['website', 'booking', 'crm', 'bots', 'portal', 'finance'] },
 ];
 
-export type Route = 'home' | 'systems' | 'pricing' | 'studio' | 'contact' | 'credits';
+export type Route = 'home' | 'systems' | 'pricing' | 'studio' | 'contact' | 'credits' | 'privacy' | 'terms' | 'accessibility';
 
 /* ------------------------------------------------------------------ */
 

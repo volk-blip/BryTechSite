@@ -5,7 +5,8 @@ import type { Language } from '../i18n/translations';
 import { COPY, CONTACTS, LANGS, Route } from './content';
 import { BRAND } from './brandCopy';
 import { href, INSTAGRAM_URL, TELEGRAM_URL, whatsappUrl } from './lib';
-import { Br, Mark, Star, Words } from './fx/parts';
+import { Br, Mark, MotionSwitch, Star, Words } from './fx/parts';
+import { LEGAL, LEGAL_ROUTES } from './legalCopy';
 import { reducedMotion } from './fx/engine';
 import { openBlueprint } from './blueprint/bus';
 import { BLUEPRINT } from './blueprint/copy';
@@ -210,10 +211,12 @@ function FootLetter({ ch, i, p }: { ch: string; i: number; p: ReturnType<typeof 
 export function SiteFooter({ lang, route }: { lang: Language; route?: Route }) {
   const c = COPY[lang];
   const b = BRAND[lang];
+  const l = LEGAL[lang];
+  const legalPage = (LEGAL_ROUTES as (Route | undefined)[]).includes(route);
   return (
     <footer className="foot">
       {/* the About page ends on its own call to the blueprint, so the closing call is not repeated there */}
-      {route !== 'studio' && (
+      {route !== 'studio' && !legalPage && (
         <section className="close" aria-labelledby="close-title">
           <div className="wrap close__in">
             <h2 id="close-title" className="close__h" data-reveal="words">
@@ -293,6 +296,14 @@ export function SiteFooter({ lang, route }: { lang: Language; route?: Route }) {
           </a>
         </span>
       </div>
+      <nav className="wrap foot__legal" aria-label={l.docs.terms.nav}>
+        {LEGAL_ROUTES.map((r) => (
+          <a key={r} className="ulink" href={href(r)} aria-current={route === r ? 'page' : undefined}>
+            {l.docs[r].nav}
+          </a>
+        ))}
+        <MotionSwitch off={l.motionOff} on={l.motionOn} className="ulink" />
+      </nav>
       <p className="wrap foot__tm">{c.footer.trademarks}</p>
     </footer>
   );

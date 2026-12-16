@@ -16,6 +16,7 @@ import { Systems } from './site/pages/Systems';
 import { Pricing } from './site/pages/Pricing';
 import { Studio } from './site/pages/Studio';
 import { Contact, Credits } from './site/pages/Contact';
+import { Legal } from './site/pages/Legal';
 
 // the client area is its own app: loaded only when someone opens it
 const Account = lazy(() => import('./account/Account'));
@@ -69,6 +70,7 @@ export function App({ path }: { path?: string }) {
         {route === 'studio' && <Studio c={c} a={ABOUT[lang]} b={b} />}
         {route === 'contact' && <Contact c={c} b={b} lang={lang} />}
         {route === 'credits' && <Credits c={c} b={b} />}
+        {(route === 'privacy' || route === 'terms' || route === 'accessibility') && <Legal lang={lang} route={route} />}
       </main>
 
       <SiteFooter lang={lang} route={route} />
