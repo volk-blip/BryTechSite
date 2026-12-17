@@ -58,7 +58,7 @@ const T = {
       name: 'שם', phone: 'טלפון', errName: 'כתבו שם כדי שנדע מי מגיע', errPhone: 'כתבו מספר טלפון מלא, למשל 052-1234567',
       errPick: 'חסר: ', need: ['שירות', 'יום ושעה'],
       go: 'קביעת התור', at: 'בשעה', with: 'אצל',
-      okH: 'התור נקבע', okP: 'נתראה!', owner: 'כך נראית ההודעה שבעלת הסלון מקבלת:', msg: 'תור חדש', again: 'קביעת תור נוסף', credit: 'התמונה: ויקישיתוף',
+      okH: 'התור נקבע', okP: 'נתראה!', owner: 'כך נראית ההודעה שבעלת הסלון מקבלת:', msg: 'תור חדש', again: 'קביעת תור נוסף',
     },
   },
   ru: {
@@ -105,7 +105,7 @@ const T = {
       name: 'Имя', phone: 'Телефон', errName: 'Напишите имя, чтобы мы знали, кто придёт', errPhone: 'Напишите номер полностью, например 052-1234567',
       errPick: 'Не выбрано: ', need: ['услуга', 'день и время'],
       go: 'Записаться', at: 'в', with: 'мастер',
-      okH: 'Вы записаны', okP: 'До встречи!', owner: 'Такое сообщение получает владелица салона:', msg: 'Новая запись', again: 'Записаться ещё раз', credit: 'Фото: Wikimedia Commons',
+      okH: 'Вы записаны', okP: 'До встречи!', owner: 'Такое сообщение получает владелица салона:', msg: 'Новая запись', again: 'Записаться ещё раз',
     },
   },
 };
@@ -178,12 +178,12 @@ form,.done{max-width:720px;margin:auto;padding:10px 20px}fieldset{border:0;paddi
 .row{display:flex;flex-wrap:wrap;gap:8px}.days{flex-wrap:nowrap;overflow-x:auto;margin-inline:-20px;padding:2px 20px 8px;scrollbar-width:thin}.pill span{display:grid;place-items:center;min-height:46px;min-width:74px;padding:6px 16px;border:1.5px solid var(--l);border-radius:12px;font-weight:600;text-align:center;line-height:1.25}.days .pill{flex:none}.days .pill span{min-width:66px;padding:9px 10px}.pill small{font-weight:400;font-size:13px;color:var(--m)}.pill:hover span{border-color:var(--i)}.pill input:checked+span{background:var(--c);border-color:var(--c);color:#fff}.pill input:checked+span small{color:#fff}.pill input:disabled+span{background:#f4f2f0;color:#8b817b;border-color:transparent}.opt input:focus-visible+span{outline:3px solid var(--i);outline-offset:2px}
 #times{margin-top:16px;font-variant-numeric:tabular-nums}.hint{color:var(--m)}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.two label{display:grid;gap:6px;font-weight:600;font-size:15px;align-content:start}.two input{min-height:50px;width:100%;padding:0 14px;border:1.5px solid #a79d96;border-radius:12px;font-weight:400;font-size:16px;background:#fff}.two input[aria-invalid=true]{border-color:#b3261e}.err{color:#b3261e;font-weight:500;font-size:14px}
 .foot{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--l);padding:12px 20px calc(12px + env(safe-area-inset-bottom));z-index:2}.foot>div{max-width:680px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:14px}.foot p{font-size:14.5px;line-height:1.35;min-width:0}.btn{min-height:50px;padding:0 24px;border-radius:13px;background:var(--i);color:#fff;font-weight:700;white-space:nowrap;flex:none}.btn:hover{background:var(--c)}
-.done{padding-top:34px;display:grid;gap:18px;justify-items:start}.done h2{font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1.1}.done:focus{outline:0}.msg{background:#e7f6dc;padding:14px 18px;border-radius:16px;border-start-start-radius:4px;white-space:pre-line;max-width:360px;animation:in .5s .25s both cubic-bezier(.16,1,.3,1)}@keyframes in{from{opacity:0;transform:translateY(14px)}}.credit{font-size:13px;color:var(--m);max-width:720px;margin:26px auto 0;padding:0 20px}
+.done{padding-top:34px;display:grid;gap:18px;justify-items:start}.done h2{font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1.1}.done:focus{outline:0}.msg{background:#e7f6dc;padding:14px 18px;border-radius:16px;border-start-start-radius:4px;white-space:pre-line;max-width:360px;animation:in .5s .25s both cubic-bezier(.16,1,.3,1)}@keyframes in{from{opacity:0;transform:translateY(14px)}}
 @media(max-width:480px){.two{grid-template-columns:1fr}}
 </style></head>
 <body>
 <p class="bar"><span>${d.bar}</span><a href="/${lang}/offer" target="_top">${d.barLink}</a></p>
-<div class="top"><img src="/img/salon.webp" alt="" width="960" height="540"></div>
+<div class="top"><img src="/img/work-haircut.webp" alt="" width="1024" height="683"></div>
 <div class="name"><h1>${d.salon}</h1><p>${d.about}</p></div>
 <main>
 <form novalidate>
@@ -195,7 +195,6 @@ form,.done{max-width:720px;margin:auto;padding:10px 20px}fieldset{border:0;paddi
 </form>
 <section class="done" id="done" tabindex="-1" hidden><h2>${d.okH}</h2><p id="okp"></p><p class="hint">${d.owner}</p><p class="msg" id="msg"></p><button class="btn" id="again">${d.again}</button></section>
 </main>
-<p class="credit"><a href="/${lang}/credits" target="_top">${d.credit}</a></p>
 <script>
 (() => {
   const D = ${JSON.stringify({ s: d.services, st: d.staff, closed: d.closed, none: d.none, first: d.pickFirst, pick: d.errPick, need: d.need, at: d.at, w: d.with, ok: d.okP, msg: d.msg, min: d.min })};

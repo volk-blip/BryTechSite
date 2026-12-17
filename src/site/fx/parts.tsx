@@ -67,7 +67,7 @@ export function Br({ children, plus, className = '' }: { children: React.ReactNo
 /* Width of each giant word at font-size 1 (measured in Chrome with the site's fonts at weight 800, plus 0.045 for the untracked last letter).
    With it the server-rendered word already has its fitted size, so nothing moves when the page wakes up. */
 const GIANT_EM: Record<string, number> = {
-  SYSTEMS: 4.7677, PARTS: 3.4081, PRICE: 3.157, ABOUT: 3.7502, HELLO: 3.3711, CREDITS: 4.5138,
+  SYSTEMS: 4.7677, PARTS: 3.4081, PRICE: 3.157, ABOUT: 3.7502, HELLO: 3.3711,
   СИСТЕМЫ: 5.2556, МОДУЛИ: 4.5509, ЦЕНА: 2.8633, 'О НАС': 3.172, ПРИВЕТ: 4.0769, АВТОРЫ: 4.3498,
   СИСТЕМИ: 5.0987, МОДУЛІ: 4.0928, ЦІНА: 2.5423, 'ПРО НАС': 4.5687, ПРИВІТ: 3.7559, АВТОРИ: 4.1928,
   מערכות: 3.3413, רכיבים: 2.9716, מחיר: 2.1773, אודות: 2.5681, שלום: 2.4381, קרדיטים: 3.7398,

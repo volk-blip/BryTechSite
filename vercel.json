@@ -7,7 +7,9 @@
     { "source": "/en", "destination": "/", "permanent": true },
     { "source": "/en/:path*", "destination": "/:path*", "permanent": true },
     { "source": "/", "has": [{ "type": "query", "key": "lang", "value": "(?<l>ru|uk|he)" }], "destination": "/:l", "permanent": true },
-    { "source": "/index", "destination": "/", "permanent": true }
+    { "source": "/index", "destination": "/", "permanent": true },
+    { "source": "/credits", "destination": "/", "permanent": true },
+    { "source": "/:lang(ru|uk|he)/credits", "destination": "/:lang", "permanent": true }
   ],
   "rewrites": [
     { "source": "/account", "destination": "/app" },

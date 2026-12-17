@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { SiteCopy } from '../content';
-import { CONTACTS, PHOTO_CREDITS } from '../content';
+import { CONTACTS } from '../content';
 import { copyText, href, INSTAGRAM_URL, TELEGRAM_URL, whatsappUrl } from '../lib';
 import type { BrandCopy } from '../brandCopy';
 import { PageHead } from '../PageHead';
@@ -159,39 +159,6 @@ export function Contact({ c, b, lang }: { c: SiteCopy; b: BrandCopy; lang: Langu
               </p>
             )}
           </form>
-        </div>
-      </section>
-    </>
-  );
-}
-
-export function Credits({ c, b }: { c: SiteCopy; b: BrandCopy }) {
-  return (
-    <>
-      <PageHead word={b.giant.credits} kicker="BryTech" title={c.credits.h1} lead={c.credits.lead} />
-      <section className="credits">
-        <div className="wrap credit-list">
-          {PHOTO_CREDITS.map((p) => (
-            <div key={p.file} className="credit-item">
-              <img src={p.file} alt="" loading="lazy" />
-              <p style={{ margin: 0 }}>
-                <a className="link" href={p.page} target="_blank" rel="noopener noreferrer">
-                  {p.title}
-                </a>
-                <br />
-                {p.by} ·{' '}
-                <a className="link" href={p.licenceUrl} target="_blank" rel="noopener noreferrer">
-                  {p.licence}
-                </a>{' '}
-                · Wikimedia Commons
-              </p>
-            </div>
-          ))}
-          <p style={{ marginTop: 24 }}>
-            <a className="link" href={href('home')}>
-              {c.credits.back}
-            </a>
-          </p>
         </div>
       </section>
     </>

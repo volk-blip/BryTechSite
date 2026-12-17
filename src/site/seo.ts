@@ -42,10 +42,6 @@ const META: Record<Language, Record<Exclude<Route, LegalRoute>, PageMeta>> = {
       description:
         'Tell us about your business and get a plan for your system with a fixed price. Write to BryTech on WhatsApp, Telegram or Instagram; we reply within a working day.',
     },
-    credits: {
-      title: 'Photo credits | BryTech',
-      description: 'Credits for the photographs used on the BryTech website.',
-    },
   },
   ru: {
     home: {
@@ -72,10 +68,6 @@ const META: Record<Language, Record<Exclude<Route, LegalRoute>, PageMeta>> = {
       title: 'Связаться с BryTech: WhatsApp, Telegram, Instagram',
       description:
         'Расскажите о своём бизнесе и получите план системы с фиксированной ценой. Пишите BryTech в WhatsApp, Telegram или Instagram, ответим в течение рабочего дня.',
-    },
-    credits: {
-      title: 'Авторы фотографий | BryTech',
-      description: 'Авторы фотографий, использованных на сайте BryTech.',
     },
   },
   uk: {
@@ -104,10 +96,6 @@ const META: Record<Language, Record<Exclude<Route, LegalRoute>, PageMeta>> = {
       description:
         'Розкажіть про свій бізнес і отримайте план системи з фіксованою ціною. Пишіть BryTech у WhatsApp, Telegram або Instagram, відповімо протягом робочого дня.',
     },
-    credits: {
-      title: 'Автори фотографій | BryTech',
-      description: 'Автори фотографій, використаних на сайті BryTech.',
-    },
   },
   he: {
     home: {
@@ -135,10 +123,6 @@ const META: Record<Language, Record<Exclude<Route, LegalRoute>, PageMeta>> = {
       description:
         'ספרו לנו על העסק שלכם וקבלו תוכנית למערכת עם מחיר קבוע. כתבו ל-BryTech בוואטסאפ, בטלגרם או באינסטגרם, נענה תוך יום עבודה.',
     },
-    credits: {
-      title: 'קרדיט לצילומים | BryTech',
-      description: 'קרדיט לצילומים שמופיעים באתר BryTech.',
-    },
   },
 };
 
@@ -163,7 +147,7 @@ const IN_LANG: Record<Language, string> = { en: 'en', ru: 'ru', uk: 'uk', he: 'h
 
 export function pageMeta(lang: Language, view: View): PageMeta & { indexable: boolean } {
   if (view === 'account' || view === 'admin') return { ...ACCOUNT_META[lang], indexable: false };
-  return { ...routeMeta(lang, view), indexable: view !== 'credits' };
+  return { ...routeMeta(lang, view), indexable: true };
 }
 
 export const ogImage = (lang: Language) => `${ORIGIN}/og/og-${lang}.png`;
@@ -275,7 +259,7 @@ export function jsonLd(lang: Language, route: Route): object {
   const graph: object[] = [organization(), website(), page];
 
   if (route !== 'home') {
-    const label = isLegal(route) ? LEGAL[lang].docs[route].h1 : route === 'studio' ? c.nav.studio : route === 'credits' ? c.credits.h1 : c.nav[route as 'systems' | 'pricing' | 'contact'];
+    const label = isLegal(route) ? LEGAL[lang].docs[route].h1 : route === 'studio' ? c.nav.studio : c.nav[route as 'systems' | 'pricing' | 'contact'];
     page.breadcrumb = {
       '@type': 'BreadcrumbList',
       itemListElement: [

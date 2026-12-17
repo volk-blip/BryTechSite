@@ -15,7 +15,7 @@ import { Home } from './site/pages/Home';
 import { Systems } from './site/pages/Systems';
 import { Pricing } from './site/pages/Pricing';
 import { Studio } from './site/pages/Studio';
-import { Contact, Credits } from './site/pages/Contact';
+import { Contact } from './site/pages/Contact';
 import { Legal } from './site/pages/Legal';
 
 // the client area is its own app: loaded only when someone opens it
@@ -69,7 +69,6 @@ export function App({ path }: { path?: string }) {
         {route === 'pricing' && <Pricing c={c} j={j} b={b} />}
         {route === 'studio' && <Studio c={c} a={ABOUT[lang]} b={b} />}
         {route === 'contact' && <Contact c={c} b={b} lang={lang} />}
-        {route === 'credits' && <Credits c={c} b={b} />}
         {(route === 'privacy' || route === 'terms' || route === 'accessibility') && <Legal lang={lang} route={route} />}
       </main>
 

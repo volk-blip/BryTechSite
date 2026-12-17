@@ -462,8 +462,8 @@ function BuiltFor({ c, j }: Props) {
           </a>
         </div>
         <div className="built__photos">
-          <Slit src="/img/clinic.webp" alt={s.clinicAlt} w={960} h={1438} />
-          <Slit src="/img/salon.webp" alt={s.salonAlt} w={960} h={540} pos="35% 50%" />
+          <Slit src="/img/work-dental.webp" alt={s.clinicAlt} w={960} h={640} pos="30% 50%" />
+          <Slit src="/img/work-barber.webp" alt={s.salonAlt} w={1024} h={683} pos="38% 50%" />
         </div>
       </div>
       <VelocityMarquee items={j.trades} className="built__marquee" />

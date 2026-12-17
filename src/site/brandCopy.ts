@@ -21,7 +21,7 @@ export interface BrandCopy {
 
 export const BRAND: Record<Language, BrandCopy> = {
   en: {
-    giant: { home: 'SYSTEMS', systems: 'PARTS', pricing: 'PRICE', studio: 'ABOUT', contact: 'HELLO', credits: 'CREDITS' },
+    giant: { home: 'SYSTEMS', systems: 'PARTS', pricing: 'PRICE', studio: 'ABOUT', contact: 'HELLO' },
     menu: 'Menu',
     close: 'Close',
     heroKicker: 'Custom systems studio',
@@ -47,7 +47,7 @@ export const BRAND: Record<Language, BrandCopy> = {
     team: 'Your team',
   },
   ru: {
-    giant: { home: 'СИСТЕМЫ', systems: 'МОДУЛИ', pricing: 'ЦЕНА', studio: 'О НАС', contact: 'ПРИВЕТ', credits: 'АВТОРЫ' },
+    giant: { home: 'СИСТЕМЫ', systems: 'МОДУЛИ', pricing: 'ЦЕНА', studio: 'О НАС', contact: 'ПРИВЕТ' },
     menu: 'Меню',
     close: 'Закрыть',
     heroKicker: 'Студия кастомных систем',
@@ -73,7 +73,7 @@ export const BRAND: Record<Language, BrandCopy> = {
     team: 'Ваша команда',
   },
   uk: {
-    giant: { home: 'СИСТЕМИ', systems: 'МОДУЛІ', pricing: 'ЦІНА', studio: 'ПРО НАС', contact: 'ПРИВІТ', credits: 'АВТОРИ' },
+    giant: { home: 'СИСТЕМИ', systems: 'МОДУЛІ', pricing: 'ЦІНА', studio: 'ПРО НАС', contact: 'ПРИВІТ' },
     menu: 'Меню',
     close: 'Закрити',
     heroKicker: 'Студія кастомних систем',
@@ -99,7 +99,7 @@ export const BRAND: Record<Language, BrandCopy> = {
     team: 'Ваша команда',
   },
   he: {
-    giant: { home: 'מערכות', systems: 'רכיבים', pricing: 'מחיר', studio: 'אודות', contact: 'שלום', credits: 'קרדיטים' },
+    giant: { home: 'מערכות', systems: 'רכיבים', pricing: 'מחיר', studio: 'אודות', contact: 'שלום' },
     menu: 'תפריט',
     close: 'סגירה',
     heroKicker: 'סטודיו למערכות בהתאמה',

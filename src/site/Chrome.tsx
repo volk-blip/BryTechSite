@@ -284,9 +284,6 @@ export function SiteFooter({ lang, route }: { lang: Language; route?: Route }) {
           <Br plus>{b.footer.line}</Br> <Br>{`© ${new Date().getFullYear()}`}</Br>
         </span>
         <span className="foot__line">
-          <a className="br br--link" href={href('credits')}>
-            <span className="br__in">{c.footer.credits}</span>
-          </a>
           <a className="br br--link" href={href('account')}>
             <span className="br__plus">+</span>
             <span className="br__in">{c.nav.clientArea}</span>

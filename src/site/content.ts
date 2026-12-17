@@ -44,7 +44,7 @@ export const PRESETS: { id: PresetId; parts: PartId[] }[] = [
   { id: 'complete', parts: ['website', 'booking', 'crm', 'bots', 'portal', 'finance'] },
 ];
 
-export type Route = 'home' | 'systems' | 'pricing' | 'studio' | 'contact' | 'credits' | 'privacy' | 'terms' | 'accessibility';
+export type Route = 'home' | 'systems' | 'pricing' | 'studio' | 'contact' | 'privacy' | 'terms' | 'accessibility';
 
 /* ------------------------------------------------------------------ */
 
@@ -119,7 +119,7 @@ export interface SiteCopy {
     danil: { name: string; role: string; line: string; p1: string; p2: string; alt: string };
   };
   close: { h2: string; lead: string };
-  footer: { tagline: string; credits: string; trademarks: string; admin: string; pages: string; follow: string };
+  footer: { tagline: string; trademarks: string; admin: string; pages: string; follow: string };
   systems: {
     h1: string;
     lead: string;
@@ -170,7 +170,6 @@ export interface SiteCopy {
     sentTelegram: string;
     intro: string;
   };
-  credits: { h1: string; lead: string; back: string };
 }
 
 const en: SiteCopy = {
@@ -310,7 +309,6 @@ const en: SiteCopy = {
   },
   footer: {
     tagline: 'Custom business systems, built around how you work.',
-    credits: 'Photographs via Wikimedia Commons',
     trademarks: 'Product names and logos are trademarks of their owners.',
     admin: 'Admin sign-in',
     pages: 'Pages',
@@ -331,8 +329,8 @@ const en: SiteCopy = {
       'Law firms and consultancies',
       'Schools and tutors',
     ],
-    clinicAlt: 'Treatment chair and instruments in a bright dental room',
-    salonAlt: 'Row of leather styling chairs in a hair salon',
+    clinicAlt: 'Modern dental chair in a white treatment room',
+    salonAlt: 'Tattooed barber trimming a client with clippers',
     channelsH2: 'Connected to WhatsApp, Telegram and Instagram',
     channelsLead: 'Your clients write where they already are, and every message lands in the same inbox as your bookings.',
   },
@@ -391,11 +389,6 @@ const en: SiteCopy = {
     sentWhatsApp: 'WhatsApp is open with your request. Press send there and it reaches us.',
     sentTelegram: 'Your request is copied. Paste it into the Telegram chat that just opened.',
     intro: 'Hello BryTech, here is my request:',
-  },
-  credits: {
-    h1: 'Photo credits',
-    lead: 'Photographs on this site that BryTech did not take, with their authors and licences.',
-    back: 'Back to the home page',
   },
 };
 
@@ -536,7 +529,6 @@ const ru: SiteCopy = {
   },
   footer: {
     tagline: 'Индивидуальные системы для бизнеса, построенные под то, как вы работаете.',
-    credits: 'Фотографии с Wikimedia Commons',
     trademarks: 'Названия и логотипы продуктов принадлежат их владельцам.',
     admin: 'Вход для администратора',
     pages: 'Страницы',
@@ -557,8 +549,8 @@ const ru: SiteCopy = {
       'Юридические и консалтинговые компании',
       'Школы и репетиторы',
     ],
-    clinicAlt: 'Кресло и инструменты в светлом стоматологическом кабинете',
-    salonAlt: 'Ряд кожаных кресел в парикмахерской',
+    clinicAlt: 'Современное кресло в белом стоматологическом кабинете',
+    salonAlt: 'Барбер с татуировками стрижёт клиента машинкой',
     channelsH2: 'Подключено к WhatsApp, Telegram и Instagram',
     channelsLead: 'Клиенты пишут там, где им удобно, а каждое сообщение попадает в тот же чат, что и записи.',
   },
@@ -617,11 +609,6 @@ const ru: SiteCopy = {
     sentWhatsApp: 'WhatsApp открыт с вашим запросом. Нажмите «Отправить», и он придёт нам.',
     sentTelegram: 'Запрос скопирован. Вставьте его в открывшийся чат Telegram.',
     intro: 'Здравствуйте, BryTech. Мой запрос:',
-  },
-  credits: {
-    h1: 'Авторы фотографий',
-    lead: 'Фотографии на сайте, снятые не BryTech, с авторами и лицензиями.',
-    back: 'На главную',
   },
 };
 
@@ -762,7 +749,6 @@ const uk: SiteCopy = {
   },
   footer: {
     tagline: 'Індивідуальні системи для бізнесу, побудовані під те, як ви працюєте.',
-    credits: 'Фотографії з Wikimedia Commons',
     trademarks: 'Назви та логотипи продуктів належать їхнім власникам.',
     admin: 'Вхід для адміністратора',
     pages: 'Сторінки',
@@ -783,8 +769,8 @@ const uk: SiteCopy = {
       'Юридичні та консалтингові компанії',
       'Школи та репетитори',
     ],
-    clinicAlt: 'Крісло та інструменти у світлому стоматологічному кабінеті',
-    salonAlt: 'Ряд шкіряних крісел у перукарні',
+    clinicAlt: 'Сучасне крісло в білому стоматологічному кабінеті',
+    salonAlt: 'Барбер із татуюваннями стриже клієнта машинкою',
     channelsH2: 'Підключено до WhatsApp, Telegram та Instagram',
     channelsLead: 'Клієнти пишуть там, де їм зручно, а кожне повідомлення потрапляє в той самий чат, що й записи.',
   },
@@ -843,11 +829,6 @@ const uk: SiteCopy = {
     sentWhatsApp: 'WhatsApp відкрито з вашим запитом. Натисніть «Надіслати», і він надійде нам.',
     sentTelegram: 'Запит скопійовано. Вставте його у відкритий чат Telegram.',
     intro: 'Вітаю, BryTech. Мій запит:',
-  },
-  credits: {
-    h1: 'Автори фотографій',
-    lead: 'Фотографії на сайті, зняті не BryTech, з авторами та ліцензіями.',
-    back: 'На головну',
   },
 };
 
@@ -988,7 +969,6 @@ const he: SiteCopy = {
   },
   footer: {
     tagline: 'מערכות עסקיות בהתאמה אישית, שנבנות סביב הדרך שבה אתם עובדים.',
-    credits: 'צילומים מוויקישיתוף',
     trademarks: 'שמות המוצרים והלוגואים שייכים לבעליהם.',
     admin: 'כניסת מנהל',
     pages: 'עמודים',
@@ -1009,8 +989,8 @@ const he: SiteCopy = {
       'משרדי עורכי דין וייעוץ',
       'בתי ספר ומורים פרטיים',
     ],
-    clinicAlt: 'כיסא טיפולים וכלים בחדר שיניים מואר',
-    salonAlt: 'שורת כיסאות עור בסלון שיער',
+    clinicAlt: 'כיסא טיפולים מודרני בחדר שיניים לבן',
+    salonAlt: 'ספר עם קעקועים מספר לקוח במכונה',
     channelsH2: 'מחובר לוואטסאפ, לטלגרם ולאינסטגרם',
     channelsLead: 'הלקוחות כותבים איפה שנוח להם, וכל הודעה נוחתת באותה תיבה שבה נמצאים התורים.',
   },
@@ -1070,11 +1050,6 @@ const he: SiteCopy = {
     sentTelegram: "הפנייה הועתקה. הדביקו אותה בצ'אט הטלגרם שנפתח.",
     intro: 'שלום BryTech, הנה הפנייה שלי:',
   },
-  credits: {
-    h1: 'קרדיטים לצילומים',
-    lead: 'צילומים באתר שלא צולמו על ידי BryTech, עם הצלמים והרישיונות.',
-    back: 'חזרה לדף הבית',
-  },
 };
 
 export const COPY: Record<Language, SiteCopy> = { en, ru, uk, he };
@@ -1084,23 +1059,4 @@ export const LANGS: { id: Language; label: string; short: string }[] = [
   { id: 'uk', label: 'Українська', short: 'UA' },
   { id: 'ru', label: 'Русский', short: 'RU' },
   { id: 'he', label: 'עברית', short: 'HE' },
-];
-
-export const PHOTO_CREDITS = [
-  {
-    file: '/img/clinic.jpg',
-    title: 'Dental treatment room featuring equipment and a chair in a modern clinic',
-    by: 'Shixart1985',
-    licence: 'CC BY 2.0',
-    licenceUrl: 'https://creativecommons.org/licenses/by/2.0',
-    page: 'https://commons.wikimedia.org/wiki/File:Dental_treatment_room_featuring_equipment_and_a_chair_in_a_modern_clinic.jpg',
-  },
-  {
-    file: '/img/salon.jpg',
-    title: 'Hair salon, Arlington, MA',
-    by: 'Daderot',
-    licence: 'CC0',
-    licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
-    page: 'https://commons.wikimedia.org/wiki/File:Hair_salon_-_Arlington,_MA.jpg',
-  },
 ];

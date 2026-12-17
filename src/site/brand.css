@@ -2116,8 +2116,7 @@ body {
 .principles,
 .parts,
 .pricer,
-.contact,
-.credits {
+.contact {
   padding-block: clamp(88px, 13vh, 150px);
 }
 
@@ -4364,7 +4363,7 @@ body {
   gap: 12px;
 }
 
-/* ---------------------------------------------------------------- contact + credits */
+/* ---------------------------------------------------------------- contact */
 
 .contact {
   padding-top: 0;
@@ -4452,26 +4451,6 @@ body {
 .form .note {
   background: var(--yellow);
   padding: 14px 16px;
-  border-radius: 14px;
-}
-.credits {
-  padding-top: 0;
-}
-.credit-list {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-.credit-item {
-  display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
-  gap: 20px;
-  align-items: center;
-}
-.credit-item img {
-  width: 120px;
-  height: 90px;
-  object-fit: cover;
   border-radius: 14px;
 }
 .link {
@@ -4986,9 +4965,6 @@ body {
   }
   .stmt__star {
     top: 4%;
-  }
-  .credit-item {
-    grid-template-columns: minmax(0, 1fr);
   }
   .fig__l {
     font-size: 14px;

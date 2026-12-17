@@ -56,7 +56,7 @@ fs.writeFileSync(path.join(dist, 'app.html'), page('en', 'account', ''));
 
 // sitemap with every language version linked to the others
 const today = new Date().toISOString().slice(0, 10);
-const routes = [...new Set(allPages().map((p) => p.route))].filter((r) => r !== 'credits');
+const routes = [...new Set(allPages().map((p) => p.route))];
 const langs = [...new Set(allPages().map((p) => p.lang))];
 const prio = { home: '1.0', systems: '0.9', pricing: '0.9', studio: '0.7', contact: '0.8', privacy: '0.2', terms: '0.2', accessibility: '0.3' };
 let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n';
