@@ -4,8 +4,8 @@ import type { Language } from '../i18n/translations';
  * Business facts — edit here, every page reads from this block.
  * ------------------------------------------------------------------ */
 export const CONTACTS = {
-  whatsappNumber: '380637127001',
-  whatsappDisplay: '+380 63 712 7001',
+  whatsappNumber: '972522321993',
+  whatsappDisplay: '+972 52-232-1993',
   telegramHandle: 'Brytech_systems',
   instagramHandle: 'BryTech_Systems',
 };
