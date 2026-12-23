@@ -7,7 +7,7 @@ import { PARTS } from '../content';
 import type { JourneyCopy } from '../journey';
 import type { HomeCopy } from '../homeCopy';
 import type { BrandCopy } from '../brandCopy';
-import { formatUsd, href } from '../lib';
+import { formatDays, formatNis, href } from '../lib';
 import { Phone, Screen } from '../phone';
 import { Br, Bubble, Counter, Flower, GiantWord, SpinOnScroll, Star, Ticker, VelocityMarquee, Words } from '../fx/parts';
 import { reducedMotion, scrollToY } from '../fx/engine';
@@ -225,9 +225,9 @@ function Stage({ c, b, lang }: Props) {
                 <p className="stage__title">{pc.title}</p>
                 <p className="stage__body">{pc.body}</p>
                 <p className="stage__price">
-                  <span>{b.stage.from}</span> <b className="num">{formatUsd(part.priceUsd)}</b>
+                  <span>{b.stage.from}</span> <b className="num">{formatNis(part.price)}</b>
                   <span className="num">
-                    · {part.days} {c.systems.days}
+                    · {formatDays(part.days)} {c.systems.days}
                   </span>
                 </p>
                 {id === 'website' && <p className="deal-tag num">{c.pricing.deal.short}</p>}

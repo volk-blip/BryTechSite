@@ -26,7 +26,9 @@ export interface Lead {
   pains: string[];
   parts: string[];
   total: number;
-  days: number;
+  days: number | string;
+  /** missing on leads from before prices moved to shekels */
+  cur?: 'ILS' | 'USD';
   visits: number;
   price: number;
   missed: number;
@@ -226,7 +228,7 @@ function LeadView({ l, lang, t, onBack, onPatch, onDelete }: { l: Lead; lang: La
   const [note, setNote] = useState(l.adminNote || '');
   const link = replyLink(l);
   const talk = (l.transcript || []).filter((m) => m.text);
-  const usd = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+  const sum = (n: number) => `${l.cur === 'ILS' ? '₪' : '$'}${Math.round(n).toLocaleString('en-US')}`;
   return (
     <Card className="alead">
       <button type="button" className="aback aleads__back" onClick={onBack}>
@@ -280,7 +282,7 @@ function LeadView({ l, lang, t, onBack, onPatch, onDelete }: { l: Lead; lang: La
           <div>
             <dt>{t('ldEstimate')}</dt>
             <dd className="num">
-              {usd(l.total)} · {l.days} {BLUEPRINT[lang].days}
+              {sum(l.total)} · {l.days} {BLUEPRINT[lang].days}
             </dd>
           </div>
         )}
@@ -298,7 +300,7 @@ function LeadView({ l, lang, t, onBack, onPatch, onDelete }: { l: Lead; lang: La
           <div>
             <dt>{t('ldVisits')}</dt>
             <dd className="num">
-              {l.visits} · {usd(l.price)} · {l.missed}
+              {l.visits} · {sum(l.price)} · {l.missed}
             </dd>
           </div>
         )}

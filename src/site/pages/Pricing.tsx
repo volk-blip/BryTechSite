@@ -1,28 +1,29 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { animate, m, MotionValue, useScroll, useTransform } from 'motion/react';
 import { Check, Plus, Sparkles } from 'lucide-react';
-import type { SiteCopy, PartId } from '../content';
-import { PARTS, PRESETS, partPrice, selectionTotal } from '../content';
-import { copyText, formatUsd, TELEGRAM_URL, whatsappUrl } from '../lib';
+import type { Language } from '../../i18n/translations';
+import type { SiteCopy, PartId, Package } from '../content';
+import { CARE, PACKAGES, PARTS, partPrice, quoteFor } from '../content';
+import { PRICING } from '../pricingCopy';
+import { copyText, formatDays, formatNis, TELEGRAM_URL, whatsappUrl } from '../lib';
 import type { JourneyCopy } from '../journey';
 import type { BrandCopy } from '../brandCopy';
 import { PageHead } from '../PageHead';
 import { Star, Words } from '../fx/parts';
-import { reducedMotion } from '../fx/engine';
+import { reducedMotion, scrollToEl } from '../fx/engine';
 
 /*
   Pricing — page plan
   1 head      giant PRICE, H1, lead
-  2 the tool  the website deal, packages and a custom system as toggles, parts as rows,
-              an aluminium summary whose total rolls to each new figure
-  3 statement "You own the code." letters fly in from scattered places as the section crosses the screen
-  4 questions
+  2 packages  three packages and a custom system; choosing one fills the calculator below
+  3 the tool  the website deal and the parts as rows, an aluminium summary whose total rolls to each new figure
+  4 care      the optional monthly plan
+  5 statement "You own the code." letters fly in from scattered places as the section crosses the screen
+  6 questions
 */
 
-const sameSet = (a: PartId[], b: Set<PartId>) => a.length === b.size && a.every((x) => b.has(x));
-
 /** The total rolls from the old figure to the new one. */
-function RollingUsd({ value }: { value: number }) {
+function RollingNis({ value }: { value: number }) {
   const [shown, setShown] = useState(value);
   const from = useRef(value);
   useEffect(() => {
@@ -39,7 +40,7 @@ function RollingUsd({ value }: { value: number }) {
     from.current = value;
     return () => c.stop();
   }, [value]);
-  return <>{formatUsd(shown)}</>;
+  return <>{formatNis(shown)}</>;
 }
 
 function Letter({ ch, i, n, p }: { ch: string; i: number; n: number; p: MotionValue<number> }) {
@@ -93,21 +94,28 @@ function Statement({ j }: { j: JourneyCopy }) {
   );
 }
 
-export function Pricing({ c, j, b }: { c: SiteCopy; j: JourneyCopy; b: BrandCopy }) {
+export function Pricing({ c, j, b, lang }: { c: SiteCopy; j: JourneyCopy; b: BrandCopy; lang: Language }) {
   const p = c.pricing;
-  const [picked, setPicked] = useState<Set<PartId>>(() => new Set(PRESETS[1].parts));
+  const t = PRICING[lang];
+  const [picked, setPicked] = useState<Set<PartId>>(() => new Set(PACKAGES[1].parts));
   const [custom, setCustom] = useState(false);
+  /** the simple reminders of the Start package, while its parts stay chosen */
+  const [lite, setLite] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [summaryVisible, setSummaryVisible] = useState(true);
+  const [calcSeen, setCalcSeen] = useState(false);
   const summaryRef = useRef<HTMLDivElement>(null);
+  const calcRef = useRef<HTMLElement>(null);
 
   const chosen = PARTS.filter((x) => picked.has(x.id));
   const withOthers = chosen.some((x) => x.id !== 'website') || custom;
   const price = (id: PartId) => partPrice(id, withOthers);
-  const total = chosen.reduce((s, x) => s + price(x.id), 0);
-  const days = chosen.reduce((s, x) => s + x.days, 0);
-  const websiteFull = PARTS.find((x) => x.id === 'website')!.priceUsd;
-  const saved = picked.has('website') && withOthers ? websiteFull - price('website') : 0;
+  const quote = quoteFor([...picked], { custom, lite });
+  const { total, pkg, saves: saved } = quote;
+  const days = formatDays(quote.days);
+  /** the card that matches the selection exactly */
+  const current = pkg && pkg.parts.length === chosen.length && !custom ? pkg.id : null;
+  const name = (id: PartId) => t.modules?.[id]?.name || c.parts[id].name;
 
   useEffect(() => {
     const el = summaryRef.current;
@@ -117,33 +125,41 @@ export function Pricing({ c, j, b }: { c: SiteCopy; j: JourneyCopy; b: BrandCopy
       threshold: 0.15,
     });
     io.observe(el);
-    return () => io.disconnect();
+    // and only from the calculator on, so it does not cover the package cards
+    const calc = new IntersectionObserver(([e]) => setCalcSeen(e.isIntersecting), { rootMargin: '0px 0px -40% 0px' });
+    if (calcRef.current) calc.observe(calcRef.current);
+    return () => {
+      io.disconnect();
+      calc.disconnect();
+    };
   }, []);
 
   const toggle = (id: PartId) => {
     setNote(null);
-    setPicked((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+    const next = new Set(picked);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    // the full bots replace the simple reminders; without its parts the Start package is gone
+    if (next.has('bots') || !next.has('website') || !next.has('booking')) setLite(false);
+    setPicked(next);
   };
 
-  const presetTotals = useMemo(
-    () =>
-      Object.fromEntries(
-        PRESETS.map((pr) => [pr.id, selectionTotal(pr.parts)]),
-      ),
-    [],
-  );
+  const choose = (k: Package) => {
+    setNote(null);
+    setCustom(false);
+    setLite(Boolean(k.lite));
+    setPicked(new Set(k.parts));
+    if (calcRef.current) scrollToEl(calcRef.current);
+  };
 
   const message = () =>
     [
       p.message,
-      ...chosen.map((x) => `• ${c.parts[x.id].name} — ${formatUsd(price(x.id))}`),
-      ...(custom ? [`• ${p.custom.name} — ${p.custom.total}`] : []),
-      `${p.total}: ${chosen.length ? formatUsd(total) : ''}${custom ? `${chosen.length ? ' + ' : ''}${p.custom.name} (${p.custom.total})` : ''}`,
+      ...(pkg ? [`${t.pack} ${p.presets[pkg.id]}: ${formatNis(pkg.price)}`] : []),
+      ...chosen.map((x) => `• ${name(x.id)}${pkg?.parts.includes(x.id) ? '' : `: ${formatNis(price(x.id))}`}`),
+      ...(lite ? [`• ${t.lite}`] : []),
+      ...(custom ? [`• ${p.custom.name}: ${p.custom.total}`] : []),
+      `${p.total}: ${chosen.length ? formatNis(total) : ''}${custom ? `${chosen.length ? ' + ' : ''}${p.custom.name} (${p.custom.total})` : ''} (${t.vat})`,
       `${p.time}: ${chosen.length ? `${days} ${p.daysUnit}` : ''}${custom ? `${chosen.length ? ', ' : ''}${p.custom.days}` : ''}`,
     ].join('\n');
 
@@ -155,59 +171,97 @@ export function Pricing({ c, j, b }: { c: SiteCopy; j: JourneyCopy; b: BrandCopy
 
   const empty = chosen.length === 0 && !custom;
   const onlyCustom = chosen.length === 0 && custom;
+  const barOn = calcSeen && !summaryVisible && !empty;
 
   return (
     <>
-      <PageHead word={b.giant.pricing} kicker={c.nav.pricing} title={p.h1} lead={p.lead} />
+      <PageHead word={b.giant.pricing} kicker={c.nav.pricing} title={p.h1} lead={t.lead} />
 
-      <section className="pricer" aria-label={p.summary}>
+      <section className="packs" aria-labelledby="packs-title">
+        <div className="wrap">
+          <div className="shead">
+            <h2 id="packs-title" className="h2" data-reveal="words">
+              <Words text={t.packsH2} />
+            </h2>
+            <p className="lead" data-reveal="">
+              {t.packsLead}
+            </p>
+          </div>
+          <ul className="packs__grid">
+            {PACKAGES.map((k) => {
+              const x = t.packs[k.id];
+              const top = k.id === 'business';
+              return (
+                <li key={k.id} className={`pack${top ? ' pack--top' : ''}`}>
+                  {top && <span className="pack__badge">{t.featured}</span>}
+                  <h3 className="pack__name">{p.presets[k.id]}</h3>
+                  <p className="pack__who">{x.who}</p>
+                  <p className="pack__price num">{formatNis(k.price)}</p>
+                  <p className="pack__save num">
+                    {t.save} {formatNis(k.saves)}
+                  </p>
+                  <ul className="pack__list">
+                    {[...k.parts.map(name), ...(k.lite ? [t.lite] : [])].map((l) => (
+                      <li key={l}>
+                        <Check aria-hidden="true" />
+                        <span>{l}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {x.note && <p className="pack__note">{x.note}</p>}
+                  <p className="pack__days num">
+                    {formatDays(k.days)} {p.daysUnit}
+                  </p>
+                  <button type="button" className={`btn btn--block ${top ? 'btn--yellow' : 'btn--ghost'}`} aria-pressed={current === k.id} onClick={() => choose(k)}>
+                    <span>{x.cta}</span>
+                  </button>
+                </li>
+              );
+            })}
+            <li className="pack pack--custom">
+              <h3 className="pack__name">{p.custom.name}</h3>
+              <p className="pack__who">{t.custom.who}</p>
+              <p className="pack__price pack__price--text num">{p.custom.total}</p>
+              <p className="pack__save">{p.custom.days}</p>
+              <ul className="pack__list">
+                {t.custom.list.map((l) => (
+                  <li key={l}>
+                    <Check aria-hidden="true" />
+                    <span>{l}</span>
+                  </li>
+                ))}
+              </ul>
+              <a className="btn btn--block btn--ghost" href={whatsappUrl(t.custom.message)} target="_blank" rel="noopener noreferrer">
+                <span>{t.custom.cta}</span>
+              </a>
+            </li>
+          </ul>
+          <p className="vatnote">
+            <b>{t.vat}.</b> {t.fees}
+          </p>
+        </div>
+      </section>
+
+      <section ref={calcRef} className="pricer" aria-labelledby="calc-title">
+        <div className="wrap">
+          <div className="shead">
+            <h2 id="calc-title" className="h2" data-reveal="words">
+              <Words text={t.calcH2} />
+            </h2>
+            <p className="lead" data-reveal="">
+              {p.lead}
+            </p>
+          </div>
+        </div>
         <div className="wrap pricer__grid">
           <div>
-            <p className={`deal${saved ? ' is-on' : ''}`}>
+            <p className={`deal${picked.has('website') && withOthers ? ' is-on' : ''}`}>
               <span className="deal__badge num">{p.deal.badge}</span>
               <span>{p.deal.text}</span>
             </p>
-            <span className="label" id="presets-label">
-              {p.presetsLabel}
-            </span>
-            <div className="presets" role="group" aria-labelledby="presets-label">
-              {PRESETS.map((pr) => (
-                <button
-                  key={pr.id}
-                  type="button"
-                  className="preset"
-                  aria-pressed={sameSet(pr.parts, picked)}
-                  onClick={() => {
-                    setNote(null);
-                    setCustom(false);
-                    setPicked(new Set(pr.parts));
-                  }}
-                >
-                  <span>{p.presets[pr.id]}</span>
-                  <small className="num">{formatUsd(presetTotals[pr.id])}</small>
-                </button>
-              ))}
-              <button
-                type="button"
-                className="preset preset--custom"
-                aria-pressed={custom && picked.size === 0}
-                onClick={() => {
-                  setNote(null);
-                  setCustom(true);
-                  setPicked(new Set());
-                }}
-              >
-                <span>
-                  <Sparkles aria-hidden="true" /> {p.custom.name}
-                </span>
-                <small>{p.custom.total}</small>
-              </button>
-            </div>
-
             <fieldset className="opts">
               <legend className="label">{p.partsLabel}</legend>
               {PARTS.map((x, i) => {
-                const pc = c.parts[x.id];
                 return (
                   <label key={x.id} className="opt">
                     <input type="checkbox" checked={picked.has(x.id)} onChange={() => toggle(x.id)} />
@@ -215,23 +269,23 @@ export function Pricing({ c, j, b }: { c: SiteCopy; j: JourneyCopy; b: BrandCopy
                       0{i + 1}
                     </span>
                     <span className="opt__body">
-                      <strong>{pc.name}</strong>
-                      <span>{pc.title}</span>
+                      <strong>{name(x.id)}</strong>
+                      <span>{t.modules?.[x.id]?.about || c.parts[x.id].title}</span>
                     </span>
                     <span className="opt__price">
                       {x.id === 'website' && withOthers ? (
                         <b className="num">
-                          <s>{formatUsd(x.priceUsd)}</s> <em>{formatUsd(price(x.id))}</em>
+                          <s>{formatNis(x.price)}</s> <em>{formatNis(price(x.id))}</em>
                         </b>
                       ) : (
-                        <b className="num">{formatUsd(x.priceUsd)}</b>
+                        <b className="num">{formatNis(x.price)}</b>
                       )}
                       <small className="num">
                         {x.id === 'website' && !withOthers ? (
                           <span className="opt__deal">{p.deal.short}</span>
                         ) : (
                           <>
-                            {x.days} {p.daysUnit}
+                            {formatDays(x.days)} {p.daysUnit}
                           </>
                         )}
                       </small>
@@ -272,12 +326,18 @@ export function Pricing({ c, j, b }: { c: SiteCopy; j: JourneyCopy; b: BrandCopy
           <div className="summary" ref={summaryRef} aria-live="polite">
             <span className="label">{p.total}</span>
             <div className={`summary__total num${onlyCustom ? ' is-text' : ''}`}>
-              {empty ? '—' : onlyCustom ? p.custom.total : <RollingUsd value={total} />}
+              {empty ? '—' : onlyCustom ? p.custom.total : <RollingNis value={total} />}
             </div>
+            <p className="summary__vat">{t.vat}</p>
+            {pkg && (
+              <p className="summary__plus">
+                {t.pack} {p.presets[pkg.id]}
+              </p>
+            )}
             {custom && !onlyCustom && <p className="summary__plus">+ {p.custom.name} · {p.custom.total}</p>}
             {saved > 0 && (
               <p className="summary__save num">
-                {p.deal.save} {formatUsd(saved)}
+                {pkg ? t.save : p.deal.save} {formatNis(saved)}
               </p>
             )}
             <div className="summary__meta">
@@ -298,8 +358,9 @@ export function Pricing({ c, j, b }: { c: SiteCopy; j: JourneyCopy; b: BrandCopy
             ) : (
               <ul className="summary__chips">
                 {chosen.map((x) => (
-                  <li key={x.id}>{c.parts[x.id].name}</li>
+                  <li key={x.id}>{name(x.id)}</li>
                 ))}
+                {lite && <li>{t.lite}</li>}
                 {custom && <li className="is-custom">{p.custom.name}</li>}
               </ul>
             )}
@@ -311,6 +372,7 @@ export function Pricing({ c, j, b }: { c: SiteCopy; j: JourneyCopy; b: BrandCopy
                 </li>
               ))}
             </ul>
+            <p className="summary__fees">{t.fees}</p>
             <div className="summary__acts">
               <a
                 className="btn btn--yellow btn--block"
@@ -337,6 +399,36 @@ export function Pricing({ c, j, b }: { c: SiteCopy; j: JourneyCopy; b: BrandCopy
         </div>
       </section>
 
+      <section className="care" aria-labelledby="care-title">
+        <div className="wrap care__box">
+          <div>
+            <h2 id="care-title" className="care__h">
+              {t.care.h2}
+            </h2>
+            <p className="care__price">
+              <b className="num">
+                <bdi dir="ltr">
+                  {formatNis(CARE[0])} – {formatNis(CARE[1])}
+                </bdi>
+              </b>{' '}
+              {t.care.per}
+            </p>
+            <p className="summary__vat">{t.vat}</p>
+          </div>
+          <div>
+            <ul className="pack__list">
+              {t.care.list.map((l) => (
+                <li key={l}>
+                  <Check aria-hidden="true" />
+                  <span>{l}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="care__own">{t.care.own}</p>
+          </div>
+        </div>
+      </section>
+
       <Statement j={j} />
 
       <section className="faq" aria-labelledby="faq-title">
@@ -359,17 +451,17 @@ export function Pricing({ c, j, b }: { c: SiteCopy; j: JourneyCopy; b: BrandCopy
         </div>
       </section>
 
-      <div className={`pbar${!summaryVisible && !empty ? ' is-on' : ''}`} aria-hidden={summaryVisible}>
+      <div className={`pbar${barOn ? ' is-on' : ''}`} aria-hidden={!barOn}>
         <div>
-          <b className="num">{onlyCustom ? p.custom.total : formatUsd(total)}</b>
-          <small>{onlyCustom ? p.custom.days : `${days} ${p.daysUnit}`}</small>
+          <b className="num">{onlyCustom ? p.custom.total : formatNis(total)}</b>
+          <small>{onlyCustom ? p.custom.days : `${t.vat} · ${days} ${p.daysUnit}`}</small>
         </div>
         <a
           className="btn btn--yellow btn--sm"
           href={whatsappUrl(message())}
           target="_blank"
           rel="noopener noreferrer"
-          tabIndex={summaryVisible ? -1 : 0}
+          tabIndex={barOn ? 0 : -1}
         >
           <span>{c.actions.whatsapp}</span>
         </a>

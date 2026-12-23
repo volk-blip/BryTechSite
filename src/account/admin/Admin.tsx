@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { m } from 'motion/react';
 import { ArrowUpRight, Copy, Download, Inbox, KeyRound, LogOut, Menu, Plus, Search, Settings as Cog, Upload, Users, X, RefreshCw, MessageCircle, MessagesSquare } from 'lucide-react';
 import type { Language } from '../../i18n/translations';
-import { LANGS, PARTS, COPY, type PartId } from '../../site/content';
+import { formatNis, LANGS, PARTS, COPY, type PartId } from '../../site/content';
 import { href } from '../../site/lib';
 import { Mark } from '../../site/fx/parts';
 import type { T } from '../i18n';
@@ -310,7 +310,7 @@ function NewClient({ open, onClose, lang, t }: { open: boolean; onClose: () => v
               <label key={p.id} className={`aparts__item ${parts.includes(p.id) ? 'is-on' : ''}`}>
                 <input type="checkbox" checked={parts.includes(p.id)} onChange={() => setParts((x) => (x.includes(p.id) ? x.filter((k) => k !== p.id) : [...x, p.id]))} />
                 <span>{c.parts[p.id].name}</span>
-                <small className="num">${p.priceUsd}</small>
+                <small className="num">{formatNis(p.price)}</small>
               </label>
             ))}
           </fieldset>

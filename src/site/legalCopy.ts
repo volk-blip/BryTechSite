@@ -95,7 +95,7 @@ export const LEGAL: Record<Language, LegalCopy> = {
         description: 'Terms of use of brytech.pro: prices, examples, the chat assistant, ownership and cancellation.',
         sections: [
           { h: 'About the site', p: 'The site describes the services of BryTech, which builds custom business systems. Using it doesn’t create an order. Work starts only after we agree on it in writing.' },
-          { h: 'Prices', p: 'Prices are in US dollars, one-time, for each part as standard. Before work starts you receive a written offer with the scope, the schedule, the payment terms and the full price, including VAT where it applies. That offer is the binding one.' },
+          { h: 'Prices', p: 'Prices are in Israeli shekels, before VAT, one-time, for each part or package as standard. Fees of outside providers (for example WhatsApp Business API, SMS and card processing) are paid to the provider. Before work starts you receive a written offer with the scope, the schedule, the payment terms and the full price, including VAT where it applies. That offer is the binding one.' },
           { h: 'Build times', p: 'Build times are estimates in working days. The written offer sets the schedule.' },
           { h: 'Examples', p: 'The business scenarios, chats, names and figures in the screens are illustrations. They are not client reviews and don’t promise a result.' },
           { h: 'Chat assistant', p: 'The answers in the system blueprint may be written by AI and may contain mistakes. They are not a binding offer and not legal, tax or medical advice.' },
@@ -180,7 +180,7 @@ export const LEGAL: Record<Language, LegalCopy> = {
         description: 'Условия использования brytech.pro: цены, примеры, помощник в чате, права и отмена.',
         sections: [
           { h: 'О сайте', p: 'Сайт описывает услуги BryTech, студии систем для бизнеса. Пользование сайтом не создаёт заказа. Работа начинается только после письменной договорённости.' },
-          { h: 'Цены', p: 'Цены указаны в долларах США, это разовая стандартная цена каждого модуля. До начала работ вы получаете письменное предложение: объём, сроки, условия оплаты и полная цена, включая НДС, если он применяется. Обязывает именно оно.' },
+          { h: 'Цены', p: 'Цены указаны в израильских шекелях без НДС, это разовая стандартная цена каждого модуля или пакета. Услуги внешних сервисов (например, WhatsApp Business API, SMS и эквайринг) оплачиваются провайдеру. До начала работ вы получаете письменное предложение: объём, сроки, условия оплаты и полная цена, включая НДС, если он применяется. Обязывает именно оно.' },
           { h: 'Сроки', p: 'Сроки на сайте примерные, в рабочих днях. Точный график указан в письменном предложении.' },
           { h: 'Примеры', p: 'Сценарии бизнесов, переписки, имена и цифры на экранах приведены для иллюстрации. Это не отзывы клиентов и не обещание результата.' },
           { h: 'Помощник в чате', p: 'Ответы в плане системы может писать ИИ, в них возможны ошибки. Это не обязывающее предложение и не юридическая, налоговая или медицинская консультация.' },
@@ -265,7 +265,7 @@ export const LEGAL: Record<Language, LegalCopy> = {
         description: 'Умови використання brytech.pro: ціни, приклади, помічник у чаті, права і скасування.',
         sections: [
           { h: 'Про сайт', p: 'Сайт описує послуги BryTech, студії систем для бізнесу. Користування сайтом не створює замовлення. Робота починається лише після письмової домовленості.' },
-          { h: 'Ціни', p: 'Ціни вказано в доларах США, це разова стандартна ціна кожного модуля. До початку робіт ви отримуєте письмову пропозицію: обсяг, терміни, умови оплати й повна ціна, включно з ПДВ, якщо він застосовується. Зобов’язує саме вона.' },
+          { h: 'Ціни', p: 'Ціни вказано в ізраїльських шекелях без ПДВ, це разова стандартна ціна кожного модуля або пакета. Послуги зовнішніх сервісів (наприклад, WhatsApp Business API, SMS та еквайринг) оплачуються провайдеру. До початку робіт ви отримуєте письмову пропозицію: обсяг, терміни, умови оплати й повна ціна, включно з ПДВ, якщо він застосовується. Зобов’язує саме вона.' },
           { h: 'Терміни', p: 'Терміни на сайті орієнтовні, у робочих днях. Точний графік указано в письмовій пропозиції.' },
           { h: 'Приклади', p: 'Сценарії бізнесів, листування, імена й цифри на екранах наведено для ілюстрації. Це не відгуки клієнтів і не обіцянка результату.' },
           { h: 'Помічник у чаті', p: 'Відповіді в плані системи може писати ШІ, у них можливі помилки. Це не зобов’язальна пропозиція і не юридична, податкова чи медична консультація.' },
@@ -350,7 +350,7 @@ export const LEGAL: Record<Language, LegalCopy> = {
         description: 'תנאי השימוש באתר brytech.pro: מחירים, דוגמאות, העוזר בצ׳אט, בעלות וביטול.',
         sections: [
           { h: 'על האתר', p: 'האתר מתאר את השירותים של BryTech, סטודיו למערכות עסקיות בהתאמה אישית. השימוש באתר אינו יוצר הזמנה. העבודה מתחילה רק אחרי הסכמה בכתב.' },
-          { h: 'מחירים', p: 'המחירים נקובים בדולר אמריקאי, והם מחיר סטנדרטי חד-פעמי לכל רכיב. לפני תחילת העבודה תקבלו הצעה בכתב עם היקף העבודה, לוח הזמנים, תנאי התשלום והמחיר המלא, כולל מע"מ ככל שהוא חל. הצעה זו היא המחייבת.' },
+          { h: 'מחירים', p: 'המחירים נקובים בשקלים חדשים, לפני מע"מ, והם מחיר סטנדרטי חד-פעמי לכל רכיב או חבילה. עלויות של ספקים חיצוניים (למשל WhatsApp Business API, SMS וסליקה) משולמות לספק. לפני תחילת העבודה תקבלו הצעה בכתב עם היקף העבודה, לוח הזמנים, תנאי התשלום והמחיר המלא, כולל מע"מ ככל שהוא חל. הצעה זו היא המחייבת.' },
           { h: 'זמני בנייה', p: 'זמני הבנייה הם הערכה בימי עבודה. לוח הזמנים נקבע בהצעה שבכתב.' },
           { h: 'דוגמאות', p: 'תרחישי העסקים, השיחות, השמות והמספרים במסכים הם להמחשה בלבד. הם אינם המלצות של לקוחות ואינם הבטחה לתוצאה.' },
           { h: 'העוזר בצ׳אט', p: 'ייתכן שהתשובות בתוכנית המערכת נכתבות בידי בינה מלאכותית ויש בהן טעויות. הן אינן הצעה מחייבת ואינן ייעוץ משפטי, מיסויי או רפואי.' },

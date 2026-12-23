@@ -21,7 +21,7 @@ export const JOURNEY: Record<Language, JourneyCopy> = {
   en: {
     heroH1a: 'Business systems built around',
     heroH1b: 'how you work.',
-    proof: 'Live in 2 to 5 weeks · You own the code · No per-seat fees',
+    proof: 'Live in 2 to 6 weeks · You own the code · No per-seat fees',
     loop: { title: 'WhatsApp bot', steps: ['Message from Mark L.', 'Thursday 11:30 is free', 'Booking moved'] },
     scene: {
       label: 'The system',
@@ -49,7 +49,7 @@ export const JOURNEY: Record<Language, JourneyCopy> = {
   ru: {
     heroH1a: 'Системы для бизнеса',
     heroH1b: 'под ваши процессы.',
-    proof: 'Запуск за 2–5 недель · Код принадлежит вам · Без оплаты за сотрудников',
+    proof: 'Запуск за 2–6 недель · Код принадлежит вам · Без оплаты за сотрудников',
     loop: { title: 'Бот WhatsApp', steps: ['Сообщение от Марка Л.', 'Четверг 11:30 свободно', 'Запись перенесена'] },
     scene: {
       label: 'Система',
@@ -77,7 +77,7 @@ export const JOURNEY: Record<Language, JourneyCopy> = {
   uk: {
     heroH1a: 'Системи для бізнесу',
     heroH1b: 'під ваші процеси.',
-    proof: 'Запуск за 2–5 тижнів · Код належить вам · Без оплати за співробітників',
+    proof: 'Запуск за 2–6 тижнів · Код належить вам · Без оплати за співробітників',
     loop: { title: 'Бот WhatsApp', steps: ['Повідомлення від Марка Л.', 'Четвер 11:30 вільно', 'Запис перенесено'] },
     scene: {
       label: 'Система',
@@ -105,7 +105,7 @@ export const JOURNEY: Record<Language, JourneyCopy> = {
   he: {
     heroH1a: 'מערכות לעסק',
     heroH1b: 'שנבנות סביב העבודה שלכם.',
-    proof: 'עלייה לאוויר תוך 2–5 שבועות · הקוד בבעלותכם · בלי תשלום לפי משתמש',
+    proof: 'עלייה לאוויר תוך 2-6 שבועות · הקוד בבעלותכם · בלי תשלום לפי משתמש',
     loop: { title: 'בוט וואטסאפ', steps: ['הודעה ממרק ל.', 'יום חמישי 11:30 פנוי', 'התור הוזז'] },
     scene: {
       label: 'המערכת',

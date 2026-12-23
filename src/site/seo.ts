@@ -1,5 +1,5 @@
 import type { Language } from '../i18n/translations';
-import { COPY, CONTACTS, PARTS, Route } from './content';
+import { COPY, CONTACTS, CUSTOM_FROM, formatNis, PARTS, Route, WEBSITE_WITH_ANY } from './content';
 import { href, LANG_IDS, ROUTES, type View } from './lib';
 import { LEGAL, LEGAL_ROUTES, type LegalRoute } from './legalCopy';
 
@@ -15,12 +15,16 @@ interface PageMeta {
   description: string;
 }
 
+const SITE_DEAL = formatNis(WEBSITE_WITH_ANY);
+const LOWEST = formatNis(Math.min(...PARTS.map((p) => p.price)));
+const FROM = formatNis(CUSTOM_FROM);
+
 const META: Record<Language, Record<Exclude<Route, LegalRoute>, PageMeta>> = {
   en: {
     home: {
       title: 'BryTech — Custom CRM, Booking & Bots for Service Businesses',
       description:
-        'BryTech builds custom business systems for clinics, salons and studios: website, online booking, CRM, WhatsApp and Telegram bots, client portal. From $400 a part, you own the code.',
+        `BryTech builds custom business systems for clinics, salons and studios: website, online booking, CRM, WhatsApp and Telegram bots, client portal. From ${LOWEST} a part, you own the code.`,
     },
     systems: {
       title: 'Website, Booking, CRM, Bots, Client Portal & Finance | BryTech',
@@ -28,14 +32,14 @@ const META: Record<Language, Record<Exclude<Route, LegalRoute>, PageMeta>> = {
         'Six parts of a custom business system: a website that books visits, online booking, a CRM, WhatsApp and Telegram bots, a client portal and finance. Prices and build times for each.',
     },
     pricing: {
-      title: 'Pricing: Custom CRM, Booking & Website from $200 | BryTech',
+      title: `Pricing: Custom CRM, Booking & Website from ${SITE_DEAL} | BryTech`,
       description:
-        'One-time prices for each part of your system. The website is $200 with any other part, and a custom system is priced after a short call. No per-seat fees, and you own the code and data.',
+        `One-time prices for each part of your system. The website is ${SITE_DEAL} with any other part, and packages save more; a custom system starts at ${FROM}. Before VAT, no per-seat fees, and you own the code and data.`,
     },
     studio: {
       title: 'About BryTech: Boris & Danil Brygin, the founders who build your system',
       description:
-        'Meet Boris and Danil Brygin, the founders of BryTech. You work with them directly: a fixed price before work starts, launch in 2 to 5 weeks, and the code and data are yours.',
+        'Meet Boris and Danil Brygin, the founders of BryTech. You work with them directly: a fixed price before work starts, launch in 2 to 6 weeks, and the code and data are yours.',
     },
     contact: {
       title: 'Contact BryTech: WhatsApp, Telegram & Instagram',
@@ -47,7 +51,7 @@ const META: Record<Language, Record<Exclude<Route, LegalRoute>, PageMeta>> = {
     home: {
       title: 'BryTech — CRM, онлайн-запись и боты для бизнеса в сфере услуг',
       description:
-        'BryTech делает индивидуальные системы для клиник, салонов и студий: сайт, онлайн-запись, CRM, боты для WhatsApp и Telegram, кабинет клиента. От $400 за модуль, код ваш.',
+        `BryTech делает индивидуальные системы для клиник, салонов и студий: сайт, онлайн-запись, CRM, боты для WhatsApp и Telegram, кабинет клиента. От ${LOWEST} за модуль, код ваш.`,
     },
     systems: {
       title: 'Сайт, онлайн-запись, CRM, боты, кабинет клиента | BryTech',
@@ -55,14 +59,14 @@ const META: Record<Language, Record<Exclude<Route, LegalRoute>, PageMeta>> = {
         'Шесть частей системы для бизнеса: сайт с записью, онлайн-запись, CRM, боты для WhatsApp и Telegram, кабинет клиента и финансы. Цена и срок для каждой части.',
     },
     pricing: {
-      title: 'Цены на CRM, онлайн-запись и сайт от $200 | BryTech',
+      title: `Цены на CRM, онлайн-запись и сайт от ${SITE_DEAL} | BryTech`,
       description:
-        'Разовая цена за каждую часть системы. Сайт стоит $200 с любым другим модулем, а свою систему оценим после короткого звонка. Без оплаты за пользователей, код и данные принадлежат вам.',
+        `Разовая цена за каждую часть системы. Сайт стоит ${SITE_DEAL} с любым другим модулем, пакеты выгоднее, своя система от ${FROM}. Без НДС, без оплаты за пользователей, код и данные принадлежат вам.`,
     },
     studio: {
       title: 'О BryTech: Борис и Данил Брыгины, основатели, которые делают вашу систему',
       description:
-        'Знакомьтесь: Борис и Данил Брыгины, основатели BryTech. Вы работаете с ними напрямую: цена фиксируется до начала работы, запуск за 2–5 недель, код и данные ваши.',
+        'Знакомьтесь: Борис и Данил Брыгины, основатели BryTech. Вы работаете с ними напрямую: цена фиксируется до начала работы, запуск за 2–6 недель, код и данные ваши.',
     },
     contact: {
       title: 'Связаться с BryTech: WhatsApp, Telegram, Instagram',
@@ -74,7 +78,7 @@ const META: Record<Language, Record<Exclude<Route, LegalRoute>, PageMeta>> = {
     home: {
       title: 'BryTech — CRM, онлайн-запис і боти для бізнесу у сфері послуг',
       description:
-        'BryTech робить індивідуальні системи для клінік, салонів і студій: сайт, онлайн-запис, CRM, боти для WhatsApp і Telegram, кабінет клієнта. Від $400 за модуль, код ваш.',
+        `BryTech робить індивідуальні системи для клінік, салонів і студій: сайт, онлайн-запис, CRM, боти для WhatsApp і Telegram, кабінет клієнта. Від ${LOWEST} за модуль, код ваш.`,
     },
     systems: {
       title: 'Сайт, онлайн-запис, CRM, боти, кабінет клієнта | BryTech',
@@ -82,14 +86,14 @@ const META: Record<Language, Record<Exclude<Route, LegalRoute>, PageMeta>> = {
         'Шість частин системи для бізнесу: сайт із записом, онлайн-запис, CRM, боти для WhatsApp і Telegram, кабінет клієнта та фінанси. Ціна і строк для кожної частини.',
     },
     pricing: {
-      title: 'Ціни на CRM, онлайн-запис і сайт від $200 | BryTech',
+      title: `Ціни на CRM, онлайн-запис і сайт від ${SITE_DEAL} | BryTech`,
       description:
-        'Разова ціна за кожну частину системи. Сайт коштує $200 з будь-яким іншим модулем, а свою систему оцінимо після короткого дзвінка. Без оплати за користувачів, код і дані належать вам.',
+        `Разова ціна за кожну частину системи. Сайт коштує ${SITE_DEAL} з будь-яким іншим модулем, пакети вигідніші, своя система від ${FROM}. Без ПДВ, без оплати за користувачів, код і дані належать вам.`,
     },
     studio: {
       title: 'Про BryTech: Борис і Даніл Бригіни, засновники, які роблять вашу систему',
       description:
-        'Знайомтеся: Борис і Даніл Бригіни, засновники BryTech. Ви працюєте з ними напряму: ціна фіксується до початку роботи, запуск за 2–5 тижнів, код і дані ваші.',
+        'Знайомтеся: Борис і Даніл Бригіни, засновники BryTech. Ви працюєте з ними напряму: ціна фіксується до початку роботи, запуск за 2–6 тижнів, код і дані ваші.',
     },
     contact: {
       title: 'Зв’язатися з BryTech: WhatsApp, Telegram, Instagram',
@@ -101,7 +105,7 @@ const META: Record<Language, Record<Exclude<Route, LegalRoute>, PageMeta>> = {
     home: {
       title: 'BryTech — מערכות CRM, זימון תורים ובוטים לעסקי שירות',
       description:
-        'BryTech בונה מערכות עסקיות בהתאמה אישית לקליניקות, מספרות וסטודיו: אתר, זימון תורים אונליין, CRM, בוטים לוואטסאפ וטלגרם ואזור לקוח. החל מ-$400 לרכיב, הקוד שלכם.',
+        `BryTech בונה מערכות עסקיות בהתאמה אישית לקליניקות, מספרות וסטודיו: אתר, זימון תורים אונליין, CRM, בוטים לוואטסאפ וטלגרם ואזור לקוח. החל מ-${LOWEST} לרכיב, הקוד שלכם.`,
     },
     systems: {
       title: 'אתר, זימון תורים, CRM, בוטים ואזור לקוח | BryTech',
@@ -109,14 +113,14 @@ const META: Record<Language, Record<Exclude<Route, LegalRoute>, PageMeta>> = {
         'שישה רכיבים של מערכת עסקית: אתר שקובע תורים, זימון תורים אונליין, CRM, בוטים לוואטסאפ וטלגרם, אזור לקוח וכספים. מחיר וזמן בנייה לכל רכיב.',
     },
     pricing: {
-      title: 'מחירים: CRM, זימון תורים ואתר החל מ-$200 | BryTech',
+      title: `מחירים: CRM, זימון תורים ואתר החל מ-${SITE_DEAL} | BryTech`,
       description:
-        'מחיר חד-פעמי לכל רכיב במערכת. האתר עולה $200 עם כל רכיב נוסף, ומערכת בהתאמה מלאה מתומחרת אחרי שיחה קצרה. בלי תשלום לפי משתמש, הקוד והנתונים שלכם.',
+        `מחיר חד-פעמי לכל רכיב במערכת. האתר עולה ${SITE_DEAL} עם כל רכיב נוסף, יש חבילות מוזלות, ומערכת מותאמת אישית מתחילה ב-${FROM}. לפני מע״מ, בלי תשלום לפי משתמש, הקוד והנתונים שלכם.`,
     },
     studio: {
       title: 'אודות BryTech: בוריס ודניל בריגין, המייסדים שבונים את המערכת שלכם',
       description:
-        'הכירו את בוריס ודניל בריגין, המייסדים של BryTech. עובדים איתם ישירות: מחיר קבוע לפני תחילת העבודה, השקה תוך 2 עד 5 שבועות, והקוד והנתונים שלכם.',
+        'הכירו את בוריס ודניל בריגין, המייסדים של BryTech. עובדים איתם ישירות: מחיר קבוע לפני תחילת העבודה, השקה תוך 2 עד 6 שבועות, והקוד והנתונים שלכם.',
     },
     contact: {
       title: 'צרו קשר עם BryTech: וואטסאפ, טלגרם, אינסטגרם',
@@ -173,7 +177,7 @@ function organization() {
     description:
       'Software studio that builds custom business systems for service businesses: websites with booking, online booking, CRM, WhatsApp and Telegram bots, client portals and finance.',
     slogan: `${en.home.h1a} ${en.home.h1b}`,
-    priceRange: '$200–$3,300',
+    priceRange: `${SITE_DEAL}–${FROM}+`,
     founder: [
       { '@type': 'Person', '@id': `${ORIGIN}/about#boris`, name: 'Boris Brygin', jobTitle: 'Owner' },
       { '@type': 'Person', '@id': `${ORIGIN}/about#danil`, name: 'Danil Brygin', jobTitle: 'Co-owner' },
@@ -224,8 +228,9 @@ function offerCatalog(lang: Language) {
     itemListElement: PARTS.map((p, i) => ({
       '@type': 'Offer',
       position: i + 1,
-      price: p.priceUsd,
-      priceCurrency: 'USD',
+      price: p.price,
+      priceCurrency: 'ILS',
+      priceSpecification: { '@type': 'PriceSpecification', price: p.price, priceCurrency: 'ILS', valueAddedTaxIncluded: false },
       availability: 'https://schema.org/InStock',
       url: `${ORIGIN}${href('pricing', lang)}`,
       itemOffered: {

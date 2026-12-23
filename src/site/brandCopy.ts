@@ -27,7 +27,7 @@ export const BRAND: Record<Language, BrandCopy> = {
     heroKicker: 'Custom systems studio',
     heroH1: 'Custom business systems for service businesses',
     heroCities: 'Kyiv · Tel Aviv',
-    heroFact: 'Live in 2 to 5 weeks',
+    heroFact: 'Live in 2 to 6 weeks',
     builds: {
       what: 'What',
       brand: 'BryTech',
@@ -53,7 +53,7 @@ export const BRAND: Record<Language, BrandCopy> = {
     heroKicker: 'Студия кастомных систем',
     heroH1: 'Системы для бизнеса в сфере услуг, сделанные под вас',
     heroCities: 'Киев · Тель-Авив',
-    heroFact: 'Запуск за 2–5 недель',
+    heroFact: 'Запуск за 2–6 недель',
     builds: {
       what: 'Что',
       brand: 'BryTech',
@@ -79,7 +79,7 @@ export const BRAND: Record<Language, BrandCopy> = {
     heroKicker: 'Студія кастомних систем',
     heroH1: 'Системи для бізнесу у сфері послуг, зроблені під вас',
     heroCities: 'Київ · Тель-Авів',
-    heroFact: 'Запуск за 2–5 тижнів',
+    heroFact: 'Запуск за 2–6 тижнів',
     builds: {
       what: 'Що',
       brand: 'BryTech',
@@ -105,7 +105,7 @@ export const BRAND: Record<Language, BrandCopy> = {
     heroKicker: 'סטודיו למערכות בהתאמה',
     heroH1: 'מערכות עסקיות בהתאמה אישית לעסקי שירות',
     heroCities: 'קייב · תל אביב',
-    heroFact: 'עולה לאוויר תוך 2 עד 5 שבועות',
+    heroFact: 'עולה לאוויר תוך 2 עד 6 שבועות',
     builds: {
       what: 'מה',
       brand: 'BryTech',

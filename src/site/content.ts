@@ -14,37 +14,82 @@ export const CONTACTS = {
 
 export type PartId = 'website' | 'crm' | 'portal' | 'bots' | 'booking' | 'finance';
 
-/** One-time price (USD) and build time (working days) per part. */
-export const PARTS: { id: PartId; priceUsd: number; days: number }[] = [
-  { id: 'website', priceUsd: 650, days: 5 },
-  { id: 'booking', priceUsd: 400, days: 3 },
-  { id: 'crm', priceUsd: 950, days: 6 },
-  { id: 'bots', priceUsd: 450, days: 3 },
-  { id: 'portal', priceUsd: 850, days: 5 },
-  { id: 'finance', priceUsd: 450, days: 3 },
+/** The first and last working day a part or a package is ready in. */
+export type Days = [number, number];
+
+/** One-time price (₪, before VAT) and build time (working days) per part. The same in every language. */
+export const PARTS: { id: PartId; price: number; days: Days }[] = [
+  { id: 'website', price: 5500, days: [5, 7] },
+  { id: 'booking', price: 4500, days: [4, 5] },
+  { id: 'crm', price: 9500, days: [7, 10] },
+  { id: 'bots', price: 4900, days: [4, 5] },
+  { id: 'portal', price: 7500, days: [5, 7] },
+  { id: 'finance', price: 4900, days: [4, 5] },
 ];
 
 /** The website's price when it comes with any other part, or with a custom system. */
-export const WEBSITE_WITH_ANY_USD = 200;
-
-/** One part's price inside a selection: the website drops to $200 once anything else is chosen. */
-export function partPrice(id: PartId, withOthers: boolean): number {
-  if (id === 'website' && withOthers) return WEBSITE_WITH_ANY_USD;
-  return PARTS.find((x) => x.id === id)!.priceUsd;
-}
-
-/** Total of a selection, with the website deal applied. */
-export function selectionTotal(ids: PartId[], custom = false): number {
-  const others = ids.some((x) => x !== 'website') || custom;
-  return ids.reduce((s, id) => s + partPrice(id, others), 0);
-}
+export const WEBSITE_WITH_ANY = 2500;
+/** Where a custom system starts (₪, before VAT). */
+export const CUSTOM_FROM = 35000;
+/** The optional monthly care plan, ₪ a month before VAT. */
+export const CARE: [number, number] = [450, 750];
 
 export type PresetId = 'start' | 'business' | 'complete';
-export const PRESETS: { id: PresetId; parts: PartId[] }[] = [
-  { id: 'start', parts: ['website', 'booking', 'bots'] },
-  { id: 'business', parts: ['website', 'booking', 'crm', 'bots'] },
-  { id: 'complete', parts: ['website', 'booking', 'crm', 'bots', 'portal', 'finance'] },
+export interface Package {
+  id: PresetId;
+  parts: PartId[];
+  /** comes with simple WhatsApp and Telegram reminders in place of the full bots */
+  lite?: boolean;
+  price: number;
+  /** what the card says the client saves */
+  saves: number;
+  days: Days;
+}
+export const PACKAGES: Package[] = [
+  { id: 'start', parts: ['website', 'booking'], lite: true, price: 9500, saves: 3000, days: [10, 12] },
+  { id: 'business', parts: ['website', 'booking', 'crm', 'bots'], price: 18900, saves: 5000, days: [18, 22] },
+  { id: 'complete', parts: ['website', 'booking', 'crm', 'bots', 'portal', 'finance'], price: 28500, saves: 8300, days: [25, 30] },
 ];
+
+/** One part's price inside a selection: the website drops to its bundle price once anything else is chosen. */
+export function partPrice(id: PartId, withOthers: boolean): number {
+  if (id === 'website' && withOthers) return WEBSITE_WITH_ANY;
+  return PARTS.find((x) => x.id === id)!.price;
+}
+
+export interface Quote {
+  total: number;
+  days: Days;
+  /** the package whose price this is; parts added on top of it keep their list price */
+  pkg?: Package;
+  saves: number;
+}
+/** The price and build time of a selection: part by part with the website deal, or a package it contains when that is cheaper. */
+export function quoteFor(ids: PartId[], opts: { custom?: boolean; lite?: boolean } = {}): Quote {
+  const chosen = PARTS.filter((p) => ids.includes(p.id));
+  const others = chosen.some((p) => p.id !== 'website') || Boolean(opts.custom);
+  const addDays = (from: Days, list: typeof PARTS): Days => list.reduce<Days>((d, p) => [d[0] + p.days[0], d[1] + p.days[1]], from);
+  const plain: Quote = {
+    total: chosen.reduce((s, p) => s + partPrice(p.id, others), 0),
+    days: addDays([0, 0], chosen),
+    saves: others && ids.includes('website') ? partPrice('website', false) - WEBSITE_WITH_ANY : 0,
+  };
+  const packs = PACKAGES.filter((k) => Boolean(k.lite) === Boolean(opts.lite) && k.parts.every((x) => ids.includes(x))).map((pkg): Quote => {
+    const extra = chosen.filter((p) => !pkg.parts.includes(p.id));
+    return { pkg, total: pkg.price + extra.reduce((s, p) => s + p.price, 0), days: addDays(pkg.days, extra), saves: pkg.saves };
+  });
+  if (opts.lite && packs.length) return packs[0];
+  return packs.reduce((best, q) => (q.total < best.total ? q : best), plain);
+}
+
+export const formatNis = (n: number) => '₪' + Math.round(n).toLocaleString('en-US');
+/** "5-7". A plain hyphen, so the range also reads in the right order inside Hebrew text. */
+export const formatDays = ([a, b]: Days) => (a === b ? String(a) : `${a}-${b}`);
+
+const SITE = formatNis(PARTS[0].price);
+const SITE_DEAL = formatNis(WEBSITE_WITH_ANY);
+const FROM = formatNis(CUSTOM_FROM);
+const CARE_TEXT = `${formatNis(CARE[0])}-${CARE[1]}`;
 
 export type Route = 'home' | 'systems' | 'pricing' | 'studio' | 'contact' | 'privacy' | 'terms' | 'accessibility';
 
@@ -138,7 +183,6 @@ export interface SiteCopy {
   pricing: {
     h1: string;
     lead: string;
-    presetsLabel: string;
     presets: Record<PresetId, string>;
     partsLabel: string;
     summary: string;
@@ -274,14 +318,14 @@ const en: SiteCopy = {
     h1a: 'Custom business systems,',
     h1b: 'built around how you work.',
     lead: 'Website, CRM, online booking, client portal and WhatsApp and Telegram bots, designed for your company and built as one platform you own.',
-    facts: ['Live in 2 to 5 weeks', 'You own the code', 'No per-seat fees', 'EN · UA · RU · HE'],
+    facts: ['Live in 2 to 6 weeks', 'You own the code', 'No per-seat fees', 'EN · UA · RU · HE'],
     partsH2: 'Six parts. One system.',
     partsLead: 'Choose the parts you need. They share one client list, one calendar and one set of payments, so nothing is typed twice.',
     processH2: 'How a project runs',
     processLead: 'The price is fixed before we start, and you can follow the build as it happens.',
     steps: [
       { t: 'We map your workflow', b: 'A call with Boris to list how your business runs today and what the system should change.' },
-      { t: 'We build your system', b: 'Two to five weeks of design and build. You follow every step in your client area.' },
+      { t: 'We build your system', b: 'Two to six weeks of design and build. You follow every step in your client area.' },
       { t: 'You own what we built', b: 'The code and the data belong to your business, with no per-seat fees as your team grows.' },
     ],
     foundersH2: 'The founders build your system',
@@ -339,7 +383,6 @@ const en: SiteCopy = {
   pricing: {
     h1: 'Pricing for your custom system',
     lead: 'Tick the parts you need. The price and build time update as you go.',
-    presetsLabel: 'Start from a package',
     presets: { start: 'Start', business: 'Business', complete: 'Complete' },
     partsLabel: 'Parts of your system',
     summary: 'Your system',
@@ -350,13 +393,21 @@ const en: SiteCopy = {
     notes: ['You own the code and the data', 'No per-seat fees', 'Final price fixed after a short call'],
     copied: 'Your summary is copied. Paste it into the Telegram chat that just opened.',
     message: 'Hello BryTech, I would like a price for this system:',
-    custom: { name: 'Custom system', title: 'Integrations, dashboards, AI agents, a mobile app or a process no list covers', total: 'After a call', days: 'agreed on the call' },
-    deal: { badge: 'Website $200', text: 'Take any other part and your website costs $200 instead of $650.', short: '$200 with any other part', save: 'Website deal, you save' },
+    custom: { name: 'Custom system', title: 'Integrations, dashboards, AI agents, a mobile app or a process no list covers', total: `From ${FROM}`, days: 'agreed on the call' },
+    deal: { badge: `Website ${SITE_DEAL}`, text: `Take any other part and your website costs ${SITE_DEAL} instead of ${SITE}.`, short: `${SITE_DEAL} with any other part`, save: 'Website deal, you save' },
     faqH2: 'Questions about pricing',
     faq: [
       {
-        q: 'Why is the website only $200 with another part?',
-        a: 'The website is built on the same system as the other parts, so most of the work is already done. Take any other part, or a custom system, and the website costs $200 instead of $650.',
+        q: `Why is the website only ${SITE_DEAL} with another part?`,
+        a: `The website is built on the same system as the other parts, so most of the work is already done. Take any other part, or a custom system, and the website costs ${SITE_DEAL} instead of ${SITE}.`,
+      },
+      {
+        q: 'Do prices include VAT and provider fees?',
+        a: `No. Prices are before VAT. Fees of outside providers, such as WhatsApp Business API, SMS and card processing (Tranzila, Meshulam), are paid by you directly to the provider, with no markup from us.`,
+      },
+      {
+        q: 'Is there a monthly fee?',
+        a: `Not for the system itself: it is a one-time payment and there is no fee per user. If you want us to host and maintain it, there is an optional care plan at ${CARE_TEXT} a month before VAT. You can also host and maintain it yourselves.`,
       },
       {
         q: 'Why is the final price fixed after a call?',
@@ -494,14 +545,14 @@ const ru: SiteCopy = {
     h1a: 'Индивидуальные системы для бизнеса,',
     h1b: 'построенные под ваши процессы.',
     lead: 'Сайт, CRM, онлайн-запись, кабинет клиента и боты WhatsApp и Telegram — спроектированы для вашей компании и собраны в одну платформу, которая принадлежит вам.',
-    facts: ['Запуск за 2–5 недель', 'Код принадлежит вам', 'Без оплаты за сотрудников', 'EN · UA · RU · HE'],
+    facts: ['Запуск за 2–6 недель', 'Код принадлежит вам', 'Без оплаты за сотрудников', 'EN · UA · RU · HE'],
     partsH2: 'Шесть частей. Одна система.',
     partsLead: 'Выберите нужные части. У них общая база клиентов, один календарь и одни оплаты, поэтому ничего не вводится дважды.',
     processH2: 'Как идёт проект',
     processLead: 'Цена фиксируется до начала работ, а за разработкой вы следите в реальном времени.',
     steps: [
       { t: 'Разбираем ваши процессы', b: 'Созвон с Борисом: как бизнес работает сейчас и что должна изменить система.' },
-      { t: 'Строим вашу систему', b: 'От двух до пяти недель дизайна и разработки. Каждый шаг виден в кабинете клиента.' },
+      { t: 'Строим вашу систему', b: 'От двух до шести недель дизайна и разработки. Каждый шаг виден в кабинете клиента.' },
       { t: 'Система ваша', b: 'Код и данные принадлежат вашему бизнесу, без оплаты за каждого нового сотрудника.' },
     ],
     foundersH2: 'Систему строят основатели',
@@ -559,7 +610,6 @@ const ru: SiteCopy = {
   pricing: {
     h1: 'Цены на вашу систему',
     lead: 'Отметьте нужные части. Цена и срок разработки обновляются сразу.',
-    presetsLabel: 'Начните с пакета',
     presets: { start: 'Старт', business: 'Бизнес', complete: 'Полный' },
     partsLabel: 'Части вашей системы',
     summary: 'Ваша система',
@@ -570,13 +620,21 @@ const ru: SiteCopy = {
     notes: ['Код и данные принадлежат вам', 'Без оплаты за сотрудников', 'Итоговая цена фиксируется после короткого созвона'],
     copied: 'Описание скопировано. Вставьте его в открывшийся чат Telegram.',
     message: 'Здравствуйте, BryTech. Хочу узнать цену на такую систему:',
-    custom: { name: 'Своя система', title: 'Интеграции, дашборды, AI-агенты, мобильное приложение или процесс, которого нет в списке', total: 'После звонка', days: 'обсудим на звонке' },
-    deal: { badge: 'Сайт за $200', text: 'Возьмите любой другой модуль, и сайт обойдётся в $200 вместо $650.', short: '$200 с любым другим модулем', save: 'Скидка на сайт, экономия' },
+    custom: { name: 'Своя система', title: 'Интеграции, дашборды, AI-агенты, мобильное приложение или процесс, которого нет в списке', total: `От ${FROM}`, days: 'обсудим на звонке' },
+    deal: { badge: `Сайт за ${SITE_DEAL}`, text: `Возьмите любой другой модуль, и сайт обойдётся в ${SITE_DEAL} вместо ${SITE}.`, short: `${SITE_DEAL} с любым другим модулем`, save: 'Скидка на сайт, экономия' },
     faqH2: 'Вопросы о ценах',
     faq: [
       {
-        q: 'Почему сайт стоит всего $200 вместе с другим модулем?',
-        a: 'Сайт строится на той же системе, что и остальные модули, поэтому большая часть работы уже сделана. Возьмите любой другой модуль или свою систему, и сайт обойдётся в $200 вместо $650.',
+        q: `Почему сайт стоит всего ${SITE_DEAL} вместе с другим модулем?`,
+        a: `Сайт строится на той же системе, что и остальные модули, поэтому большая часть работы уже сделана. Возьмите любой другой модуль или свою систему, и сайт обойдётся в ${SITE_DEAL} вместо ${SITE}.`,
+      },
+      {
+        q: 'Цены включают НДС и комиссии сервисов?',
+        a: `Нет. Цены указаны без НДС. Услуги внешних сервисов, например WhatsApp Business API, SMS и эквайринг (Tranzila, Meshulam), вы оплачиваете напрямую провайдеру, без нашей наценки.`,
+      },
+      {
+        q: 'Есть ли ежемесячная плата?',
+        a: `За саму систему нет: это разовый платёж, без оплаты за пользователей. Если хотите, чтобы хостинг и поддержку вели мы, есть необязательный план за ${CARE_TEXT} в месяц без НДС. Можно размещать и поддерживать систему самостоятельно.`,
       },
       {
         q: 'Почему итоговая цена фиксируется после созвона?',
@@ -714,14 +772,14 @@ const uk: SiteCopy = {
     h1a: 'Індивідуальні системи для бізнесу,',
     h1b: 'побудовані під ваші процеси.',
     lead: 'Сайт, CRM, онлайн-запис, кабінет клієнта та боти WhatsApp і Telegram — спроєктовані для вашої компанії та зібрані в одну платформу, яка належить вам.',
-    facts: ['Запуск за 2–5 тижнів', 'Код належить вам', 'Без оплати за співробітників', 'EN · UA · RU · HE'],
+    facts: ['Запуск за 2–6 тижнів', 'Код належить вам', 'Без оплати за співробітників', 'EN · UA · RU · HE'],
     partsH2: 'Шість частин. Одна система.',
     partsLead: 'Оберіть потрібні частини. У них спільна база клієнтів, один календар і одні оплати, тож нічого не вводиться двічі.',
     processH2: 'Як іде проєкт',
     processLead: 'Ціна фіксується до початку робіт, а за розробкою ви стежите в реальному часі.',
     steps: [
       { t: 'Розбираємо ваші процеси', b: 'Дзвінок із Борисом: як бізнес працює зараз і що має змінити система.' },
-      { t: 'Будуємо вашу систему', b: 'Від двох до п’яти тижнів дизайну й розробки. Кожен крок видно в кабінеті клієнта.' },
+      { t: 'Будуємо вашу систему', b: 'Від двох до шести тижнів дизайну й розробки. Кожен крок видно в кабінеті клієнта.' },
       { t: 'Система ваша', b: 'Код і дані належать вашому бізнесу, без оплати за кожного нового співробітника.' },
     ],
     foundersH2: 'Систему будують засновники',
@@ -779,7 +837,6 @@ const uk: SiteCopy = {
   pricing: {
     h1: 'Ціни на вашу систему',
     lead: 'Позначте потрібні частини. Ціна й термін розробки оновлюються одразу.',
-    presetsLabel: 'Почніть із пакета',
     presets: { start: 'Старт', business: 'Бізнес', complete: 'Повний' },
     partsLabel: 'Частини вашої системи',
     summary: 'Ваша система',
@@ -790,13 +847,21 @@ const uk: SiteCopy = {
     notes: ['Код і дані належать вам', 'Без оплати за співробітників', 'Остаточна ціна фіксується після короткого дзвінка'],
     copied: 'Опис скопійовано. Вставте його у відкритий чат Telegram.',
     message: 'Вітаю, BryTech. Хочу дізнатися ціну на таку систему:',
-    custom: { name: 'Своя система', title: 'Інтеграції, дашборди, AI-агенти, мобільний застосунок або процес, якого немає в списку', total: 'Після дзвінка', days: 'обговоримо на дзвінку' },
-    deal: { badge: 'Сайт за $200', text: 'Візьміть будь-який інший модуль, і сайт коштуватиме $200 замість $650.', short: '$200 з будь-яким іншим модулем', save: 'Знижка на сайт, економія' },
+    custom: { name: 'Своя система', title: 'Інтеграції, дашборди, AI-агенти, мобільний застосунок або процес, якого немає в списку', total: `Від ${FROM}`, days: 'обговоримо на дзвінку' },
+    deal: { badge: `Сайт за ${SITE_DEAL}`, text: `Візьміть будь-який інший модуль, і сайт коштуватиме ${SITE_DEAL} замість ${SITE}.`, short: `${SITE_DEAL} з будь-яким іншим модулем`, save: 'Знижка на сайт, економія' },
     faqH2: 'Питання про ціни',
     faq: [
       {
-        q: 'Чому сайт коштує лише $200 разом з іншим модулем?',
-        a: 'Сайт будується на тій самій системі, що й інші модулі, тому більшість роботи вже зроблено. Візьміть будь-який інший модуль або свою систему, і сайт коштуватиме $200 замість $650.',
+        q: `Чому сайт коштує лише ${SITE_DEAL} разом з іншим модулем?`,
+        a: `Сайт будується на тій самій системі, що й інші модулі, тому більшість роботи вже зроблено. Візьміть будь-який інший модуль або свою систему, і сайт коштуватиме ${SITE_DEAL} замість ${SITE}.`,
+      },
+      {
+        q: 'Чи входять у ціни ПДВ і комісії сервісів?',
+        a: `Ні. Ціни вказано без ПДВ. Послуги зовнішніх сервісів, як-от WhatsApp Business API, SMS та еквайринг (Tranzila, Meshulam), ви оплачуєте напряму провайдеру, без нашої націнки.`,
+      },
+      {
+        q: 'Чи є щомісячна плата?',
+        a: `За саму систему немає: це разовий платіж, без оплати за користувачів. Якщо хочете, щоб хостинг і підтримку вели ми, є необов’язковий план за ${CARE_TEXT} на місяць без ПДВ. Можна розміщувати й підтримувати систему самостійно.`,
       },
       {
         q: 'Чому остаточна ціна фіксується після дзвінка?',
@@ -934,14 +999,14 @@ const he: SiteCopy = {
     h1a: 'מערכות עסקיות בהתאמה אישית,',
     h1b: 'שנבנות סביב הדרך שבה אתם עובדים.',
     lead: 'אתר, CRM, הזמנת תורים אונליין, אזור לקוחות ובוטים לוואטסאפ ולטלגרם, שמתוכננים לחברה שלכם ונבנים כפלטפורמה אחת בבעלותכם.',
-    facts: ['עלייה לאוויר תוך 2–5 שבועות', 'הקוד בבעלותכם', 'בלי תשלום לפי משתמש', 'EN · UA · RU · HE'],
+    facts: ['עלייה לאוויר תוך 2-6 שבועות', 'הקוד בבעלותכם', 'בלי תשלום לפי משתמש', 'EN · UA · RU · HE'],
     partsH2: 'שישה חלקים. מערכת אחת.',
     partsLead: 'בחרו את החלקים שאתם צריכים. יש להם רשימת לקוחות אחת, יומן אחד ותשלומים אחדים, כך ששום דבר לא מוקלד פעמיים.',
     processH2: 'איך מתנהל פרויקט',
     processLead: 'המחיר נקבע לפני שמתחילים, ואתם רואים את הבנייה בזמן אמת.',
     steps: [
       { t: 'ממפים את התהליכים שלכם', b: 'שיחה עם בוריס: איך העסק עובד היום ומה המערכת צריכה לשנות.' },
-      { t: 'בונים את המערכת שלכם', b: 'שבועיים עד חמישה שבועות של עיצוב ופיתוח. כל שלב גלוי באזור הלקוחות.' },
+      { t: 'בונים את המערכת שלכם', b: 'שבועיים עד שישה שבועות של עיצוב ופיתוח. כל שלב גלוי באזור הלקוחות.' },
       { t: 'המערכת שלכם', b: 'הקוד והנתונים שייכים לעסק שלכם, בלי תשלום על כל עובד חדש.' },
     ],
     foundersH2: 'המייסדים בונים את המערכת שלכם',
@@ -999,8 +1064,7 @@ const he: SiteCopy = {
   pricing: {
     h1: 'מחירים למערכת שלכם',
     lead: 'סמנו את החלקים שאתם צריכים. המחיר וזמן הבנייה מתעדכנים מיד.',
-    presetsLabel: 'התחילו מחבילה',
-    presets: { start: 'התחלה', business: 'עסקי', complete: 'מלא' },
+    presets: { start: 'התחלה', business: 'עסקים', complete: 'מלאה' },
     partsLabel: 'חלקי המערכת שלכם',
     summary: 'המערכת שלכם',
     total: 'מחיר חד-פעמי',
@@ -1010,13 +1074,21 @@ const he: SiteCopy = {
     notes: ['הקוד והנתונים בבעלותכם', 'בלי תשלום לפי משתמש', 'המחיר הסופי נקבע אחרי שיחה קצרה'],
     copied: "הסיכום הועתק. הדביקו אותו בצ'אט הטלגרם שנפתח.",
     message: 'שלום BryTech, אשמח להצעת מחיר למערכת הזו:',
-    custom: { name: 'מערכת בהתאמה מלאה', title: 'אינטגרציות, דשבורדים, סוכני AI, אפליקציה או תהליך שלא מופיע ברשימה', total: 'אחרי שיחה', days: 'נסכם בשיחה' },
-    deal: { badge: 'אתר ב־$200', text: 'קחו כל רכיב נוסף והאתר יעלה $200 במקום $650.', short: '$200 עם כל רכיב נוסף', save: 'הנחה על האתר, חוסכים' },
+    custom: { name: 'מותאם אישית', title: 'אינטגרציות, דשבורדים, סוכני AI, אפליקציה או תהליך שלא מופיע ברשימה', total: `החל מ-${FROM}`, days: 'לאחר שיחת אפיון' },
+    deal: { badge: `אתר ב־${SITE_DEAL}`, text: `קחו כל רכיב נוסף והאתר יעלה ${SITE_DEAL} במקום ${SITE}.`, short: `${SITE_DEAL} עם כל רכיב נוסף`, save: 'הנחה על האתר, חוסכים' },
     faqH2: 'שאלות על המחירים',
     faq: [
       {
-        q: 'למה האתר עולה רק $200 יחד עם רכיב נוסף?',
-        a: 'האתר נבנה על אותה מערכת כמו שאר הרכיבים, כך שרוב העבודה כבר נעשתה. קחו כל רכיב נוסף או מערכת בהתאמה מלאה, והאתר יעלה $200 במקום $650.',
+        q: `למה האתר עולה רק ${SITE_DEAL} יחד עם רכיב נוסף?`,
+        a: `האתר נבנה על אותה מערכת כמו שאר הרכיבים, כך שרוב העבודה כבר נעשתה. קחו כל רכיב נוסף או מערכת בהתאמה מלאה, והאתר יעלה ${SITE_DEAL} במקום ${SITE}.`,
+      },
+      {
+        q: 'המחירים כוללים מע״מ ועלויות של ספקים חיצוניים?',
+        a: `לא. המחירים לפני מע״מ. עלויות של צד שלישי, כמו WhatsApp Business API, הודעות SMS ועמלות סליקה (Tranzila, Meshulam), משולמות על ידכם ישירות לספק, בלי תוספת מצדנו.`,
+      },
+      {
+        q: 'יש תשלום חודשי?',
+        a: `על המערכת עצמה אין: התשלום חד-פעמי, ואין תשלום לפי משתמש. מי שרוצה שננהל עבורו אחסון ותחזוקה יכול לבחור בתוכנית אופציונלית ב-${CARE_TEXT} לחודש, לפני מע״מ. אפשר גם לארח ולתחזק את המערכת עצמאית.`,
       },
       {
         q: 'למה המחיר הסופי נקבע אחרי שיחה?',

@@ -1,5 +1,6 @@
 import type { Language } from '../i18n/translations';
 import { COPY, PARTS, type PartId } from '../site/content';
+import { RATE } from './ui';
 import type { Credentials, Milestone, Product, Workspace, Invoice } from './types';
 
 /*
@@ -82,7 +83,8 @@ const CHECKLIST: Record<Language, string[]> = {
 };
 
 const partName = (lang: Language, p: PartId) => COPY[lang].parts[p].name;
-const priceOf = (p: PartId) => PARTS.find((x) => x.id === p)!.priceUsd;
+/** the client area keeps amounts in dollars and converts them for display (RATE in ui.tsx) */
+const priceOf = (p: PartId) => Math.round(PARTS.find((x) => x.id === p)!.price / RATE.ILS / 2) * 2;
 
 function plan(lang: Language, parts: PartId[], states: Product['status'][], addresses: string[]) {
   const products: Product[] = parts.map((p, i) => ({

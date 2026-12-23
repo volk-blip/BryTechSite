@@ -38,7 +38,7 @@ function limited(ip) {
 
 /** The text Boris receives. Labels in English; the visitor's own words stay as they wrote them. */
 export function formatLead(d) {
-  const usd = (n) => '$' + Math.round(n).toLocaleString('en-US');
+  const sum = (n) => (d.cur === 'ILS' ? '₪' : '$') + Math.round(n).toLocaleString('en-US');
   const lines = [
     `New blueprint ${d.id || ''} · ${d.lang.toUpperCase()}`,
     '',
@@ -49,8 +49,8 @@ export function formatLead(d) {
     `Business: ${d.biz}`,
     d.pains.length ? `Slows them down: ${d.pains.join('; ')}` : '',
     d.parts.length ? `Parts: ${d.parts.join(', ')}${d.custom ? ' + custom system' : ''}` : d.custom ? 'Parts: custom system' : '',
-    d.total ? `Price: ${usd(d.total)} · ${d.days} working days` : '',
-    d.visits ? `Visits a week ${d.visits} · average ${usd(d.price)} · missed ${d.missed} · missed visits ≈ ${usd(d.loss)} a month` : '',
+    d.total ? `Price: ${sum(d.total)}${d.cur === 'ILS' ? ' before VAT' : ''} · ${d.days} working days` : '',
+    d.visits ? `Visits a week ${d.visits} · average ${sum(d.price)} · missed ${d.missed} · missed visits ≈ ${sum(d.loss)} a month` : '',
     '',
     'Message:',
     d.message,
@@ -75,7 +75,9 @@ export function parseLead(body) {
     pains: list(body.pains, 8),
     parts: list(body.parts, 8),
     total: num(body.total),
-    days: num(body.days),
+    // a range such as "5-7"; the currency is missing in messages from before the switch to shekels
+    days: str(String(body.days ?? ''), 12),
+    cur: body.cur === 'ILS' ? 'ILS' : 'USD',
     visits: num(body.visits),
     price: num(body.price),
     missed: num(body.missed),

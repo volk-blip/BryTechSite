@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, Pencil, RotateCcw, Send, X } from 'lucide-react';
 import type { Language } from '../../i18n/translations';
-import { COPY, PARTS, partPrice, type PartId } from '../content';
-import { copyText, formatUsd, href, TELEGRAM_URL, whatsappUrl } from '../lib';
+import { COPY, formatDays, formatNis, PARTS, partPrice, quoteFor, type PartId } from '../content';
+import { PRICING } from '../pricingCopy';
+import { copyText, href, TELEGRAM_URL, whatsappUrl } from '../lib';
 import { LEGAL } from '../legalCopy';
 import { Mark } from '../fx/parts';
 import { setScrollLock } from '../fx/engine';
@@ -44,15 +45,15 @@ const SUGGEST: Record<BizId, PainId[]> = {
   school: ['missed', 'numbers'],
   other: [],
 };
-/** where the sliders start for each kind of business; the visitor moves them to their own numbers */
+/** where the sliders start for each kind of business (visits a week, ₪ a visit, missed a week); the visitor moves them to their own numbers */
 const START: Record<BizId, [number, number, number]> = {
-  clinic: [120, 60, 6],
-  beauty: [90, 40, 5],
-  fitness: [200, 20, 10],
-  auto: [40, 120, 2],
-  law: [25, 150, 1],
-  school: [80, 25, 4],
-  other: [60, 50, 4],
+  clinic: [120, 250, 6],
+  beauty: [90, 150, 5],
+  fitness: [200, 70, 10],
+  auto: [40, 450, 2],
+  law: [25, 550, 1],
+  school: [80, 100, 4],
+  other: [60, 180, 4],
 };
 const WEEKS_PER_MONTH = 52 / 12;
 const MAX_TALK = 12;
@@ -68,11 +69,6 @@ interface Turn {
 function chosen_(set: Set<PartId>): PartId[] {
   return ORDER.filter((p) => set.has(p));
 }
-function selectionUsd(ids: PartId[]): number {
-  const withOthers = ids.some((p) => p !== 'website');
-  return ids.reduce((s, p) => s + partPrice(p, withOthers), 0);
-}
-
 function recommend(pains: Set<PainId>): Set<PartId> {
   const out = new Set<PartId>(['website']);
   if (pains.size === 0) ['booking', 'crm'].forEach((p) => out.add(p as PartId));
@@ -133,7 +129,7 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
   const [other, setOther] = useState('');
   const [pains, setPains] = useState<Set<PainId>>(new Set());
   const [visits, setVisits] = useState(60);
-  const [price, setPrice] = useState(50);
+  const [price, setPrice] = useState(180);
   const [missed, setMissed] = useState(4);
   const [parts, setParts] = useState<Set<PartId>>(new Set());
   const [note, setNote] = useState('');
@@ -211,8 +207,9 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
   const figures = (talking || step >= 1) && chosen_(shown).length > 0;
   const chosen = chosen_(shown);
   const withOthers = chosen.some((p) => p !== 'website');
-  const total = chosen.reduce((s, p) => s + partPrice(p, withOthers), 0);
-  const days = chosen.reduce((s, p) => s + PARTS.find((x) => x.id === p)!.days, 0);
+  const quote = quoteFor(chosen);
+  const total = quote.total;
+  const days = formatDays(quote.days);
   const loss = Math.round(missed * price * WEEKS_PER_MONTH);
   const payback = loss > 0 && total > 0 ? Math.max(1, Math.ceil(total / loss)) : null;
   const partNames = chosen.map((p) => c.parts[p].name);
@@ -298,8 +295,8 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
       note.trim(),
       '',
       `${t.title} ${id}`,
-      partNames.length ? `${t.partsLabel}: ${chosen.map((p) => `${c.parts[p].name} ${formatUsd(partPrice(p, withOthers))}`).join(', ')}${talking && custom ? ` + ${c.pricing.custom.name}` : ''}` : '',
-      total ? `${t.total}: ${formatUsd(total)} · ${days} ${t.days}` : '',
+      partNames.length ? `${t.partsLabel}: ${chosen.map((p) => (quote.pkg ? c.parts[p].name : `${c.parts[p].name} ${formatNis(partPrice(p, withOthers))}`)).join(', ')}${talking && custom ? ` + ${c.pricing.custom.name}` : ''}` : '',
+      total ? `${t.total}: ${formatNis(total)} (${PRICING[lang].vat}) · ${days} ${t.days}` : '',
       name.trim() || contact.trim() ? `— ${[name.trim(), contact.trim() ? `${t.channels[channel]}: ${contact.trim()}` : '', time ? t.times[time] : ''].filter(Boolean).join(', ')}` : '',
     ]
       .filter((l, i) => l !== '' || i === 1)
@@ -326,6 +323,7 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
           parts: partNames,
           total,
           days,
+          cur: 'ILS',
           price,
           missed,
           loss: talking ? 0 : loss,
@@ -397,10 +395,10 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
                 <b className="num">
                   {p === 'website' && withOthers && on ? (
                     <>
-                      <s>{formatUsd(PARTS[0].priceUsd)}</s> {formatUsd(partPrice(p, true))}
+                      <s>{formatNis(PARTS[0].price)}</s> {formatNis(partPrice(p, true))}
                     </>
                   ) : (
-                    formatUsd(partPrice(p, withOthers))
+                    formatNis(partPrice(p, withOthers))
                   )}
                 </b>
               </button>
@@ -419,7 +417,8 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
       <div className="bp-sheet__figs">
         <div>
           <small>{t.total}</small>
-          <b className="num">{figures ? formatUsd(total) : '—'}</b>
+          <b className="num">{figures ? formatNis(total) : '—'}</b>
+          {figures && <small>{quote.pkg ? `${PRICING[lang].pack} ${c.pricing.presets[quote.pkg.id]} · ` : ''}{PRICING[lang].vat}</small>}
         </div>
         <div>
           <small>{t.time}</small>
@@ -429,7 +428,7 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
           <div className="bp-sheet__loss">
             <small>{t.lossNow}</small>
             <b className="num">
-              {formatUsd(loss)} <span>{t.perMonth}</span>
+              {formatNis(loss)} <span>{t.perMonth}</span>
             </b>
           </div>
         )}
@@ -473,7 +472,7 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
                         ))}
                         {x.parts && x.parts.length > 0 && (
                           <p className="bp-msg__lime">
-                            {t.estimate(formatUsd(selectionUsd(x.parts)), x.parts.reduce((s2, p) => s2 + PARTS.find((y) => y.id === p)!.days, 0))}
+                            {t.estimate(formatNis(quoteFor(x.parts).total), formatDays(quoteFor(x.parts).days))}
                             {x.custom ? `, ${t.plusCustom}` : ''}
                           </p>
                         )}
@@ -501,10 +500,10 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
                 )}
                 {!talking && step >= 3 && (
                   <>
-                    <Me>{t.numbersAnswer(visits, formatUsd(price), missed)}</Me>
+                    <Me>{t.numbersAnswer(visits, formatNis(price), missed)}</Me>
                     <Bot delay={150}>
-                      <p>{t.summary(partNames.join(', '), formatUsd(total), days)}</p>
-                      {loss > 0 && <p>{t.lossLine(formatUsd(loss))}</p>}
+                      <p>{t.summary(partNames.join(', '), formatNis(total), days)}</p>
+                      {loss > 0 && <p>{t.lossLine(formatNis(loss))}</p>}
                       {payback !== null && payback <= 36 && <p className="bp-msg__lime">{t.payback(payback)}</p>}
                     </Bot>
                     <li className="bp-msg bp-msg--sheet">{sheet(true)}</li>
@@ -642,12 +641,12 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
                 <>
                   <div className="bp__sliders">
                     <Slider label={t.visits} value={visits} set={setVisits} min={5} max={500} stepBy={5} />
-                    <Slider label={t.price} value={price} set={setPrice} min={10} max={500} stepBy={5} fmt={formatUsd} />
+                    <Slider label={t.price} value={price} set={setPrice} min={50} max={2000} stepBy={10} fmt={formatNis} />
                     <Slider label={t.missed} value={Math.min(missed, visits)} set={setMissed} min={0} max={Math.max(1, Math.min(60, visits))} stepBy={1} />
                   </div>
                   <p className="bp__loss" aria-live="polite">
                     <span>{t.loss}</span>
-                    <b className="num">{formatUsd(loss)}</b>
+                    <b className="num">{formatNis(loss)}</b>
                     <span>{t.perMonth}</span>
                   </p>
                   <div className="bp__acts">

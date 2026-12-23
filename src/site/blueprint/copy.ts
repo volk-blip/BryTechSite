@@ -46,7 +46,7 @@ export interface BlueprintCopy {
   loss: string;
   perMonth: string;
   numbersAnswer: (visits: number, price: string, missed: number) => string;
-  summary: (parts: string, total: string, days: number) => string;
+  summary: (parts: string, total: string, days: string) => string;
   lossLine: (loss: string) => string;
   payback: (n: number) => string;
   offer: string;
@@ -85,7 +85,7 @@ export interface BlueprintCopy {
   askPh: string;
   askSend: string;
   orPick: string;
-  estimate: (total: string, days: number) => string;
+  estimate: (total: string, days: string) => string;
   plusCustom: string;
   toBoris: string;
   talkLimit: string;

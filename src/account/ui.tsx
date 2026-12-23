@@ -7,7 +7,7 @@ import { locale } from './i18n';
 
 /* ------------------------------------------------------------------ formatting */
 
-const RATE: Record<Currency, number> = { USD: 1, UAH: 41.5, ILS: 3.65, EUR: 0.92 };
+export const RATE: Record<Currency, number> = { USD: 1, UAH: 41.5, ILS: 3.65, EUR: 0.92 };
 const SIGN: Record<Currency, string> = { USD: '$', UAH: '₴', ILS: '₪', EUR: '€' };
 
 export function money(usd: number, cur: Currency, lang: Language) {

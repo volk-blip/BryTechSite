@@ -3,9 +3,10 @@ import { ArrowUpRight, Bell, Bot, CalendarCheck, Check, UserRound } from 'lucide
 import type { Language } from '../../i18n/translations';
 import type { PartId, SiteCopy } from '../content';
 import { CONTACTS, PARTS } from '../content';
+import { PRICING } from '../pricingCopy';
 import type { JourneyCopy } from '../journey';
 import type { BrandCopy } from '../brandCopy';
-import { formatUsd, href, INSTAGRAM_URL, TELEGRAM_URL, whatsappUrl } from '../lib';
+import { formatDays, formatNis, href, INSTAGRAM_URL, TELEGRAM_URL, whatsappUrl } from '../lib';
 import { PageHead } from '../PageHead';
 import { Phone, Screen } from '../phone';
 import { Br, VelocityMarquee, Words } from '../fx/parts';
@@ -42,9 +43,9 @@ function PartRow({ id, i, c, lang }: { id: PartId; i: number; c: SiteCopy; lang:
       </ul>
       <div className="prow__price">
         <span>{c.systems.from}</span>
-        <b className="num">{formatUsd(part.priceUsd)}</b>
+        <b className="num">{formatNis(part.price)}</b>
         <span className="num">
-          {part.days} {c.systems.days}
+          {formatDays(part.days)} {c.systems.days}
         </span>
         {id === 'website' && <span className="deal-tag num">{c.pricing.deal.short}</span>}
       </div>
@@ -129,6 +130,9 @@ export function Systems({ c, j, b, lang }: Props) {
               <PartRow key={id} id={id} i={i} c={c} lang={lang} />
             ))}
           </ol>
+          <p className="vatnote">
+            {PRICING[lang].vat}. {PRICING[lang].fees}
+          </p>
         </div>
       </section>
 

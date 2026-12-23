@@ -66,7 +66,7 @@ export function App({ path }: { path?: string }) {
       <main id="main" key={`${route}-${lang}`} tabIndex={-1}>
         {route === 'home' && <Home c={c} j={j} hc={HOME[lang]} b={b} lang={lang} />}
         {route === 'systems' && <Systems c={c} j={j} b={b} lang={lang} />}
-        {route === 'pricing' && <Pricing c={c} j={j} b={b} />}
+        {route === 'pricing' && <Pricing c={c} j={j} b={b} lang={lang} />}
         {route === 'studio' && <Studio c={c} a={ABOUT[lang]} b={b} />}
         {route === 'contact' && <Contact c={c} b={b} lang={lang} />}
         {(route === 'privacy' || route === 'terms' || route === 'accessibility') && <Legal lang={lang} route={route} />}

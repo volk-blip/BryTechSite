@@ -1,7 +1,7 @@
 import type { Language } from '../i18n/translations';
 
 /* About page copy. Every claim here is one the studio already makes elsewhere on the site
-   (fixed price after a call, 2 to 5 weeks, code and data owned by the client, no per-seat fees,
+   (fixed price after a call, 2 to 6 weeks, code and data owned by the client, no per-seat fees,
    free client-base import, no commission on payments, four languages). */
 
 export interface AboutCopy {
@@ -44,7 +44,7 @@ export const ABOUT: Record<Language, AboutCopy> = {
       items: [
         { k: '1:1', t: 'You talk to the people who build it', b: 'Danil is your contact from the first call and builds your system. Boris runs the project and answers for the technology behind it. No account managers and no handoffs.' },
         { k: '$', t: 'A fixed price before we start', b: 'We map your workflow on a call, then fix the price. It does not grow while we build.' },
-        { k: '2–5', t: 'Live in 2 to 5 weeks', b: 'You follow every step in your own client area: what is done, what is next and what needs your approval.' },
+        { k: '2-6', t: 'Live in 2 to 6 weeks', b: 'You follow every step in your own client area: what is done, what is next and what needs your approval.' },
         { k: '100%', t: 'The code and the data are yours', b: 'No licence to rent and no per-seat fees, so new staff or a second branch cost nothing extra.' },
         { k: '1', t: 'One system instead of six apps', b: 'Website, booking, CRM, bots, client portal and finance share one database, so nothing is typed twice.' },
         { k: '$0', t: 'Your client base moves for free', b: 'We import clients, visit history and services from Excel, Google Sheets or your current CRM at no extra cost.' },
@@ -60,7 +60,7 @@ export const ABOUT: Record<Language, AboutCopy> = {
         { k: 'Price', v: ['Fixed before we start', 'Hourly, and it grows', 'Monthly, per seat, for good'] },
         { k: 'Built around', v: ['Your process', 'Their template', 'The software; you adapt'] },
         { k: 'Code and data', v: ['Yours', 'Often theirs', 'Rented'] },
-        { k: 'Time to launch', v: ['2 to 5 weeks', 'Months', 'Fast, but generic'] },
+        { k: 'Time to launch', v: ['2 to 6 weeks', 'Months', 'Fast, but generic'] },
         { k: 'Commission on payments', v: ['None, money goes to your account', 'Depends on the build', 'Often a fee per payment'] },
       ],
     },
@@ -105,7 +105,7 @@ export const ABOUT: Record<Language, AboutCopy> = {
       items: [
         { k: '1:1', t: 'Вы говорите с теми, кто строит', b: 'Данил на связи с вами с первого звонка и строит вашу систему. Борис ведёт проект и отвечает за технологии. Никаких менеджеров и передач.' },
         { k: '$', t: 'Цена фиксируется до старта', b: 'На звонке мы разбираем ваши процессы и фиксируем цену. Она не растёт, пока мы строим.' },
-        { k: '2–5', t: 'Запуск за 2–5 недель', b: 'Каждый шаг виден в вашем кабинете клиента: что готово, что дальше и что ждёт вашего согласования.' },
+        { k: '2-6', t: 'Запуск за 2–6 недель', b: 'Каждый шаг виден в вашем кабинете клиента: что готово, что дальше и что ждёт вашего согласования.' },
         { k: '100%', t: 'Код и данные ваши', b: 'Никакой аренды лицензий и оплаты за пользователей: новые сотрудники и второй филиал ничего не стоят.' },
         { k: '1', t: 'Одна система вместо шести приложений', b: 'Сайт, запись, CRM, боты, кабинет клиента и финансы работают с одной базой, ничего не вводится дважды.' },
         { k: '$0', t: 'Переносим клиентскую базу бесплатно', b: 'Импортируем клиентов, историю визитов и услуги из Excel, Google Таблиц или вашей CRM без доплаты.' },
@@ -121,7 +121,7 @@ export const ABOUT: Record<Language, AboutCopy> = {
         { k: 'Цена', v: ['Фиксирована до старта', 'Почасовая и растёт', 'Ежемесячно, за каждого пользователя'] },
         { k: 'Под что построено', v: ['Под ваш процесс', 'Под их шаблон', 'Под сервис, подстраиваетесь вы'] },
         { k: 'Код и данные', v: ['Ваши', 'Часто у агентства', 'В аренде'] },
-        { k: 'Срок запуска', v: ['2–5 недель', 'Месяцы', 'Быстро, но шаблонно'] },
+        { k: 'Срок запуска', v: ['2–6 недель', 'Месяцы', 'Быстро, но шаблонно'] },
         { k: 'Комиссия с платежей', v: ['Нет, деньги идут на ваш счёт', 'Зависит от проекта', 'Часто процент с платежа'] },
       ],
     },
@@ -166,7 +166,7 @@ export const ABOUT: Record<Language, AboutCopy> = {
       items: [
         { k: '1:1', t: 'Ви говорите з тими, хто будує', b: 'Даніл на зв’язку з вами від першого дзвінка й будує вашу систему. Борис веде проєкт і відповідає за технології. Жодних менеджерів і передач.' },
         { k: '$', t: 'Ціна фіксується до старту', b: 'На дзвінку ми розбираємо ваші процеси й фіксуємо ціну. Вона не зростає, поки ми будуємо.' },
-        { k: '2–5', t: 'Запуск за 2–5 тижнів', b: 'Кожен крок видно у вашому кабінеті клієнта: що готово, що далі й що чекає вашого погодження.' },
+        { k: '2-6', t: 'Запуск за 2–6 тижнів', b: 'Кожен крок видно у вашому кабінеті клієнта: що готово, що далі й що чекає вашого погодження.' },
         { k: '100%', t: 'Код і дані ваші', b: 'Жодної оренди ліцензій і оплати за користувачів: нові працівники та друга філія нічого не коштують.' },
         { k: '1', t: 'Одна система замість шести застосунків', b: 'Сайт, запис, CRM, боти, кабінет клієнта й фінанси працюють з однією базою, нічого не вводиться двічі.' },
         { k: '$0', t: 'Переносимо базу клієнтів безкоштовно', b: 'Імпортуємо клієнтів, історію візитів і послуги з Excel, Google Таблиць або вашої CRM без доплати.' },
@@ -182,7 +182,7 @@ export const ABOUT: Record<Language, AboutCopy> = {
         { k: 'Ціна', v: ['Фіксована до старту', 'Погодинна й зростає', 'Щомісяця, за кожного користувача'] },
         { k: 'Під що побудовано', v: ['Під ваш процес', 'Під їхній шаблон', 'Під сервіс, підлаштовуєтеся ви'] },
         { k: 'Код і дані', v: ['Ваші', 'Часто в агенції', 'В оренді'] },
-        { k: 'Строк запуску', v: ['2–5 тижнів', 'Місяці', 'Швидко, але шаблонно'] },
+        { k: 'Строк запуску', v: ['2–6 тижнів', 'Місяці', 'Швидко, але шаблонно'] },
         { k: 'Комісія з платежів', v: ['Немає, гроші йдуть на ваш рахунок', 'Залежить від проєкту', 'Часто відсоток з платежу'] },
       ],
     },
@@ -227,7 +227,7 @@ export const ABOUT: Record<Language, AboutCopy> = {
       items: [
         { k: '1:1', t: 'מדברים עם מי שבונה', b: 'דניל בקשר איתכם מהשיחה הראשונה ובונה את המערכת שלכם. בוריס מנהל את הפרויקט ואחראי על הטכנולוגיה. בלי מנהלי לקוחות ובלי העברות.' },
         { k: '$', t: 'מחיר קבוע לפני שמתחילים', b: 'בשיחה ממפים את תהליכי העבודה ואז קובעים מחיר. הוא לא עולה בזמן הבנייה.' },
-        { k: '2–5', t: 'עולים לאוויר תוך 2 עד 5 שבועות', b: 'כל שלב מופיע באזור הלקוח שלכם: מה מוכן, מה הבא ומה מחכה לאישור שלכם.' },
+        { k: '2-6', t: 'עולים לאוויר תוך 2 עד 6 שבועות', b: 'כל שלב מופיע באזור הלקוח שלכם: מה מוכן, מה הבא ומה מחכה לאישור שלכם.' },
         { k: '100%', t: 'הקוד והנתונים שלכם', b: 'בלי רישיון בשכירות ובלי תשלום לפי משתמש, כך שעובדים חדשים או סניף נוסף לא עולים יותר.' },
         { k: '1', t: 'מערכת אחת במקום שש אפליקציות', b: 'אתר, זימון תורים, CRM, בוטים, אזור לקוח וכספים עובדים עם בסיס נתונים אחד, ושום דבר לא מוקלד פעמיים.' },
         { k: '$0', t: 'מעבירים את מאגר הלקוחות בחינם', b: 'מייבאים לקוחות, היסטוריית ביקורים ושירותים מ־Excel, מ־Google Sheets או מה־CRM הנוכחי בלי תוספת תשלום.' },
@@ -243,7 +243,7 @@ export const ABOUT: Record<Language, AboutCopy> = {
         { k: 'מחיר', v: ['קבוע לפני שמתחילים', 'לפי שעה, ועולה', 'חודשי, לפי משתמש, לתמיד'] },
         { k: 'נבנה סביב', v: ['התהליך שלכם', 'התבנית שלהם', 'התוכנה, ואתם מתאימים את עצמכם'] },
         { k: 'קוד ונתונים', v: ['שלכם', 'לעיתים קרובות שלהם', 'בשכירות'] },
-        { k: 'זמן עד ההשקה', v: ['2 עד 5 שבועות', 'חודשים', 'מהר, אבל גנרי'] },
+        { k: 'זמן עד ההשקה', v: ['2 עד 6 שבועות', 'חודשים', 'מהר, אבל גנרי'] },
         { k: 'עמלה על תשלומים', v: ['אין, הכסף נכנס לחשבון שלכם', 'תלוי בפרויקט', 'לעיתים עמלה על כל תשלום'] },
       ],
     },

@@ -1,10 +1,11 @@
 import React, { useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { Language } from '../../i18n/translations';
-import { PARTS, selectionTotal, type SiteCopy } from '../content';
+import { quoteFor, type SiteCopy } from '../content';
+import { PRICING } from '../pricingCopy';
 import { CLIENTS, REVIEWS, SCENARIOS } from '../clients';
 import { LEGAL } from '../legalCopy';
-import { formatUsd } from '../lib';
+import { formatDays, formatNis } from '../lib';
 import { Br, MotionSwitch, Words } from '../fx/parts';
 import { openBlueprint } from '../blueprint/bus';
 
@@ -33,7 +34,7 @@ export function Clients({ c, lang }: { c: SiteCopy; lang: Language }) {
   const tabs = useRef<HTMLDivElement>(null);
   const { id, parts } = SCENARIOS[idx];
   const s = t.items[id];
-  const days = PARTS.filter((p) => parts.includes(p.id)).reduce((n, p) => n + p.days, 0);
+  const quote = quoteFor(parts);
 
   const onKey = (e: React.KeyboardEvent) => {
     const fwd = dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
@@ -136,8 +137,8 @@ export function Clients({ c, lang }: { c: SiteCopy; lang: Language }) {
             <div className="cpanel__foot">
               <p className="cpanel__price num">
                 {t.price}
-                <b>{formatUsd(selectionTotal(parts))}</b>
-                {days} {t.days}
+                <b>{formatNis(quote.total)}</b>
+                {PRICING[lang].vat} · {formatDays(quote.days)} {t.days}
               </p>
               <button type="button" className="btn btn--ink" onClick={openBlueprint}>
                 <span>{t.cta}</span>
