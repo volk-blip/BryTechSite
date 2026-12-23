@@ -29,6 +29,8 @@ export interface Lead {
   days: number | string;
   /** missing on leads from before prices moved to shekels */
   cur?: 'ILS' | 'USD';
+  /** the visitor's own figures with their labels (leads since 24 Dec 2026) */
+  numbers?: string[];
   visits: number;
   price: number;
   missed: number;
@@ -296,6 +298,12 @@ function LeadView({ l, lang, t, onBack, onPatch, onDelete }: { l: Lead; lang: La
           <dt>{t('ldLang')}</dt>
           <dd>{LANG_LABEL[l.lang] || l.lang}</dd>
         </div>
+        {l.numbers && l.numbers.length > 0 && (
+          <div>
+            <dt>{t('ldNumbers')}</dt>
+            <dd dir="auto">{l.numbers.join(' · ')}</dd>
+          </div>
+        )}
         {l.mode !== 'talk' && l.visits > 0 && (
           <div>
             <dt>{t('ldVisits')}</dt>

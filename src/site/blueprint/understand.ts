@@ -1,6 +1,7 @@
 import type { Language } from '../../i18n/translations';
 import type { PartId } from '../content';
-import { BLUEPRINT, type BizId } from './copy';
+import { BLUEPRINT } from './copy';
+import { PROFILES, say, type BizId } from './profiles';
 
 /*
   The chat's own answer when /api/chat cannot be reached: it reads what the visitor wrote for words that point to
@@ -9,12 +10,17 @@ import { BLUEPRINT, type BizId } from './copy';
 */
 
 const BIZ_WORDS: Record<Exclude<BizId, 'other'>, string[]> = {
-  clinic: ['clinic', 'dental', 'dentist', 'doctor', 'medical', 'patient', 'клиник', 'стомат', 'врач', 'медиц', 'пациент', 'клінік', 'лікар', 'пацієнт', 'מרפא', 'קליניק', 'רופא', 'שיניים', 'מטופל'],
-  beauty: ['salon', 'beauty', ' spa ', ' spa,', ' spa.', 'nail', 'hair', 'barber', 'cosmet', 'lash', 'brow', 'салон', 'красот', 'маникюр', 'манікюр', 'барбер', 'косметол', 'ресниц', 'вій', 'краси', 'ספא', 'מספר', 'ציפורנ', 'יופי', 'קוסמטי', 'ריסים'],
+  dental: ['dental', 'dentist', 'teeth', 'стомат', 'зубн', 'שיניים', 'שיננית', 'אורתודונט'],
+  hair: ['hair', 'barber', 'барбер', 'парикмахер', 'перукар', 'стрижк', 'מספר', 'ברבר', 'תספור', 'שיער'],
+  beauty: ['salon', 'beauty', ' spa ', ' spa,', ' spa.', 'nail', 'cosmet', 'lash', 'brow', 'салон', 'красот', 'маникюр', 'манікюр', 'косметол', 'ресниц', 'вій', 'краси', 'ספא', 'ציפורנ', 'יופי', 'קוסמטי', 'ריסים'],
   fitness: ['gym', 'fitness', 'yoga', 'pilates', 'crossfit', 'trainer', 'фитнес', 'фітнес', 'йог', 'пилатес', 'пілатес', 'спортзал', 'тренер', 'כושר', 'יוגה', 'פילאטיס', 'מאמן', 'סטודיו'],
-  auto: [' car ', ' car,', ' car.', ' cars', 'auto', 'garage', 'mechanic', 'tyre', 'авто', ' сто ', 'шиномонт', 'автосервис', 'автосервіс', 'מוסך', 'רכב', 'צמיגים'],
-  law: ['law', 'lawyer', 'legal', 'attorney', 'consult', 'accountant', 'юрист', 'адвокат', 'нотари', 'консалт', 'бухгалт', 'עורך דין', 'עורכי דין', 'משפט', 'ייעוץ', 'רואה חשבון'],
-  school: ['school', 'courses', 'online course', 'tutor', 'lesson', 'student', 'academy', 'школ', 'курс', 'репетит', 'урок', 'учени', 'учні', 'студент', 'академ', 'בית ספר', 'קורס', 'שיעור', 'תלמיד', 'מורה'],
+  garage: [' car ', ' car,', ' car.', ' cars', 'auto', 'garage', 'mechanic', 'tyre', 'авто', ' сто ', 'шиномонт', 'автосервис', 'автосервіс', 'מוסך', 'רכב', 'צמיגים'],
+  accountant: ['accountant', 'accounting firm', 'bookkeep', 'tax advis', 'бухгалт', 'רואה חשבון', 'רואי חשבון', 'יועץ מס', 'יועצי מס', 'הנהלת חשבונות'],
+  law: ['law', 'lawyer', 'legal', 'attorney', 'юрист', 'адвокат', 'нотари', 'עורך דין', 'עורכי דין', 'משפט'],
+  realestate: ['real estate', 'realtor', 'property agen', 'недвижим', 'нерухом', 'риелтор', 'ріелтор', 'риэлтор', 'תיווך', 'מתווכ', 'נדל'],
+  home: ['plumb', 'electrician', 'technician', 'handyman', 'renovat', 'air condition', 'сантехник', 'сантехнік', 'электрик', 'електрик', 'мастер на дом', 'кондиционер', 'кондиціонер', 'אינסטלט', 'חשמלא', 'טכנא', 'שיפוצ', 'מזגנ', 'הנדימן'],
+  lessons: ['school', 'courses', 'online course', 'tutor', 'lesson', 'student', 'academy', 'школ', 'курс', 'репетит', 'урок', 'учени', 'учні', 'студент', 'академ', 'בית ספר', 'קורס', 'שיעור', 'תלמיד', 'מורה'],
+  clinic: ['clinic', 'doctor', 'medical', 'patient', 'клиник', 'врач', 'медиц', 'пациент', 'клінік', 'лікар', 'пацієнт', 'מרפא', 'קליניק', 'רופא', 'מטופל', 'physio', 'therap', 'psycholog', 'терапевт', 'психолог', 'физиотерап', 'фізіотерап', 'массаж', 'масаж', 'פיזיותרפ', 'מטפל', 'פסיכולוג'],
 };
 
 const PART_WORDS: Record<PartId, string[]> = {
@@ -54,19 +60,25 @@ export interface Understood {
   brief: string;
 }
 
+/** The kind of business the words point to, if any. */
+export function detectBiz(texts: string[]): Exclude<BizId, 'other'> | undefined {
+  const text = ` ${texts.join(' \n ').toLowerCase()} `;
+  return (Object.keys(BIZ_WORDS) as Exclude<BizId, 'other'>[]).find((b) => BIZ_WORDS[b].some((w) => has(text, w)));
+}
+
 export function understand(lang: Language, visitorTexts: string[]): Understood {
   const t = BLUEPRINT[lang];
   const text = ` ${visitorTexts.join(' \n ').toLowerCase()} `;
-  const biz = (Object.keys(BIZ_WORDS) as Exclude<BizId, 'other'>[]).find((b) => BIZ_WORDS[b].some((w) => has(text, w)));
+  const biz = detectBiz(visitorTexts);
   const parts = new Set<PartId>(ORDER.filter((p) => PART_WORDS[p].some((w) => has(text, w))));
   const custom = CUSTOM_WORDS.some((w) => has(text, w));
-  const business = biz ? t.biz[biz] : '';
+  const business = biz ? say(PROFILES[biz].name, lang) : '';
 
   if (!biz && !parts.size && !custom) {
     return { reply: t.local.needMore, parts: [], custom: false, business: '', chips: [], ready: false, brief: '' };
   }
-  // a known business with no clear need gets the core: website, booking, CRM
-  if (!parts.size && !custom) ['website', 'booking', 'crm'].forEach((p) => parts.add(p as PartId));
+  // a known business with no clear need gets what its field needs most; an unknown one the core
+  if (!parts.size && !custom) (biz ? PROFILES[biz].pains.filter((p) => p.common).flatMap((p) => p.parts) : (['website', 'booking', 'crm'] as PartId[])).forEach((p) => parts.add(p));
   // bookings from the web need the website
   if (parts.has('booking') && !parts.has('website')) parts.add('website');
 

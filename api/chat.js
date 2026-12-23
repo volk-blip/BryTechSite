@@ -1,10 +1,10 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { FACTS, PARTS, PART_IDS, quote } from './_catalog.js';
+import { FACTS, PARTS, PART_IDS } from './_catalog.js';
 
 /*
   POST /api/chat: the blueprint's assistant. A visitor describes, in their own words, what their business needs;
-  Claude answers like a product person at BryTech and picks the parts that fit. The page shows the price and the
-  build time from the parts it returns (computed here, never written by the model).
+  Claude answers like a product person at BryTech and picks the parts that fit. The page shows the parts it
+  returns and leads to a message; prices are never shown or written in this tool.
 
   Needs ANTHROPIC_API_KEY in the Vercel project. Without it the function answers 503 and the page answers with its
   own keyword matcher, so the chat still works.
@@ -36,7 +36,7 @@ const SYSTEM = `You are the assistant in the "system blueprint" chat on brytech.
 About BryTech:
 ${FACTS.map((f) => `- ${f}`).join('\n')}
 
-The parts (id, name, what it does). Prices are shown to the visitor by the page, not by you:
+The parts (id, name, what it does):
 ${PARTS.map((p) => `- ${p.id}: ${p.name}. ${p.does}`).join('\n')}
 
 Your job: a business owner describes, in their own words, what is going wrong or what they want. Understand their situation and answer with what BryTech would build for them.
@@ -44,8 +44,10 @@ Your job: a business owner describes, in their own words, what is going wrong or
 How to answer:
 - Write in the visitor's language: the language of their latest message (English, Russian, Ukrainian or Hebrew). If unclear, use the site language given below.
 - Say back the core of their problem in a few words, so they feel understood, then say what you would build and why each piece helps their case. Be concrete about their business, not generic.
-- Pick the smallest set of parts that solves what they described. Add "website" when they have no site or need bookings or leads from the web. If what they need goes beyond the parts (integrations with other software, a mobile app, AI agents, dashboards, an unusual process), set custom to true and say it is shaped and priced on a call.
-- Never write prices, totals, discounts or day counts in reply: the page shows them next to your message from the parts you pick. You may say the website deal exists ("the website comes at a reduced price with any other part").
+- Pick the smallest set of parts that solves what they described. Add "website" when they have no site or need bookings or leads from the web. If what they need goes beyond the parts (integrations with other software, a mobile app, AI agents, dashboards, an unusual process), set custom to true and say it is shaped together with them.
+- Never write prices, totals, discounts, price ranges or day counts, even when asked. If asked what it costs, say the quote depends on their business and comes back within a working day after they send the message here.
+- Never name anyone on the team. Say "we" or "BryTech", in reply and in brief.
+- Once you understand the business and the need, end by inviting them to send the message so we can prepare their quote.
 - If an important detail is missing (what kind of business, how clients book today, team size, which messengers they use), ask one short question at the end. Never more than one question.
 - 40 to 90 words. Plain text, no markdown, no lists, no emoji, no exclamation marks. Warm and direct, like a capable person at a small studio. Use "we" for BryTech.
 - Do not promise results in numbers, do not invent features, clients, reviews or guarantees. Do not give legal, medical or tax advice.
@@ -59,7 +61,7 @@ Fields to return:
 - business: a short label for their business in their language (e.g. "Dental clinic, 3 chairs"), or "" if unknown.
 - chips: two or three short replies the visitor might tap next, in their language, each under 40 characters, written as the visitor speaking.
 - ready: true once you understand the business and the need well enough for the team to prepare a call; usually after the first or second message.
-- brief: two to four sentences in the visitor's language, written as the visitor's own message to BryTech, in first person, summarising their business, the problem and what they want. It becomes the draft they send. Empty if nothing is known yet.`;
+- brief: two to four sentences in the visitor's language, written as the visitor's own message to BryTech, in first person, summarising their business, the problem and what they want, and asking for a quote. It becomes the draft they send. Empty if nothing is known yet.`;
 
 const SCHEMA = {
   type: 'object',
@@ -90,10 +92,9 @@ export function toMessages(list) {
   return out;
 }
 
-/** Cleans what the model returned and adds the price and build time from the catalog. */
+/** Cleans what the model returned. */
 export function shape(raw) {
   const parts = PART_IDS.filter((id) => Array.isArray(raw?.parts) && raw.parts.includes(id));
-  const { total, days } = quote(parts);
   const str = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
   return {
     ok: true,
@@ -104,8 +105,6 @@ export function shape(raw) {
     chips: (Array.isArray(raw?.chips) ? raw.chips : []).map((c) => str(c, 48)).filter(Boolean).slice(0, 3),
     ready: Boolean(raw?.ready),
     brief: str(raw?.brief, 1200),
-    total,
-    days,
   };
 }
 

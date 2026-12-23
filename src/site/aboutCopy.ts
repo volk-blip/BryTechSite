@@ -76,7 +76,7 @@ export const ABOUT: Record<Language, AboutCopy> = {
     },
     cta: {
       h2: 'See your system before you call',
-      lead: 'Tell us in your own words what your business needs, see your system with a price and leave us a message right there.',
+      lead: 'Tell us in your own words what your business needs, see your system come together and send us a message right there.',
       button: 'Build your blueprint',
       or: 'or write to us',
     },
@@ -137,7 +137,7 @@ export const ABOUT: Record<Language, AboutCopy> = {
     },
     cta: {
       h2: 'Увидьте свою систему до звонка',
-      lead: 'Расскажите своими словами, что нужно вашему бизнесу, посмотрите свою систему с ценой и оставьте нам сообщение прямо там.',
+      lead: 'Расскажите своими словами, что нужно вашему бизнесу, посмотрите, как складывается ваша система, и отправьте нам сообщение прямо там.',
       button: 'Собрать схему',
       or: 'или напишите нам',
     },
@@ -198,7 +198,7 @@ export const ABOUT: Record<Language, AboutCopy> = {
     },
     cta: {
       h2: 'Побачте свою систему до дзвінка',
-      lead: 'Розкажіть своїми словами, що потрібно вашому бізнесу, подивіться свою систему з ціною й залиште нам повідомлення просто там.',
+      lead: 'Розкажіть своїми словами, що потрібно вашому бізнесу, подивіться, як складається ваша система, і надішліть нам повідомлення просто там.',
       button: 'Зібрати схему',
       or: 'або напишіть нам',
     },
@@ -259,7 +259,7 @@ export const ABOUT: Record<Language, AboutCopy> = {
     },
     cta: {
       h2: 'ראו את המערכת שלכם עוד לפני השיחה',
-      lead: 'ספרו במילים שלכם מה העסק צריך, ראו את המערכת שלכם עם מחיר והשאירו לנו הודעה באותו מקום.',
+      lead: 'ספרו במילים שלכם מה העסק צריך, ראו איך המערכת שלכם נבנית ושלחו לנו הודעה באותו מקום.',
       button: 'לבנות את השרטוט',
       or: 'או כתבו לנו',
     },

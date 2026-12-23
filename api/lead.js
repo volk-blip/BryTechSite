@@ -36,7 +36,7 @@ function limited(ip) {
   return list.length > MAX_PER_WINDOW;
 }
 
-/** The text Boris receives. Labels in English; the visitor's own words stay as they wrote them. */
+/** The text the studio receives. Labels in English; the visitor's own words stay as they wrote them. */
 export function formatLead(d) {
   const sum = (n) => (d.cur === 'ILS' ? '₪' : '$') + Math.round(n).toLocaleString('en-US');
   const lines = [
@@ -49,7 +49,8 @@ export function formatLead(d) {
     `Business: ${d.biz}`,
     d.pains.length ? `Slows them down: ${d.pains.join('; ')}` : '',
     d.parts.length ? `Parts: ${d.parts.join(', ')}${d.custom ? ' + custom system' : ''}` : d.custom ? 'Parts: custom system' : '',
-    d.total ? `Price: ${sum(d.total)}${d.cur === 'ILS' ? ' before VAT' : ''} · ${d.days} working days` : '',
+    d.total ? `List price (not shown to them): ${sum(d.total)}${d.cur === 'ILS' ? ' before VAT' : ''} · ${d.days} working days` : '',
+    d.numbers.length ? `Their numbers: ${d.numbers.join(' · ')}${d.loss ? ` · slipping away ≈ ${sum(d.loss)} a month` : ''}` : '',
     d.visits ? `Visits a week ${d.visits} · average ${sum(d.price)} · missed ${d.missed} · missed visits ≈ ${sum(d.loss)} a month` : '',
     '',
     'Message:',
@@ -74,6 +75,8 @@ export function parseLead(body) {
     biz: str(body.biz, 120) || '—',
     pains: list(body.pains, 8),
     parts: list(body.parts, 8),
+    // the visitor's own figures with their labels, e.g. "Patients a week: 60"
+    numbers: list(body.numbers, 4),
     total: num(body.total),
     // a range such as "5-7"; the currency is missing in messages from before the switch to shekels
     days: str(String(body.days ?? ''), 12),

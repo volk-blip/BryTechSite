@@ -1,7 +1,5 @@
 import type { Language } from '../../i18n/translations';
 
-export type BizId = 'clinic' | 'beauty' | 'fitness' | 'auto' | 'law' | 'school' | 'other';
-export type PainId = 'missed' | 'noshow' | 'phone' | 'twice' | 'numbers' | 'updates';
 export type ChannelId = 'whatsapp' | 'telegram' | 'email' | 'call';
 export type TimeId = 'morning' | 'afternoon' | 'evening' | 'any';
 
@@ -9,7 +7,8 @@ export interface DraftInput {
   biz: string;
   pains: string[];
   parts: string[];
-  visits: number;
+  /** the visitor's own figures, each with its label */
+  numbers: string[];
 }
 
 /** The chat's own answer when the AI is not reachable: built from keywords in what the visitor wrote. */
@@ -33,22 +32,14 @@ export interface BlueprintCopy {
   live: string;
   liveEmpty: string;
   hello: string;
-  biz: Record<BizId, string>;
   otherPh: string;
   q2: (biz: string) => string;
-  suggested: string;
-  pains: Record<PainId, string>;
   noPains: string;
   q3: string;
-  visits: string;
-  price: string;
-  missed: string;
   loss: string;
   perMonth: string;
-  numbersAnswer: (visits: number, price: string, missed: number) => string;
-  summary: (parts: string, total: string, days: string) => string;
+  summary: (parts: string) => string;
   lossLine: (loss: string) => string;
-  payback: (n: number) => string;
   offer: string;
   draft: (d: DraftInput) => string;
   messageLabel: string;
@@ -77,20 +68,32 @@ export interface BlueprintCopy {
   again: string;
   close: string;
   partsLabel: string;
-  total: string;
   time: string;
   days: string;
   lossNow: string;
   askLabel: string;
-  askPh: string;
   askSend: string;
-  orPick: string;
-  estimate: (total: string, days: string) => string;
-  plusCustom: string;
-  toBoris: string;
   talkLimit: string;
   local: LocalCopy;
   briefLocal: (words: string) => string;
+  heroA: string;
+  heroB: string;
+  heroSub: string;
+  orTell: string;
+  common: string;
+  greet: string;
+  askLine: string;
+  orWhatsapp: string;
+  toForm: string;
+  direct: string;
+  directHint: string;
+  example: string;
+  saw: string;
+  askEx: string[];
+  bizLine: (x: string) => string;
+  painLine: (x: string) => string;
+  numLine: (x: string) => string;
+  partLine: (x: string) => string;
 }
 
 const list = (xs: string[], and: string) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${and} ${xs[xs.length - 1]}`);
@@ -101,57 +104,40 @@ const listHe = (xs: string[]) => {
   return `${xs.slice(0, -1).join(', ')} ${/^[A-Za-z]/.test(last) ? 'ו־' : 'ו'}${last}`;
 };
 
+/** The message the visitor sends, written from the answers; it always asks for a quote. */
+const draftOf = (t: BlueprintCopy, d: DraftInput, join: (xs: string[]) => string) =>
+  [
+    t.greet,
+    d.biz ? t.bizLine(d.biz) : '',
+    d.pains.length ? t.painLine(d.pains.join('; ')) : '',
+    d.numbers.length ? t.numLine(d.numbers.join(', ')) : '',
+    d.parts.length ? t.partLine(join(d.parts)) : '',
+    t.askLine,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
 export const BLUEPRINT: Record<Language, BlueprintCopy> = {
   en: {
-    launcher: 'Your system in 60 s',
-    cardTitle: 'Not sure what you need?',
-    cardBody: 'Tell us in your own words what your business needs, see your system with a price, and leave Boris a message right here.',
-    cardButton: 'Build your blueprint',
-    title: 'System blueprint',
+    launcher: 'Build your system in 60 s',
+    cardTitle: 'What could run by itself in your business?',
+    cardBody: 'Pick your field, answer two short questions and watch your system come together. Then send us one message and we come back with a quote made for you.',
+    cardButton: 'Build my system',
+    title: 'Your system',
     assistant: 'BryTech',
     live: 'Live blueprint',
-    liveEmpty: 'Parts light up as you answer',
-    hello: 'Hi. Tell me in your own words what is going on in your business and what you would like to fix, and I will sketch the system that fits. Or pick your field below and I will ask the questions.',
-    biz: {
-      clinic: 'Medical or dental clinic',
-      beauty: 'Beauty salon or spa',
-      fitness: 'Fitness or yoga studio',
-      auto: 'Auto service',
-      law: 'Law firm or consultancy',
-      school: 'School or tutoring',
-      other: 'Something else',
-    },
-    otherPh: 'Type your business',
-    q2: (biz) => `${biz}, good. What slows the business down today? Pick everything that fits.`,
-    suggested: 'Suggested',
-    pains: {
-      missed: 'Messages wait too long for a reply',
-      noshow: 'Clients forget their visits',
-      phone: 'Bookings come only by phone',
-      twice: 'The same data is typed twice',
-      numbers: 'Nobody knows what came in today',
-      updates: 'Clients keep calling for updates',
-    },
-    noPains: 'Nothing in particular, show me the basics',
-    q3: 'Last one: your numbers, roughly. Move the sliders.',
-    visits: 'Visits a week',
-    price: 'Average visit price',
-    missed: 'Missed visits a week',
-    loss: 'Missed visits cost you about',
-    perMonth: 'a month',
-    numbersAnswer: (v, p, m) => `About ${v} visits a week at ${p}, ${m} missed`,
-    summary: (parts, total, days) => `Here is your system: ${parts}. ${total} once, ready in ${days} working days.`,
-    lossLine: (loss) => `Right now missed visits cost you about ${loss} a month.`,
-    payback: (n) => (n <= 1 ? 'If the system saves those visits, it pays for itself within a month.' : `If the system saves those visits, it pays for itself in about ${n} months.`),
-    offer: 'Want Boris to look at it? I drafted a message for you. Change anything you like and tell us how to reach you.',
-    draft: (d) =>
-      [
-        `Hi Boris. Our business: ${d.biz.toLowerCase()}${d.visits ? `, about ${d.visits} visits a week` : ''}.`,
-        d.pains.length ? `What slows us down: ${d.pains.map((p) => p.toLowerCase()).join('; ')}.` : '',
-        d.parts.length ? `We would like to talk about ${list(d.parts, 'and')}.` : '',
-      ]
-        .filter(Boolean)
-        .join(' '),
+    liveEmpty: 'Your system builds itself here as you answer',
+    hello: 'Hi. Tell us in your own words what is going on in your business and what you would like to fix, and we will sketch the system that fits.',
+    otherPh: 'What kind of business is it?',
+    q2: (biz) => `${biz}, we know the field. What sounds familiar? Pick everything that fits.`,
+    noPains: 'I just want to see what is possible',
+    q3: 'Now your numbers, roughly. We started from what is reasonable for your field, so move them to your own.',
+    loss: 'That comes to about',
+    perMonth: 'a month slipping away',
+    summary: (parts) => `This is the system we would start with: ${parts}.`,
+    lossLine: (loss) => `By your numbers, about ${loss} a month is slipping away. That is where we would begin.`,
+    offer: 'One step left. Your message is already written: add how to reach you and send it. We come back with a quote made for your business.',
+    draft: (d) => draftOf(BLUEPRINT.en, d, (xs) => list(xs, 'and')),
     messageLabel: 'Your message',
     name: 'Your name',
     reach: 'How should we reach you?',
@@ -159,13 +145,13 @@ export const BLUEPRINT: Record<Language, BlueprintCopy> = {
     contactPh: { whatsapp: 'Your WhatsApp number', telegram: 'Your @username or number', email: 'you@company.com', call: 'Your phone number' },
     timeLabel: 'Best time',
     times: { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', any: 'Any time' },
-    send: 'Send to Boris',
+    send: 'Send and get a quote',
     sending: 'Sending…',
     contactError: 'Add a number, username or email so we can reply.',
-    sentTitle: 'Sent. Your blueprint is with Boris.',
+    sentTitle: 'Sent. Your message is with us.',
     channelIn: { whatsapp: 'on WhatsApp', telegram: 'on Telegram', email: 'by email', call: 'by phone' },
-    sentBody: (ch) => `He replies ${ch} within a working day with a plan and a fixed price.`,
-    sentFaster: 'Want it faster? Write on WhatsApp',
+    sentBody: (ch) => `We will reply ${ch} within a working day with a plan and a quote made for your business.`,
+    sentFaster: 'Want it faster? Continue on WhatsApp',
     failTitle: 'Send it in one tap instead',
     failBody: 'The message did not go through from here. Send the same text on WhatsApp or Telegram.',
     whatsapp: 'Send on WhatsApp',
@@ -173,22 +159,34 @@ export const BLUEPRINT: Record<Language, BlueprintCopy> = {
     copied: 'Your message is copied. Paste it into the Telegram chat that just opened.',
     next: 'Continue',
     back: 'Back',
-    build: 'Build my blueprint',
+    build: 'Show me my system',
     again: 'Start over',
     close: 'Close',
     partsLabel: 'Parts',
-    total: 'One-time price',
     time: 'Build time',
     days: 'working days',
-    lossNow: 'Missed visits now',
+    lossNow: 'Slipping away now',
     askLabel: 'Describe your business and what you need',
-    askPh: 'For example: a dental clinic, patients forget visits and we answer WhatsApp all evening',
     askSend: 'Send',
-    orPick: 'Or pick your field',
-    estimate: (total, days) => `Estimate: ${total} · ${days} working days`,
-    plusCustom: 'plus a custom part, priced on a call',
-    toBoris: 'Send this to Boris',
-    talkLimit: 'That is plenty for a first look. Send it to Boris and he will go through the rest with you.',
+    talkLimit: 'That is plenty for a first look. Send it to us and we will go through the rest with you.',
+    heroA: 'Let’s build a system',
+    heroB: 'that works while you do',
+    heroSub: 'Pick your field. Two short questions, and you send us one message to get a quote made for you.',
+    orTell: 'Or tell us in your own words',
+    askEx: ['A dental clinic. Patients forget visits and we answer WhatsApp all evening', 'I run a garage and customers call all day to ask if the car is ready', 'A Pilates studio, sign-up is still in a WhatsApp group'],
+    common: 'Common',
+    greet: 'Hello BryTech.',
+    bizLine: (b) => `Our business: ${b}.`,
+    painLine: (p) => `What we would like to fix: ${p}.`,
+    numLine: (n) => `Roughly, ${n}.`,
+    partLine: (p) => `We would like to talk about ${p}.`,
+    askLine: 'Please send us a quote.',
+    orWhatsapp: 'Or send it on WhatsApp',
+    toForm: 'Send this and get a quote',
+    direct: 'Send a message now',
+    directHint: 'Prefer to talk? Send a message at any step.',
+    example: 'How it could look',
+    saw: 'You see',
     local: {
       needMore: 'Tell me a little more: what kind of business is it, and what takes the most time or loses the most clients today?',
       lead: (biz) => (biz ? `${biz}, got it.` : 'Got it.'),
@@ -201,62 +199,32 @@ export const BLUEPRINT: Record<Language, BlueprintCopy> = {
         portal: 'a client portal where clients see progress without calling',
         finance: 'finance that counts payments, commissions and stock for you',
       },
-      custom: 'What goes beyond these we shape as a custom system on a call.',
-      next: 'Add details if you like, or send this to Boris and he will come back with a plan and a fixed price.',
+      custom: 'What goes beyond these we shape as a custom system with you.',
+      next: 'Add details if you like, or send us the message and we will come back with a plan and a quote.',
       chips: ['We also take payments', 'We get a lot of WhatsApp messages', 'We have no website yet'],
     },
-    briefLocal: (words) => `Hi Boris. ${words}`,
+    briefLocal: (words) => `Hello BryTech. ${words}`,
   },
   ru: {
-    launcher: 'Ваша система за 60 с',
-    cardTitle: 'Не знаете, что вам нужно?',
-    cardBody: 'Расскажите своими словами, что нужно вашему бизнесу, посмотрите свою систему с ценой и оставьте Борису сообщение прямо здесь.',
-    cardButton: 'Собрать схему',
-    title: 'Схема системы',
+    launcher: 'Соберите систему за 60 с',
+    cardTitle: 'Что в вашем бизнесе может работать само?',
+    cardBody: 'Выберите сферу, ответьте на два коротких вопроса и посмотрите, как складывается ваша система. Потом отправьте нам одно сообщение, и мы вернёмся с предложением именно для вас.',
+    cardButton: 'Собрать мою систему',
+    title: 'Ваша система',
     assistant: 'BryTech',
-    live: 'Схема в реальном времени',
-    liveEmpty: 'Модули загораются по мере ответов',
-    hello: 'Здравствуйте. Расскажите своими словами, что происходит в вашем бизнесе и что хотелось бы исправить, а я набросаю систему, которая подойдёт. Или выберите сферу ниже, и я задам вопросы.',
-    biz: {
-      clinic: 'Медицинская или стоматологическая клиника',
-      beauty: 'Салон красоты или спа',
-      fitness: 'Фитнес или йога-студия',
-      auto: 'Автосервис',
-      law: 'Юридическая или консалтинговая фирма',
-      school: 'Школа или репетиторство',
-      other: 'Что-то другое',
-    },
-    otherPh: 'Напишите, какой у вас бизнес',
-    q2: (biz) => `${biz}, отлично. Что сейчас тормозит бизнес? Выберите всё, что подходит.`,
-    suggested: 'Советуем',
-    pains: {
-      missed: 'Сообщения слишком долго ждут ответа',
-      noshow: 'Клиенты забывают о визитах',
-      phone: 'Запись только по телефону',
-      twice: 'Одни и те же данные вводятся дважды',
-      numbers: 'Никто не знает, сколько пришло сегодня',
-      updates: 'Клиенты постоянно звонят узнать статус',
-    },
-    noPains: 'Ничего особенного, покажите основу',
-    q3: 'Последний вопрос: ваши цифры, примерно. Подвигайте ползунки.',
-    visits: 'Визитов в неделю',
-    price: 'Средний чек',
-    missed: 'Пропущенных визитов в неделю',
-    loss: 'Пропущенные визиты стоят вам около',
-    perMonth: 'в месяц',
-    numbersAnswer: (v, p, m) => `Около ${v} визитов в неделю, средний чек ${p}, пропусков ${m}`,
-    summary: (parts, total, days) => `Вот ваша система: ${parts}. ${total} один раз, готово за ${days} рабочих дней.`,
-    lossLine: (loss) => `Сейчас пропущенные визиты стоят вам около ${loss} в месяц.`,
-    payback: (n) => (n <= 1 ? 'Если система сохранит эти визиты, она окупится за месяц.' : `Если система сохранит эти визиты, она окупится примерно за ${n} мес.`),
-    offer: 'Показать это Борису? Я набросал сообщение за вас. Измените что угодно и напишите, как с вами связаться.',
-    draft: (d) =>
-      [
-        `Здравствуйте, Борис! Наш бизнес: ${d.biz.toLowerCase()}${d.visits ? `, около ${d.visits} визитов в неделю` : ''}.`,
-        d.pains.length ? `Что нам мешает: ${d.pains.map((p) => p.toLowerCase()).join('; ')}.` : '',
-        d.parts.length ? `Хотим обсудить: ${list(d.parts, 'и')}.` : '',
-      ]
-        .filter(Boolean)
-        .join(' '),
+    live: 'Живая схема',
+    liveEmpty: 'Ваша система собирается здесь по мере ответов',
+    hello: 'Здравствуйте. Расскажите своими словами, что происходит в вашем бизнесе и что хотелось бы исправить, а мы набросаем систему, которая подойдёт.',
+    otherPh: 'Какой у вас бизнес?',
+    q2: (biz) => `${biz}, эта сфера нам знакома. Что похоже на вас? Отметьте всё, что подходит.`,
+    noPains: 'Просто хочу увидеть, что возможно',
+    q3: 'Теперь ваши цифры, примерно. Мы начали с разумных для вашей сферы, подвиньте их под себя.',
+    loss: 'Это примерно',
+    perMonth: 'в месяц мимо кассы',
+    summary: (parts) => `Вот система, с которой мы бы начали: ${parts}.`,
+    lossLine: (loss) => `По вашим цифрам, около ${loss} в месяц проходит мимо. С этого мы бы и начали.`,
+    offer: 'Остался один шаг. Сообщение уже написано: добавьте, как с вами связаться, и отправьте. Мы вернёмся с предложением для вашего бизнеса.',
+    draft: (d) => draftOf(BLUEPRINT.ru, d, (xs) => list(xs, 'и')),
     messageLabel: 'Ваше сообщение',
     name: 'Ваше имя',
     reach: 'Как с вами связаться?',
@@ -264,13 +232,13 @@ export const BLUEPRINT: Record<Language, BlueprintCopy> = {
     contactPh: { whatsapp: 'Ваш номер в WhatsApp', telegram: 'Ваш @username или номер', email: 'you@company.com', call: 'Ваш номер телефона' },
     timeLabel: 'Удобное время',
     times: { morning: 'Утро', afternoon: 'День', evening: 'Вечер', any: 'Любое' },
-    send: 'Отправить Борису',
+    send: 'Отправить и получить предложение',
     sending: 'Отправляем…',
     contactError: 'Добавьте номер, username или почту, чтобы мы могли ответить.',
-    sentTitle: 'Отправлено. Ваша схема у Бориса.',
+    sentTitle: 'Отправлено. Ваше сообщение у нас.',
     channelIn: { whatsapp: 'в WhatsApp', telegram: 'в Telegram', email: 'на почту', call: 'звонком' },
-    sentBody: (ch) => `Он ответит ${ch} в течение рабочего дня с планом и фиксированной ценой.`,
-    sentFaster: 'Хотите быстрее? Напишите в WhatsApp',
+    sentBody: (ch) => `Мы ответим ${ch} в течение рабочего дня с планом и предложением для вашего бизнеса.`,
+    sentFaster: 'Хотите быстрее? Продолжим в WhatsApp',
     failTitle: 'Отправьте в одно касание',
     failBody: 'Отсюда сообщение не ушло. Отправьте тот же текст в WhatsApp или Telegram.',
     whatsapp: 'Отправить в WhatsApp',
@@ -278,22 +246,34 @@ export const BLUEPRINT: Record<Language, BlueprintCopy> = {
     copied: 'Сообщение скопировано. Вставьте его в чат Telegram, который только что открылся.',
     next: 'Дальше',
     back: 'Назад',
-    build: 'Собрать схему',
+    build: 'Показать мою систему',
     again: 'Начать заново',
     close: 'Закрыть',
     partsLabel: 'Модули',
-    total: 'Разовая цена',
     time: 'Срок',
     days: 'рабочих дней',
-    lossNow: 'Пропущенные визиты сейчас',
+    lossNow: 'Сейчас проходит мимо',
     askLabel: 'Опишите бизнес и что вам нужно',
-    askPh: 'Например: стоматология, пациенты забывают о визитах, а мы весь вечер отвечаем в WhatsApp',
     askSend: 'Отправить',
-    orPick: 'Или выберите сферу',
-    estimate: (total, days) => `Оценка: ${total} · срок ${days} раб. дн.`,
-    plusCustom: 'плюс индивидуальная часть, цена после звонка',
-    toBoris: 'Отправить Борису',
-    talkLimit: 'Для первого взгляда этого достаточно. Отправьте это Борису, остальное он обсудит с вами.',
+    talkLimit: 'Для первого взгляда этого достаточно. Отправьте нам сообщение, остальное обсудим вместе.',
+    heroA: 'Соберём систему,',
+    heroB: 'которая работает вместе с вами',
+    heroSub: 'Выберите сферу. Два коротких вопроса, и вы отправляете нам одно сообщение, чтобы получить предложение именно для вас.',
+    orTell: 'Или расскажите своими словами',
+    askEx: ['Стоматология: пациенты забывают о визитах, весь вечер сидим в WhatsApp', 'У меня автосервис, весь день звонят узнать, готова ли машина', 'Студия пилатеса, запись до сих пор в группе WhatsApp'],
+    common: 'Часто',
+    greet: 'Здравствуйте, BryTech!',
+    bizLine: (b) => `Наш бизнес: ${b}.`,
+    painLine: (p) => `Что хотим исправить: ${p}.`,
+    numLine: (n) => `Примерные цифры: ${n}.`,
+    partLine: (p) => `Хотим обсудить: ${p}.`,
+    askLine: 'Пришлите нам, пожалуйста, предложение.',
+    orWhatsapp: 'Или отправьте в WhatsApp',
+    toForm: 'Отправить и получить предложение',
+    direct: 'Написать нам сейчас',
+    directHint: 'Удобнее сразу поговорить? Напишите на любом шаге.',
+    example: 'Как это может выглядеть',
+    saw: 'Вы видите',
     local: {
       needMore: 'Расскажите чуть подробнее: какой у вас бизнес и что сейчас отнимает больше всего времени или клиентов?',
       lead: (biz) => (biz ? `${biz}, понял.` : 'Понял.'),
@@ -306,62 +286,32 @@ export const BLUEPRINT: Record<Language, BlueprintCopy> = {
         portal: 'личный кабинет, где клиенты видят статус без звонков',
         finance: 'финансы, где оплаты, проценты сотрудникам и склад считаются сами',
       },
-      custom: 'Всё, что выходит за эти модули, соберём как индивидуальную систему после звонка.',
-      next: 'Добавьте детали, если хотите, или отправьте это Борису: он вернётся с планом и фиксированной ценой.',
+      custom: 'Всё, что выходит за эти модули, соберём с вами как индивидуальную систему.',
+      next: 'Добавьте детали, если хотите, или отправьте нам сообщение: мы вернёмся с планом и предложением.',
       chips: ['Ещё принимаем оплаты', 'Нам много пишут в WhatsApp', 'Сайта пока нет'],
     },
-    briefLocal: (words) => `Здравствуйте, Борис. ${words}`,
+    briefLocal: (words) => `Здравствуйте, BryTech! ${words}`,
   },
   uk: {
-    launcher: 'Ваша система за 60 с',
-    cardTitle: 'Не знаєте, що вам потрібно?',
-    cardBody: 'Розкажіть своїми словами, що потрібно вашому бізнесу, подивіться свою систему з ціною й залиште Борису повідомлення просто тут.',
-    cardButton: 'Зібрати схему',
-    title: 'Схема системи',
+    launcher: 'Зберіть систему за 60 с',
+    cardTitle: 'Що у вашому бізнесі може працювати саме?',
+    cardBody: 'Оберіть сферу, дайте відповідь на два короткі запитання й подивіться, як складається ваша система. Потім надішліть нам одне повідомлення, і ми повернемося з пропозицією саме для вас.',
+    cardButton: 'Зібрати мою систему',
+    title: 'Ваша система',
     assistant: 'BryTech',
-    live: 'Схема в реальному часі',
-    liveEmpty: 'Модулі засвічуються в міру відповідей',
-    hello: 'Вітаю. Розкажіть своїми словами, що відбувається у вашому бізнесі й що хотілося б виправити, а я накидаю систему, яка підійде. Або оберіть сферу нижче, і я поставлю запитання.',
-    biz: {
-      clinic: 'Медична або стоматологічна клініка',
-      beauty: 'Салон краси або спа',
-      fitness: 'Фітнес або йога-студія',
-      auto: 'Автосервіс',
-      law: 'Юридична або консалтингова фірма',
-      school: 'Школа або репетиторство',
-      other: 'Щось інше',
-    },
-    otherPh: 'Напишіть, який у вас бізнес',
-    q2: (biz) => `${biz}, чудово. Що зараз гальмує бізнес? Оберіть усе, що підходить.`,
-    suggested: 'Радимо',
-    pains: {
-      missed: 'Повідомлення надто довго чекають на відповідь',
-      noshow: 'Клієнти забувають про візити',
-      phone: 'Запис лише телефоном',
-      twice: 'Ті самі дані вводяться двічі',
-      numbers: 'Ніхто не знає, скільки надійшло сьогодні',
-      updates: 'Клієнти постійно телефонують дізнатися статус',
-    },
-    noPains: 'Нічого особливого, покажіть основу',
-    q3: 'Останнє запитання: ваші цифри, приблизно. Посуньте повзунки.',
-    visits: 'Візитів на тиждень',
-    price: 'Середній чек',
-    missed: 'Пропущених візитів на тиждень',
-    loss: 'Пропущені візити коштують вам близько',
-    perMonth: 'на місяць',
-    numbersAnswer: (v, p, m) => `Близько ${v} візитів на тиждень, середній чек ${p}, пропусків ${m}`,
-    summary: (parts, total, days) => `Ось ваша система: ${parts}. ${total} один раз, готово за ${days} робочих днів.`,
-    lossLine: (loss) => `Зараз пропущені візити коштують вам близько ${loss} на місяць.`,
-    payback: (n) => (n <= 1 ? 'Якщо система збереже ці візити, вона окупиться за місяць.' : `Якщо система збереже ці візити, вона окупиться приблизно за ${n} міс.`),
-    offer: 'Показати це Борису? Я накидав повідомлення за вас. Змініть що завгодно й напишіть, як з вами зв’язатися.',
-    draft: (d) =>
-      [
-        `Вітаю, Борисе! Наш бізнес: ${d.biz.toLowerCase()}${d.visits ? `, близько ${d.visits} візитів на тиждень` : ''}.`,
-        d.pains.length ? `Що нам заважає: ${d.pains.map((p) => p.toLowerCase()).join('; ')}.` : '',
-        d.parts.length ? `Хочемо обговорити: ${list(d.parts, 'і')}.` : '',
-      ]
-        .filter(Boolean)
-        .join(' '),
+    live: 'Жива схема',
+    liveEmpty: 'Ваша система збирається тут у міру відповідей',
+    hello: 'Вітаємо. Розкажіть своїми словами, що відбувається у вашому бізнесі й що хотілося б виправити, а ми накидаємо систему, яка підійде.',
+    otherPh: 'Який у вас бізнес?',
+    q2: (biz) => `${biz}, ця сфера нам знайома. Що схоже на вас? Позначте все, що підходить.`,
+    noPains: 'Просто хочу побачити, що можливо',
+    q3: 'Тепер ваші цифри, приблизно. Ми почали з розумних для вашої сфери, посуньте їх під себе.',
+    loss: 'Це приблизно',
+    perMonth: 'на місяць повз касу',
+    summary: (parts) => `Ось система, з якої ми б почали: ${parts}.`,
+    lossLine: (loss) => `За вашими цифрами, близько ${loss} на місяць проходить повз. З цього ми б і почали.`,
+    offer: 'Лишився один крок. Повідомлення вже написане: додайте, як з вами зв’язатися, і надішліть. Ми повернемося з пропозицією для вашого бізнесу.',
+    draft: (d) => draftOf(BLUEPRINT.uk, d, (xs) => list(xs, 'і')),
     messageLabel: 'Ваше повідомлення',
     name: 'Ваше ім’я',
     reach: 'Як з вами зв’язатися?',
@@ -369,13 +319,13 @@ export const BLUEPRINT: Record<Language, BlueprintCopy> = {
     contactPh: { whatsapp: 'Ваш номер у WhatsApp', telegram: 'Ваш @username або номер', email: 'you@company.com', call: 'Ваш номер телефону' },
     timeLabel: 'Зручний час',
     times: { morning: 'Ранок', afternoon: 'День', evening: 'Вечір', any: 'Будь-коли' },
-    send: 'Надіслати Борису',
+    send: 'Надіслати й отримати пропозицію',
     sending: 'Надсилаємо…',
     contactError: 'Додайте номер, username або пошту, щоб ми могли відповісти.',
-    sentTitle: 'Надіслано. Ваша схема в Бориса.',
+    sentTitle: 'Надіслано. Ваше повідомлення в нас.',
     channelIn: { whatsapp: 'у WhatsApp', telegram: 'у Telegram', email: 'на пошту', call: 'дзвінком' },
-    sentBody: (ch) => `Він відповість ${ch} протягом робочого дня з планом і фіксованою ціною.`,
-    sentFaster: 'Хочете швидше? Напишіть у WhatsApp',
+    sentBody: (ch) => `Ми відповімо ${ch} протягом робочого дня з планом і пропозицією для вашого бізнесу.`,
+    sentFaster: 'Хочете швидше? Продовжимо у WhatsApp',
     failTitle: 'Надішліть в один дотик',
     failBody: 'Звідси повідомлення не пішло. Надішліть той самий текст у WhatsApp або Telegram.',
     whatsapp: 'Надіслати у WhatsApp',
@@ -383,22 +333,34 @@ export const BLUEPRINT: Record<Language, BlueprintCopy> = {
     copied: 'Повідомлення скопійовано. Вставте його в чат Telegram, який щойно відкрився.',
     next: 'Далі',
     back: 'Назад',
-    build: 'Зібрати схему',
+    build: 'Показати мою систему',
     again: 'Почати знову',
     close: 'Закрити',
     partsLabel: 'Модулі',
-    total: 'Разова ціна',
     time: 'Строк',
     days: 'робочих днів',
-    lossNow: 'Пропущені візити зараз',
+    lossNow: 'Зараз проходить повз',
     askLabel: 'Опишіть бізнес і що вам потрібно',
-    askPh: 'Наприклад: стоматологія, пацієнти забувають про візити, а ми весь вечір відповідаємо у WhatsApp',
     askSend: 'Надіслати',
-    orPick: 'Або оберіть сферу',
-    estimate: (total, days) => `Оцінка: ${total} · термін ${days} роб. дн.`,
-    plusCustom: 'плюс індивідуальна частина, ціна після дзвінка',
-    toBoris: 'Надіслати Борису',
-    talkLimit: 'Для першого погляду цього достатньо. Надішліть це Борису, решту він обговорить з вами.',
+    talkLimit: 'Для першого погляду цього достатньо. Надішліть нам повідомлення, решту обговоримо разом.',
+    heroA: 'Зберемо систему,',
+    heroB: 'яка працює разом з вами',
+    heroSub: 'Оберіть сферу. Два короткі запитання, і ви надсилаєте нам одне повідомлення, щоб отримати пропозицію саме для вас.',
+    orTell: 'Або розкажіть своїми словами',
+    askEx: ['Стоматологія: пацієнти забувають про візити, увесь вечір у WhatsApp', 'У мене автосервіс, увесь день дзвонять дізнатися, чи готова машина', 'Студія пілатесу, запис досі у групі WhatsApp'],
+    common: 'Часто',
+    greet: 'Вітаю, BryTech!',
+    bizLine: (b) => `Наш бізнес: ${b}.`,
+    painLine: (p) => `Що хочемо виправити: ${p}.`,
+    numLine: (n) => `Приблизні цифри: ${n}.`,
+    partLine: (p) => `Хочемо обговорити: ${p}.`,
+    askLine: 'Надішліть нам, будь ласка, пропозицію.',
+    orWhatsapp: 'Або надішліть у WhatsApp',
+    toForm: 'Надіслати й отримати пропозицію',
+    direct: 'Написати нам зараз',
+    directHint: 'Зручніше одразу поговорити? Напишіть на будь-якому кроці.',
+    example: 'Як це може виглядати',
+    saw: 'Ви бачите',
     local: {
       needMore: 'Розкажіть трохи докладніше: який у вас бізнес і що зараз забирає найбільше часу або клієнтів?',
       lead: (biz) => (biz ? `${biz}, зрозумів.` : 'Зрозумів.'),
@@ -411,62 +373,32 @@ export const BLUEPRINT: Record<Language, BlueprintCopy> = {
         portal: 'особистий кабінет, де клієнти бачать статус без дзвінків',
         finance: 'фінанси, де оплати, відсотки працівникам і склад рахуються самі',
       },
-      custom: 'Усе, що виходить за ці модулі, зберемо як індивідуальну систему після дзвінка.',
-      next: 'Додайте деталі, якщо хочете, або надішліть це Борису: він повернеться з планом і фіксованою ціною.',
+      custom: 'Усе, що виходить за ці модулі, зберемо з вами як індивідуальну систему.',
+      next: 'Додайте деталі, якщо хочете, або надішліть нам повідомлення: ми повернемося з планом і пропозицією.',
       chips: ['Ще приймаємо оплати', 'Нам багато пишуть у WhatsApp', 'Сайту поки немає'],
     },
-    briefLocal: (words) => `Вітаю, Борисе. ${words}`,
+    briefLocal: (words) => `Вітаю, BryTech! ${words}`,
   },
   he: {
-    launcher: 'המערכת שלכם ב־60 שניות',
-    cardTitle: 'לא בטוחים מה אתם צריכים?',
-    cardBody: 'ספרו במילים שלכם מה העסק צריך, ראו את המערכת שלכם עם מחיר והשאירו לבוריס הודעה כאן באתר.',
-    cardButton: 'לבנות את השרטוט',
-    title: 'שרטוט המערכת',
+    launcher: 'בונים לכם מערכת ב־60 שניות',
+    cardTitle: 'מה בעסק שלכם יכול לעבוד לבד?',
+    cardBody: 'בחרו תחום, ענו על שתי שאלות קצרות וראו איך המערכת שלכם נבנית. אחר כך שלחו לנו הודעה אחת ונחזור עם הצעה שמותאמת לכם.',
+    cardButton: 'לבנות את המערכת שלי',
+    title: 'המערכת שלכם',
     assistant: 'BryTech',
     live: 'שרטוט חי',
-    liveEmpty: 'הרכיבים נדלקים תוך כדי התשובות',
-    hello: 'שלום. ספרו במילים שלכם מה קורה בעסק ומה הייתם רוצים לתקן, ואשרטט את המערכת שמתאימה. או בחרו תחום למטה ואשאל את השאלות.',
-    biz: {
-      clinic: 'קליניקה רפואית או מרפאת שיניים',
-      beauty: 'מספרה, סלון יופי או ספא',
-      fitness: 'סטודיו לכושר או ליוגה',
-      auto: 'מוסך',
-      law: 'משרד עורכי דין או ייעוץ',
-      school: 'בית ספר או שיעורים פרטיים',
-      other: 'משהו אחר',
-    },
-    otherPh: 'כתבו איזה עסק יש לכם',
-    q2: (biz) => `${biz}, מצוין. מה מאט את העסק היום? בחרו את כל מה שמתאים.`,
-    suggested: 'מומלץ',
-    pains: {
-      missed: 'הודעות מחכות יותר מדי לתשובה',
-      noshow: 'לקוחות שוכחים את התור',
-      phone: 'קובעים תורים רק בטלפון',
-      twice: 'אותם נתונים מוקלדים פעמיים',
-      numbers: 'אף אחד לא יודע כמה נכנס היום',
-      updates: 'לקוחות מתקשרים כל הזמן לשאול מה המצב',
-    },
-    noPains: 'שום דבר מיוחד, תראו לי את הבסיס',
-    q3: 'שאלה אחרונה: המספרים שלכם, בערך. הזיזו את המחוונים.',
-    visits: 'ביקורים בשבוע',
-    price: 'מחיר ממוצע לביקור',
-    missed: 'ביקורים שהוחמצו בשבוע',
-    loss: 'ביקורים שהוחמצו עולים לכם בערך',
-    perMonth: 'בחודש',
-    numbersAnswer: (v, p, m) => `בערך ${v} ביקורים בשבוע, ממוצע ${p}, ${m} מוחמצים`,
-    summary: (parts, total, days) => `זו המערכת שלכם: ${parts}. ${total} חד-פעמי, מוכנה תוך ${days} ימי עבודה.`,
-    lossLine: (loss) => `כרגע ביקורים מוחמצים עולים לכם בערך ${loss} בחודש.`,
-    payback: (n) => (n <= 1 ? 'אם המערכת תציל את הביקורים האלה, היא מחזירה את עצמה תוך חודש.' : `אם המערכת תציל את הביקורים האלה, היא מחזירה את עצמה תוך כ־${n} חודשים.`),
-    offer: 'להראות את זה לבוריס? ניסחתי בשבילכם הודעה. שנו מה שתרצו וכתבו איך לחזור אליכם.',
-    draft: (d) =>
-      [
-        `שלום בוריס. העסק שלנו: ${d.biz}${d.visits ? `, בערך ${d.visits} ביקורים בשבוע` : ''}.`,
-        d.pains.length ? `מה שמאט אותנו: ${d.pains.join('; ')}.` : '',
-        d.parts.length ? `נשמח לדבר על ${listHe(d.parts)}.` : '',
-      ]
-        .filter(Boolean)
-        .join(' '),
+    liveEmpty: 'המערכת שלכם נבנית כאן תוך כדי התשובות',
+    hello: 'שלום. ספרו במילים שלכם מה קורה בעסק ומה הייתם רוצים לתקן, ונשרטט את המערכת שמתאימה.',
+    otherPh: 'איזה עסק יש לכם?',
+    q2: (biz) => `${biz}, תחום שאנחנו מכירים. מה נשמע לכם מוכר? סמנו את כל מה שמתאים.`,
+    noPains: 'רק רוצה לראות מה אפשר',
+    q3: 'עכשיו המספרים שלכם, בערך. התחלנו ממה שסביר בתחום, הזיזו למספרים שלכם.',
+    loss: 'זה יוצא בערך',
+    perMonth: 'בחודש שהולכים לאיבוד',
+    summary: (parts) => `זו המערכת שהיינו מתחילים איתה: ${parts}.`,
+    lossLine: (loss) => `לפי המספרים שלכם, בערך ${loss} בחודש הולכים לאיבוד. משם היינו מתחילים.`,
+    offer: 'נשאר צעד אחד. ההודעה כבר כתובה: הוסיפו איך לחזור אליכם ושלחו. נחזור עם הצעה שמותאמת לעסק שלכם.',
+    draft: (d) => draftOf(BLUEPRINT.he, d, listHe),
     messageLabel: 'ההודעה שלכם',
     name: 'השם שלכם',
     reach: 'איך לחזור אליכם?',
@@ -474,13 +406,13 @@ export const BLUEPRINT: Record<Language, BlueprintCopy> = {
     contactPh: { whatsapp: 'המספר שלכם בוואטסאפ', telegram: 'ה־@username או המספר שלכם', email: 'you@company.com', call: 'מספר הטלפון שלכם' },
     timeLabel: 'זמן נוח',
     times: { morning: 'בוקר', afternoon: 'צהריים', evening: 'ערב', any: 'כל זמן' },
-    send: 'לשלוח לבוריס',
+    send: 'לשלוח ולקבל הצעה',
     sending: 'שולחים…',
     contactError: 'הוסיפו מספר, שם משתמש או מייל כדי שנוכל לחזור אליכם.',
-    sentTitle: 'נשלח. השרטוט שלכם אצל בוריס.',
+    sentTitle: 'נשלח. ההודעה שלכם אצלנו.',
     channelIn: { whatsapp: 'בוואטסאפ', telegram: 'בטלגרם', email: 'במייל', call: 'בטלפון' },
-    sentBody: (ch) => `הוא יחזור אליכם ${ch} תוך יום עבודה עם תוכנית ומחיר קבוע.`,
-    sentFaster: 'רוצים מהר יותר? כתבו בוואטסאפ',
+    sentBody: (ch) => `נחזור אליכם ${ch} תוך יום עבודה עם תוכנית והצעה שמותאמת לעסק שלכם.`,
+    sentFaster: 'רוצים מהר יותר? נמשיך בוואטסאפ',
     failTitle: 'שלחו בלחיצה אחת',
     failBody: 'ההודעה לא נשלחה מכאן. שלחו את אותו טקסט בוואטסאפ או בטלגרם.',
     whatsapp: 'לשלוח בוואטסאפ',
@@ -488,22 +420,34 @@ export const BLUEPRINT: Record<Language, BlueprintCopy> = {
     copied: "ההודעה הועתקה. הדביקו אותה בצ'אט הטלגרם שנפתח.",
     next: 'המשך',
     back: 'חזרה',
-    build: 'לבנות את השרטוט',
+    build: 'להראות לי את המערכת',
     again: 'להתחיל מחדש',
     close: 'סגירה',
     partsLabel: 'רכיבים',
-    total: 'מחיר חד-פעמי',
     time: 'זמן בנייה',
     days: 'ימי עבודה',
-    lossNow: 'ביקורים מוחמצים כרגע',
+    lossNow: 'הולך לאיבוד עכשיו',
     askLabel: 'תארו את העסק ומה אתם צריכים',
-    askPh: 'לדוגמה: מרפאת שיניים, מטופלים שוכחים תורים ואנחנו עונים בוואטסאפ כל הערב',
     askSend: 'שליחה',
-    orPick: 'או בחרו תחום',
-    estimate: (total, days) => `הערכה: ${total} · ${days} ימי עבודה`,
-    plusCustom: 'ועוד חלק בהתאמה אישית, מחיר אחרי שיחה',
-    toBoris: 'לשלוח לבוריס',
-    talkLimit: 'זה מספיק למבט ראשון. שלחו את זה לבוריס והוא יעבור איתכם על השאר.',
+    talkLimit: 'זה מספיק למבט ראשון. שלחו לנו את ההודעה ונעבור יחד על השאר.',
+    heroA: 'בואו נבנה מערכת',
+    heroB: 'שעובדת בשביל העסק שלכם',
+    heroSub: 'בחרו תחום. שתי שאלות קצרות, ואז שולחים לנו הודעה אחת ומקבלים הצעה שמותאמת לכם.',
+    orTell: 'או ספרו במילים שלכם',
+    askEx: ['מרפאת שיניים, מטופלים שוכחים תורים ואנחנו עונים בוואטסאפ כל הערב', 'יש לי מוסך וכל היום מתקשרים לשאול אם הרכב מוכן', 'סטודיו לפילאטיס, וההרשמה עדיין בקבוצת וואטסאפ'],
+    common: 'נפוץ',
+    greet: 'שלום BryTech.',
+    bizLine: (b) => `העסק שלנו: ${b}.`,
+    painLine: (p) => `מה שנרצה לתקן: ${p}.`,
+    numLine: (n) => `המספרים בערך: ${n}.`,
+    partLine: (p) => `נשמח לדבר על ${p}.`,
+    askLine: 'נשמח לקבל הצעת מחיר.',
+    orWhatsapp: 'או לשלוח בוואטסאפ',
+    toForm: 'לשלוח ולקבל הצעה',
+    direct: 'לשלוח הודעה עכשיו',
+    directHint: 'מעדיפים לדבר? אפשר לשלוח הודעה בכל שלב.',
+    example: 'ככה זה יכול להיראות',
+    saw: 'אתם רואים',
     local: {
       needMore: 'ספרו עוד קצת: איזה עסק זה, ומה לוקח היום הכי הרבה זמן או מאבד הכי הרבה לקוחות?',
       lead: (biz) => (biz ? `${biz}, הבנתי.` : 'הבנתי.'),
@@ -516,10 +460,10 @@ export const BLUEPRINT: Record<Language, BlueprintCopy> = {
         portal: 'פורטל לקוחות שבו רואים סטטוס בלי להתקשר',
         finance: 'מערכת כספים שמחשבת תשלומים, עמלות ומלאי בשבילכם',
       },
-      custom: 'מה שמעבר לחלקים האלה נתכנן כמערכת בהתאמה אישית אחרי שיחה.',
-      next: 'הוסיפו פרטים אם תרצו, או שלחו את זה לבוריס והוא יחזור עם תוכנית ומחיר קבוע.',
+      custom: 'מה שמעבר לחלקים האלה נתכנן יחד כמערכת בהתאמה אישית.',
+      next: 'הוסיפו פרטים אם תרצו, או שלחו לנו את ההודעה ונחזור עם תוכנית והצעה.',
       chips: ['אנחנו גם גובים תשלומים', 'מקבלים המון הודעות בוואטסאפ', 'אין לנו אתר עדיין'],
     },
-    briefLocal: (words) => `שלום בוריס. ${words}`,
+    briefLocal: (words) => `שלום BryTech. ${words}`,
   },
 };

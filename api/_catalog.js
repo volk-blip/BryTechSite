@@ -1,5 +1,5 @@
 /*
-  What BryTech sells, for the server: the chat's system prompt and the price check.
+  What BryTech sells, for the server: the chat's system prompt (FACTS carry no prices and no names, the chat shows neither) and the price check.
   Prices are in shekels, before VAT. Keep in step with PARTS, PACKAGES and WEBSITE_WITH_ANY in src/site/content.ts (scripts/check-catalog.mjs compares them).
   Files in api/ that start with "_" are not deployed as functions.
 */
@@ -37,15 +37,13 @@ export function quote(ids) {
 }
 
 export const FACTS = [
-  'BryTech is a small studio of two people: Boris Brygin (owner; runs every project and is responsible for the technology) and Danil Brygin (co-owner; talks with clients and builds each client\'s system).',
+  'BryTech is a small studio of two people who work with every client directly, from the first call to the launch.',
   'It builds one connected system for service businesses: clinics, beauty salons, fitness studios, auto services, law firms, schools and courses, and others that take bookings or run projects for clients.',
   'Parts can be taken one by one or together; together they share one database, so nothing is typed twice.',
-  'Prices are in Israeli shekels, one-time, before VAT. Fees of outside providers (WhatsApp Business API, SMS, card processing) are paid by the client directly to the provider.',
-  'The website costs ₪2,500 instead of ₪5,500 when any other part or a custom system is taken.',
-  'Packages: Start ₪9,500 (website, booking, bots), Business ₪18,900 (website, booking, CRM, bots), Complete ₪28,500 (all six parts).',
-  'An optional care plan (hosting, daily backups, monitoring, security updates, API upkeep, up to 2 hours of small changes) costs ₪450 to ₪750 a month before VAT. The client may also host and maintain the system on their own.',
-  'A custom system covers what no part covers: integrations with other software, dashboards, AI agents, a mobile app, a process specific to the business. It starts at ₪35,000 and is priced after a call.',
-  'The list prices are standard; the final price is fixed on a call before any work starts.',
+  'The build is a one-time payment. Fees of outside providers (WhatsApp Business API, SMS, card processing) are paid by the client directly to the provider.',
+  'An optional care plan (hosting, daily backups, monitoring, security updates, API upkeep, up to 2 hours of small changes) is available monthly. The client may also host and maintain the system on their own.',
+  'A custom system covers what no part covers: integrations with other software, dashboards, AI agents, a mobile app, a process specific to the business.',
+  'Every client gets a quote made for their business, and the price is fixed before any work starts.',
   'The business owns the code and the data. No per-seat fees. No commission on bookings or payments; payments go to the business\'s own merchant account (Monobank, LiqPay, Bit, Tranzila, Stripe and others).',
   'Existing clients, visit history and services are imported from Excel, Google Sheets or the current CRM at no extra cost.',
   'Work is in English, Russian, Ukrainian and Hebrew; clients are mostly in Ukraine and Israel but can be anywhere.',
