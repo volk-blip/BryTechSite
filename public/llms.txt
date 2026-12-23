@@ -13,7 +13,7 @@
 
 ## Packages (one-time, before VAT)
 
-- Start, ₪9,500, 10-12 working days: website, booking, simple WhatsApp and Telegram reminders.
+- Start, ₪9,500, 10-12 working days: website, booking, bots.
 - Business, ₪18,900, 18-22 working days: website, booking, CRM, bots.
 - Complete, ₪28,500, 25-30 working days: all six parts.
 - Custom, from ₪35,000, after a scoping call: AI agents, permissions for several branches, ERP and API integrations, a mobile app.

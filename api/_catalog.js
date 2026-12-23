@@ -14,8 +14,9 @@ export const PARTS = [
 ];
 export const PART_IDS = PARTS.map((p) => p.id);
 export const WEBSITE_WITH_ANY = 2500;
-/** Packages whose price applies by itself when a selection contains them (Start has lighter reminders, so it is chosen on the page only). */
+/** Packages: the price applies by itself when a selection contains one. */
 export const PACKAGES = [
+  { id: 'start', parts: ['website', 'booking', 'bots'], price: 9500, days: [10, 12] },
   { id: 'business', parts: ['website', 'booking', 'crm', 'bots'], price: 18900, days: [18, 22] },
   { id: 'complete', parts: ['website', 'booking', 'crm', 'bots', 'portal', 'finance'], price: 28500, days: [25, 30] },
 ];
@@ -41,7 +42,7 @@ export const FACTS = [
   'Parts can be taken one by one or together; together they share one database, so nothing is typed twice.',
   'Prices are in Israeli shekels, one-time, before VAT. Fees of outside providers (WhatsApp Business API, SMS, card processing) are paid by the client directly to the provider.',
   'The website costs ₪2,500 instead of ₪5,500 when any other part or a custom system is taken.',
-  'Packages: Start ₪9,500 (website, booking, simple WhatsApp and Telegram reminders), Business ₪18,900 (website, booking, CRM, bots), Complete ₪28,500 (all six parts).',
+  'Packages: Start ₪9,500 (website, booking, bots), Business ₪18,900 (website, booking, CRM, bots), Complete ₪28,500 (all six parts).',
   'An optional care plan (hosting, daily backups, monitoring, security updates, API upkeep, up to 2 hours of small changes) costs ₪450 to ₪750 a month before VAT. The client may also host and maintain the system on their own.',
   'A custom system covers what no part covers: integrations with other software, dashboards, AI agents, a mobile app, a process specific to the business. It starts at ₪35,000 and is priced after a call.',
   'The list prices are standard; the final price is fixed on a call before any work starts.',

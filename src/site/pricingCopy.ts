@@ -16,8 +16,6 @@ export interface PricingCopy {
   save: string;
   /** the word before a package's name: "Package Business" */
   pack: string;
-  /** the simple reminders in the Start package */
-  lite: string;
   packs: Record<PresetId, { who: string; note?: string; cta: string }>;
   custom: { who: string; list: string[]; cta: string; message: string };
   calcH2: string;
@@ -36,7 +34,6 @@ export const PRICING: Record<Language, PricingCopy> = {
     featured: 'Best value',
     save: 'You save',
     pack: 'Package:',
-    lite: 'Simple WhatsApp and Telegram reminders',
     packs: {
       start: { who: 'For the self-employed, boutique clinics, beauty studios and therapists.', cta: 'Choose Start' },
       business: { who: 'For clinics, law firms, spas and service businesses with 3 to 10 people.', note: 'Replaces several monthly software subscriptions.', cta: 'Choose Business' },
@@ -65,7 +62,6 @@ export const PRICING: Record<Language, PricingCopy> = {
     featured: 'Самый выгодный',
     save: 'Экономия',
     pack: 'Пакет',
-    lite: 'Простые напоминания в WhatsApp и Telegram',
     packs: {
       start: { who: 'Для частных специалистов, небольших клиник и бьюти-студий.', cta: 'Выбрать «Старт»' },
       business: { who: 'Для клиник, юридических фирм, спа и сервисных компаний на 3–10 человек.', note: 'Заменяет несколько ежемесячных подписок на программы.', cta: 'Выбрать «Бизнес»' },
@@ -94,7 +90,6 @@ export const PRICING: Record<Language, PricingCopy> = {
     featured: 'Найвигідніший',
     save: 'Економія',
     pack: 'Пакет',
-    lite: 'Прості нагадування у WhatsApp і Telegram',
     packs: {
       start: { who: 'Для приватних спеціалістів, невеликих клінік і б’юті-студій.', cta: 'Обрати «Старт»' },
       business: { who: 'Для клінік, юридичних фірм, спа та сервісних компаній на 3–10 людей.', note: 'Замінює кілька щомісячних підписок на програми.', cta: 'Обрати «Бізнес»' },
@@ -123,7 +118,6 @@ export const PRICING: Record<Language, PricingCopy> = {
     featured: 'הכי משתלם',
     save: 'חיסכון של',
     pack: 'חבילה:',
-    lite: 'תזכורות בסיסיות בוואטסאפ ובטלגרם',
     packs: {
       start: { who: 'לעצמאים, קליניקות בוטיק, מכוני יופי ומטפלים.', cta: 'בחר חבילת התחלה' },
       business: { who: 'למרפאות, משרדי עורכי דין, ספא ועסקי שירות עם 3 עד 10 עובדים.', note: 'מחליפה כמה מנויים חודשיים לתוכנות.', cta: 'בחר חבילת עסקים' },

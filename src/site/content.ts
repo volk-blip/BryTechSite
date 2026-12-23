@@ -38,16 +38,14 @@ export type PresetId = 'start' | 'business' | 'complete';
 export interface Package {
   id: PresetId;
   parts: PartId[];
-  /** comes with simple WhatsApp and Telegram reminders in place of the full bots */
-  lite?: boolean;
   price: number;
-  /** what the card says the client saves */
+  /** against the parts' list prices, each bought on its own */
   saves: number;
   days: Days;
 }
 export const PACKAGES: Package[] = [
-  { id: 'start', parts: ['website', 'booking'], lite: true, price: 9500, saves: 3000, days: [10, 12] },
-  { id: 'business', parts: ['website', 'booking', 'crm', 'bots'], price: 18900, saves: 5000, days: [18, 22] },
+  { id: 'start', parts: ['website', 'booking', 'bots'], price: 9500, saves: 5400, days: [10, 12] },
+  { id: 'business', parts: ['website', 'booking', 'crm', 'bots'], price: 18900, saves: 5500, days: [18, 22] },
   { id: 'complete', parts: ['website', 'booking', 'crm', 'bots', 'portal', 'finance'], price: 28500, saves: 8300, days: [25, 30] },
 ];
 
@@ -65,7 +63,7 @@ export interface Quote {
   saves: number;
 }
 /** The price and build time of a selection: part by part with the website deal, or a package it contains when that is cheaper. */
-export function quoteFor(ids: PartId[], opts: { custom?: boolean; lite?: boolean } = {}): Quote {
+export function quoteFor(ids: PartId[], opts: { custom?: boolean } = {}): Quote {
   const chosen = PARTS.filter((p) => ids.includes(p.id));
   const others = chosen.some((p) => p.id !== 'website') || Boolean(opts.custom);
   const addDays = (from: Days, list: typeof PARTS): Days => list.reduce<Days>((d, p) => [d[0] + p.days[0], d[1] + p.days[1]], from);
@@ -74,11 +72,10 @@ export function quoteFor(ids: PartId[], opts: { custom?: boolean; lite?: boolean
     days: addDays([0, 0], chosen),
     saves: others && ids.includes('website') ? partPrice('website', false) - WEBSITE_WITH_ANY : 0,
   };
-  const packs = PACKAGES.filter((k) => Boolean(k.lite) === Boolean(opts.lite) && k.parts.every((x) => ids.includes(x))).map((pkg): Quote => {
+  const packs = PACKAGES.filter((k) => k.parts.every((x) => ids.includes(x))).map((pkg): Quote => {
     const extra = chosen.filter((p) => !pkg.parts.includes(p.id));
     return { pkg, total: pkg.price + extra.reduce((s, p) => s + p.price, 0), days: addDays(pkg.days, extra), saves: pkg.saves };
   });
-  if (opts.lite && packs.length) return packs[0];
   return packs.reduce((best, q) => (q.total < best.total ? q : best), plain);
 }
 

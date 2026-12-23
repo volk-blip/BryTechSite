@@ -99,8 +99,6 @@ export function Pricing({ c, j, b, lang }: { c: SiteCopy; j: JourneyCopy; b: Bra
   const t = PRICING[lang];
   const [picked, setPicked] = useState<Set<PartId>>(() => new Set(PACKAGES[1].parts));
   const [custom, setCustom] = useState(false);
-  /** the simple reminders of the Start package, while its parts stay chosen */
-  const [lite, setLite] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [summaryVisible, setSummaryVisible] = useState(true);
   const [calcSeen, setCalcSeen] = useState(false);
@@ -110,7 +108,7 @@ export function Pricing({ c, j, b, lang }: { c: SiteCopy; j: JourneyCopy; b: Bra
   const chosen = PARTS.filter((x) => picked.has(x.id));
   const withOthers = chosen.some((x) => x.id !== 'website') || custom;
   const price = (id: PartId) => partPrice(id, withOthers);
-  const quote = quoteFor([...picked], { custom, lite });
+  const quote = quoteFor([...picked], { custom });
   const { total, pkg, saves: saved } = quote;
   const days = formatDays(quote.days);
   /** the card that matches the selection exactly */
@@ -139,15 +137,12 @@ export function Pricing({ c, j, b, lang }: { c: SiteCopy; j: JourneyCopy; b: Bra
     const next = new Set(picked);
     if (next.has(id)) next.delete(id);
     else next.add(id);
-    // the full bots replace the simple reminders; without its parts the Start package is gone
-    if (next.has('bots') || !next.has('website') || !next.has('booking')) setLite(false);
     setPicked(next);
   };
 
   const choose = (k: Package) => {
     setNote(null);
     setCustom(false);
-    setLite(Boolean(k.lite));
     setPicked(new Set(k.parts));
     if (calcRef.current) scrollToEl(calcRef.current);
   };
@@ -157,7 +152,6 @@ export function Pricing({ c, j, b, lang }: { c: SiteCopy; j: JourneyCopy; b: Bra
       p.message,
       ...(pkg ? [`${t.pack} ${p.presets[pkg.id]}: ${formatNis(pkg.price)}`] : []),
       ...chosen.map((x) => `• ${name(x.id)}${pkg?.parts.includes(x.id) ? '' : `: ${formatNis(price(x.id))}`}`),
-      ...(lite ? [`• ${t.lite}`] : []),
       ...(custom ? [`• ${p.custom.name}: ${p.custom.total}`] : []),
       `${p.total}: ${chosen.length ? formatNis(total) : ''}${custom ? `${chosen.length ? ' + ' : ''}${p.custom.name} (${p.custom.total})` : ''} (${t.vat})`,
       `${p.time}: ${chosen.length ? `${days} ${p.daysUnit}` : ''}${custom ? `${chosen.length ? ', ' : ''}${p.custom.days}` : ''}`,
@@ -201,7 +195,7 @@ export function Pricing({ c, j, b, lang }: { c: SiteCopy; j: JourneyCopy; b: Bra
                     {t.save} {formatNis(k.saves)}
                   </p>
                   <ul className="pack__list">
-                    {[...k.parts.map(name), ...(k.lite ? [t.lite] : [])].map((l) => (
+                    {k.parts.map(name).map((l) => (
                       <li key={l}>
                         <Check aria-hidden="true" />
                         <span>{l}</span>
@@ -360,7 +354,6 @@ export function Pricing({ c, j, b, lang }: { c: SiteCopy; j: JourneyCopy; b: Bra
                 {chosen.map((x) => (
                   <li key={x.id}>{name(x.id)}</li>
                 ))}
-                {lite && <li>{t.lite}</li>}
                 {custom && <li className="is-custom">{p.custom.name}</li>}
               </ul>
             )}

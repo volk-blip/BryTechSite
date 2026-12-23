@@ -5,7 +5,6 @@ import { PACKAGES, PARTS, WEBSITE_WITH_ANY } from '../api/_catalog.js';
 const src = fs.readFileSync(new URL('../src/site/content.ts', import.meta.url), 'utf8');
 const pair = (a, b) => [+a, +b];
 const parts = [...src.matchAll(/\{ id: '(\w+)', price: (\d+), days: \[(\d+), (\d+)\] \}/g)].map((m) => [m[1], +m[2], pair(m[3], m[4])]);
-// "lite" packages (Start) are chosen on the page only, so the chat does not list them
 const packs = [...src.matchAll(/\{ id: '(\w+)', parts: \[([^\]]+)\], price: (\d+), saves: \d+, days: \[(\d+), (\d+)\] \}/g)].map((m) => [m[1], m[2].match(/\w+/g), +m[3], pair(m[4], m[5])]);
 const deal = +(src.match(/WEBSITE_WITH_ANY = (\d+)/) || [])[1];
 const site = JSON.stringify({ parts, packs, deal });
