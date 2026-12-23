@@ -64,19 +64,19 @@ export function Contact({ c, b, lang }: { c: SiteCopy; b: BrandCopy; lang: Langu
               {k.channelsLabel}
             </span>
             <a className="chan chan--sm" href={whatsappUrl('')} target="_blank" rel="noopener noreferrer" data-reveal="">
-              <img src="/icons/whatsapp.svg" alt="" width={44} height={44} />
+              <img loading="lazy" decoding="async" src="/icons/whatsapp.svg" alt="" width={44} height={44} />
               <span className="chan__name">WhatsApp</span>
               <span className="chan__sub" dir="ltr">{CONTACTS.whatsappDisplay}</span>
               <ArrowUpRight className="chan__go flip" aria-hidden="true" />
             </a>
             <a className="chan chan--sm" href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" data-reveal="">
-              <img src="/icons/telegram.svg" alt="" width={44} height={44} />
+              <img loading="lazy" decoding="async" src="/icons/telegram.svg" alt="" width={44} height={44} />
               <span className="chan__name">Telegram</span>
               <span className="chan__sub" dir="ltr">@{CONTACTS.telegramHandle}</span>
               <ArrowUpRight className="chan__go flip" aria-hidden="true" />
             </a>
             <a className="chan chan--sm" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" data-reveal="">
-              <img src="/icons/instagram.svg" alt="" width={44} height={44} />
+              <img loading="lazy" decoding="async" src="/icons/instagram.svg" alt="" width={44} height={44} />
               <span className="chan__name">Instagram</span>
               <span className="chan__sub" dir="ltr">@{CONTACTS.instagramHandle}</span>
               <ArrowUpRight className="chan__go flip" aria-hidden="true" />
@@ -151,11 +151,11 @@ export function Contact({ c, b, lang }: { c: SiteCopy; b: BrandCopy; lang: Langu
             </p>
             <div className="form__actions">
               <button type="submit" className="btn btn--ink btn--lg" data-magnetic="">
-                <img src="/icons/whatsapp.svg" alt="" className="ic" width={20} height={20} />
+                <img loading="lazy" decoding="async" src="/icons/whatsapp.svg" alt="" className="ic" width={20} height={20} />
                 <span>{c.actions.whatsapp}</span>
               </button>
               <button type="button" className="btn btn--line btn--lg" onClick={sendTelegram}>
-                <img src="/icons/telegram.svg" alt="" className="ic" width={20} height={20} />
+                <img loading="lazy" decoding="async" src="/icons/telegram.svg" alt="" className="ic" width={20} height={20} />
                 <span>{c.actions.telegram}</span>
               </button>
             </div>

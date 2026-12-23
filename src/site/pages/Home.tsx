@@ -148,10 +148,10 @@ function Builds({ c, b }: Props) {
         <span className="builds__word builds__word--3">
           <span className="builds__paren">(</span>
           <span className="builds__card">
-            <img src="/icons/whatsapp.svg" alt="" width={56} height={56} />
-            <img src="/icons/telegram.svg" alt="" width={56} height={56} />
-            <img src="/icons/instagram.svg" alt="" width={56} height={56} />
-            <img src="/icons/stripe.svg" alt="" width={56} height={56} />
+            <img loading="lazy" decoding="async" src="/icons/whatsapp.svg" alt="" width={56} height={56} />
+            <img loading="lazy" decoding="async" src="/icons/telegram.svg" alt="" width={56} height={56} />
+            <img loading="lazy" decoding="async" src="/icons/instagram.svg" alt="" width={56} height={56} />
+            <img loading="lazy" decoding="async" src="/icons/stripe.svg" alt="" width={56} height={56} />
           </span>
           <span className="builds__paren">)</span>
         </span>
@@ -326,7 +326,7 @@ function Chip({ i, p, label, sub, icon }: { i: number; p: MotionValue<number>; l
   const rotate = useTransform(p, [0, 0.8], [s.r, 0]);
   return (
     <m.li className="chip" style={still ? undefined : { x, y, rotate }}>
-      <img src={icon} alt="" width={28} height={28} className={icon.includes('ui-') ? 'chip__ui' : ''} />
+      <img loading="lazy" decoding="async" src={icon} alt="" width={28} height={28} className={icon.includes('ui-') ? 'chip__ui' : ''} />
       <span>
         <b>{label}</b>
         <small>{sub}</small>
@@ -369,14 +369,14 @@ function Leads({ hc, b }: Props) {
             ))}
           </svg>
           <m.div className="leads__crm" style={still ? undefined : { scale: pop }} aria-hidden="true">
-            <img src="/icons/ui-inbox.svg" alt="" width={28} height={28} />
+            <img loading="lazy" decoding="async" src="/icons/ui-inbox.svg" alt="" width={28} height={28} />
             {hc.leads.target}
             <span className="live-dot" />
           </m.div>
           <div className="leads__team" aria-hidden="true">
             <span className="leads__drop" />
             <span className="leads__teampill">
-              <img src="/icons/ui-users.svg" alt="" width={22} height={22} />
+              <img loading="lazy" decoding="async" src="/icons/ui-users.svg" alt="" width={22} height={22} />
               {b.team}
             </span>
           </div>

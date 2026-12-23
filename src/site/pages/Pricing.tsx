@@ -320,11 +320,11 @@ export function Pricing({ c, j, b }: { c: SiteCopy; j: JourneyCopy; b: BrandCopy
                 aria-disabled={empty}
                 onClick={(e) => empty && e.preventDefault()}
               >
-                <img src="/icons/whatsapp.svg" alt="" className="ic" width={20} height={20} />
+                <img loading="lazy" decoding="async" src="/icons/whatsapp.svg" alt="" className="ic" width={20} height={20} />
                 <span>{c.actions.whatsapp}</span>
               </a>
               <button type="button" className="btn btn--ghost btn--block" disabled={empty} onClick={sendTelegram}>
-                <img src="/icons/telegram.svg" alt="" className="ic" width={20} height={20} />
+                <img loading="lazy" decoding="async" src="/icons/telegram.svg" alt="" className="ic" width={20} height={20} />
                 <span>{c.actions.telegram}</span>
               </button>
               {note && (

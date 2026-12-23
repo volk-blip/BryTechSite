@@ -770,11 +770,11 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
               {step === 4 && status === 'fail' && (
                 <div className="bp-fail">
                   <a className="btn btn--yellow btn--lg" href={whatsappUrl(fullText())} target="_blank" rel="noopener noreferrer">
-                    <img src="/icons/whatsapp.svg" alt="" className="ic" width={20} height={20} />
+                    <img loading="lazy" decoding="async" src="/icons/whatsapp.svg" alt="" className="ic" width={20} height={20} />
                     <span>{t.whatsapp}</span>
                   </a>
                   <button type="button" className="btn btn--line btn--lg" onClick={sendTelegram}>
-                    <img src="/icons/telegram.svg" alt="" className="ic" width={20} height={20} />
+                    <img loading="lazy" decoding="async" src="/icons/telegram.svg" alt="" className="ic" width={20} height={20} />
                     <span>{t.telegram}</span>
                   </button>
                   {copied && (

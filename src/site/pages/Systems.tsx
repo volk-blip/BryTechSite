@@ -72,7 +72,7 @@ function Flow({ j }: { j: JourneyCopy }) {
         </div>
         <div className="flow__map" role="img" aria-label={j.lanes.alt} data-reveal="">
           <div className="flow__node flow__node--in" aria-hidden="true">
-            <img src="/icons/whatsapp.svg" alt="" width={36} height={36} />
+            <img loading="lazy" decoding="async" src="/icons/whatsapp.svg" alt="" width={36} height={36} />
             <span>{j.lanes.input}</span>
           </div>
           <div className="flow__wire flow__wire--a" aria-hidden="true">
@@ -167,7 +167,7 @@ export function Systems({ c, j, b, lang }: Props) {
           </div>
           <div className="chans">
             <a className="chan" href={whatsappUrl('')} target="_blank" rel="noopener noreferrer" data-reveal="">
-              <img src="/icons/whatsapp.svg" alt="" width={56} height={56} />
+              <img loading="lazy" decoding="async" src="/icons/whatsapp.svg" alt="" width={56} height={56} />
               <span className="chan__name">WhatsApp</span>
               <span className="chan__sub num" dir="ltr">
                 {CONTACTS.whatsappDisplay}
@@ -175,7 +175,7 @@ export function Systems({ c, j, b, lang }: Props) {
               <ArrowUpRight className="chan__go flip" aria-hidden="true" />
             </a>
             <a className="chan" href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" data-reveal="">
-              <img src="/icons/telegram.svg" alt="" width={56} height={56} />
+              <img loading="lazy" decoding="async" src="/icons/telegram.svg" alt="" width={56} height={56} />
               <span className="chan__name">Telegram</span>
               <span className="chan__sub" dir="ltr">
                 @{CONTACTS.telegramHandle}
@@ -183,7 +183,7 @@ export function Systems({ c, j, b, lang }: Props) {
               <ArrowUpRight className="chan__go flip" aria-hidden="true" />
             </a>
             <a className="chan" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" data-reveal="">
-              <img src="/icons/instagram.svg" alt="" width={56} height={56} />
+              <img loading="lazy" decoding="async" src="/icons/instagram.svg" alt="" width={56} height={56} />
               <span className="chan__name">Instagram</span>
               <span className="chan__sub" dir="ltr">
                 @{CONTACTS.instagramHandle}
