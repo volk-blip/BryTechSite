@@ -81,6 +81,12 @@ export function Contact({ c, b, lang }: { c: SiteCopy; b: BrandCopy; lang: Langu
               <span className="chan__sub" dir="ltr">@{CONTACTS.instagramHandle}</span>
               <ArrowUpRight className="chan__go flip" aria-hidden="true" />
             </a>
+            <a className="chan chan--sm" href={`mailto:${CONTACTS.email}`} data-reveal="">
+              <span className="chan__mail" aria-hidden="true">@</span>
+              <span className="chan__name">Email</span>
+              <span className="chan__sub" dir="ltr">{CONTACTS.email}</span>
+              <ArrowUpRight className="chan__go flip" aria-hidden="true" />
+            </a>
           </div>
 
           <form

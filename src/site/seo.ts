@@ -196,6 +196,7 @@ function organization() {
         contactType: 'sales',
         telephone: `+${CONTACTS.whatsappNumber}`,
         url: `https://wa.me/${CONTACTS.whatsappNumber}`,
+        email: CONTACTS.email,
         availableLanguage: ['English', 'Ukrainian', 'Russian', 'Hebrew'],
       },
     ],

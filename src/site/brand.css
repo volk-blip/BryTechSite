@@ -5169,3 +5169,18 @@ html.calm {
     animation: none;
   }
 }
+/* the email channel has no brand icon: a plain @ in a ring, the same size as the others */
+.chan__mail {
+  grid-row: 1 / span 2;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--c-signal);
+  color: #121417;
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 1;
+}
+.chan--sm .chan__mail { width: 44px; height: 44px; font-size: 20px; }

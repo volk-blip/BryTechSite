@@ -272,6 +272,9 @@ export function SiteFooter({ lang, route }: { lang: Language; route?: Route }) {
           <a className="ulink" href={whatsappUrl('')} target="_blank" rel="noopener noreferrer" dir="ltr">
             {CONTACTS.whatsappDisplay}
           </a>
+          <a className="ulink" href={`mailto:${CONTACTS.email}`} dir="ltr">
+            {CONTACTS.email}
+          </a>
         </div>
       </div>
 

@@ -8,6 +8,8 @@ export const CONTACTS = {
   whatsappDisplay: '+972 52-232-1993',
   telegramHandle: 'Brytech_systems',
   instagramHandle: 'BryTech_Systems',
+  /** the company address: site, documents, anything official. boris@/danil@ are personal. */
+  email: 'info@brytech.pro',
 };
 
 export type PartId = 'website' | 'crm' | 'portal' | 'bots' | 'booking' | 'finance';

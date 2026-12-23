@@ -12,7 +12,7 @@ export const OPERATOR = {
   legalName: '',
   idNumber: '',
   address: '',
-  email: '',
+  email: 'info@brytech.pro',
 };
 
 export const LEGAL_UPDATED = '2026-12-16';
