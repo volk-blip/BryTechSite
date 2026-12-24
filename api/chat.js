@@ -135,7 +135,7 @@ export async function POST(request) {
 
   try {
     const res = await client.beta.messages.create({
-      model: 'claude-opus-5-5',
+      model: 'claude-sonnet-5-6',
       max_tokens: 4000,
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
@@ -146,7 +146,7 @@ export async function POST(request) {
       ],
       messages,
     });
-    if (res.stop_reason === 'refusal' || res.stop_reason === 'max_tokens') return json({ ok: false, reason: 'model' }, 502);
+    if (['refusal', 'max_tokens', 'schema_enforcement_failed'].includes(res.stop_reason)) return json({ ok: false, reason: 'model' }, 502);
     const text = res.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
     const out = shape(JSON.parse(text));
     if (!out.reply) return json({ ok: false, reason: 'model' }, 502);
