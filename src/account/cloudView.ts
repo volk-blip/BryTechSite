@@ -53,7 +53,7 @@ export function toWorkspace({ id, area: a, notes, asks, files, readAt }: AreaDat
   }));
   const docs: Doc[] = files.map((f) => ({ id: f.id, title: f.name, kind: 'file', status: f.by === 'client' ? 'uploaded' : 'ready', size: size(f.size), at: iso(f.at), from: f.by === 'client' ? 'client' : 'team', summary: '' }));
   const q = a.quote;
-  if (q && (q.signed || !q.over)) docs.push({ id: 'quote', title: t('quoteDoc'), kind: 'contract', status: q.signed ? 'signed' : 'to_sign', size: nis(q.total), at: iso(q.at || a.since), from: 'team', summary: '', href: `https://crm.brytech.pro/q/${q.token}`, ...(q.signed ? { signedBy: q.by, signedAt: iso(q.signAt || q.at) } : {}) });
+  if (q && (q.signed || !q.over)) docs.push({ id: 'quote', title: t('quoteDoc'), kind: 'contract', status: q.signed ? 'signed' : 'to_sign', size: nis(q.total), at: iso(q.at || a.since), from: 'team', summary: '', href: `https://my.brytech.pro/q/${q.token}`, ...(q.signed ? { signedBy: q.by, signedAt: iso(q.signAt || q.at) } : {}) });
   const requests: ClientRequest[] = asks.filter((x) => (x.type === 'request' || x.type === 'changes') && x.state !== 'cancelled').sort((x, y) => y.at - x.at)
     .map((x) => ({ id: x.id, title: x.title || stepName('check'), body: x.body, type: x.kind || 'change', urgent: !!x.urgent, productId: '', status: x.state === 'done' ? 'done' : x.state === 'planned' ? 'progress' : 'new', at: iso(x.at) }));
   const act: (Omit<Activity, 'id' | 'at'> & { ms: number })[] = [
