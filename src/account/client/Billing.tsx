@@ -6,13 +6,85 @@ import { logActivity } from '../store';
 import { uid } from '../seed';
 import type { Currency, Invoice } from '../types';
 import { invoiceTotal } from '../needs';
-import { Badge, Btn, Card, Modal, Seg, dayDiff, fmtDate, money, toast } from '../ui';
+import { nis } from '../cloudView';
+import { Badge, Btn, Card, Empty, Modal, Seg, dayDiff, fmtDate, money, toast } from '../ui';
 import { printInvoice } from '../print';
 import { PageHead, invTone } from './common';
 
 const CURS: Currency[] = ['USD', 'EUR', 'UAH', 'ILS'];
 
+/** A real client: the agreed prices and the payments the team wrote down in the CRM, in whole shekels. */
+function RealBilling() {
+  const { w, t, lang } = useCtx();
+  const a = w.cloud!;
+  return (
+    <>
+      <PageHead kicker={t('billing')} title={t('billing')} lead={t('agreedLead')} />
+      <div className="agrid agrid--3">
+        <Card className="astat">
+          <small>{t('paidTotal')}</small>
+          <b className="num">{nis(a.paid)}</b>
+          <span className="abar abar--ok">
+            <i style={{ transform: `scaleX(${a.total ? Math.min(1, a.paid / a.total) : 0})` }} />
+          </span>
+        </Card>
+        <Card className={`astat ${a.left ? 'astat--due' : ''}`}>
+          <small>{t('dueTotal')}</small>
+          <b className="num">{nis(a.left)}</b>
+        </Card>
+        <Card className="astat">
+          <small>{t('total')}</small>
+          <b className="num">{nis(a.total)}</b>
+        </Card>
+      </div>
+      <div className="agrid agrid--2">
+        <Card title={t('agreed')}>
+          <ul className="apay__items">
+            {a.items.map((i, k) => (
+              <li key={k}>
+                <span>{i.name}</span>
+                <b className="num">{nis(i.price)}</b>
+              </li>
+            ))}
+            <li className="apay__total">
+              <span>{t('total')}</span>
+              <b className="num">{nis(a.total)}</b>
+            </li>
+          </ul>
+          {a.vat && <p className="amuted asmall">{t('beforeVat')}</p>}
+          {a.left > 0 && a.pay && (
+            <div className="arow">
+              <a className="ab ab--yellow" href={a.pay} target="_blank" rel="noopener noreferrer">
+                <CreditCard aria-hidden="true" />
+                <span>{t('payOnline')}</span>
+              </a>
+            </div>
+          )}
+        </Card>
+        <Card title={t('payments')}>
+          {a.payments.length === 0 ? (
+            <Empty icon={<ReceiptText aria-hidden="true" />}>{t('noPayments')}</Empty>
+          ) : (
+            <ul className="apay__items">
+              {a.payments.map((p, k) => (
+                <li key={k}>
+                  <span>{fmtDate(new Date(p.at).toISOString(), lang, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                  <b className="num" dir="ltr">{nis(p.amount)}</b>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
+    </>
+  );
+}
+
 export default function Billing() {
+  return useCtx().w.cloud ? <RealBilling /> : <DemoBilling />;
+}
+
+function DemoBilling() {
   const { w, t, lang, update } = useCtx();
   const [paying, setPaying] = useState<Invoice | null>(null);
   const [busy, setBusy] = useState(false);

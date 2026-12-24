@@ -26,9 +26,13 @@ import { Mark } from '../site/fx/parts';
 import { makeT, type T } from './i18n';
 import { getWorkspace, signOut, updateWorkspace, useAccount, viewAsClient } from './store';
 import { CLIENT_PAGES, Ctx, accGo, accHref, subPath, type ClientPage } from './ctx';
-import { Avatar, Modal, Toasts, relDay } from './ui';
+import { Avatar, Btn, Modal, Toasts, relDay, toast } from './ui';
 import { needs } from './needs';
 import { Login } from './Login';
+import { fire, takeInvite, useCloud, type CloudState } from './cloud';
+import { toWorkspace } from './cloudView';
+import { TEAM } from './seed';
+import { CONTACTS } from '../site/content';
 import type { Workspace } from './types';
 import './account.css';
 
@@ -56,6 +60,7 @@ function useSubPath() {
 export default function Account({ lang, admin, onLang }: { lang: Language; admin: boolean; onLang: (l: Language) => void }) {
   const t = useMemo(() => makeT(lang), [lang]);
   const { session } = useAccount();
+  const cloud = useCloud();
   const sub = useSubPath();
   const dir = lang === 'he' ? 'rtl' : 'ltr';
 
@@ -65,7 +70,12 @@ export default function Account({ lang, admin, onLang }: { lang: Language; admin
   }, [session, admin, lang]);
 
   let body: React.ReactNode;
-  if (!session || (admin && session.kind === 'client' && !session.asAdmin)) {
+  if (!admin && takeInvite()) {
+    // a link to choose a password comes before whoever is signed in here
+    body = <Login lang={lang} t={t} mode="client" onLang={onLang} />;
+  } else if (!session && !admin && cloud.status !== 'off') {
+    body = <CloudArea c={cloud} lang={lang} t={t} page={(CLIENT_PAGES as string[]).includes(sub[0]) ? (sub[0] as ClientPage) : 'overview'} onLang={onLang} />;
+  } else if (!session || (admin && session.kind === 'client' && !session.asAdmin)) {
     body = <Login lang={lang} t={t} mode={admin ? 'admin' : 'client'} onLang={onLang} />;
   } else if (session.kind === 'admin') {
     body = (
@@ -93,6 +103,37 @@ export default function Account({ lang, admin, onLang }: { lang: Language; admin
   );
 }
 
+/* ------------------------------------------------------------------ a real client */
+
+/** The signed-in client's area from the CRM, or why it is not on screen yet. */
+function CloudArea({ c, lang, t, page, onLang }: { c: CloudState; lang: Language; t: T; page: ClientPage; onLang: (l: Language) => void }) {
+  const [api, setApi] = useState<typeof import('./cloudFire') | null>(null);
+  useEffect(() => {
+    fire().then(setApi, () => {});
+  }, []);
+  const w = useMemo(() => (c.area ? toWorkspace({ id: c.id, area: c.area, notes: c.notes, asks: c.asks, files: c.files, readAt: c.readAt }, lang, t, TEAM[lang]) : null), [c, lang, t]);
+  if (c.status === 'ready' && w && api) return <ClientShell w={w} cloud={api} lang={lang} t={t} page={page} asAdmin={false} onLang={onLang} />;
+  const stuck = c.status === 'closed' || c.status === 'broken';
+  return (
+    <main className="acc-state" id="main">
+      <Mark size={44} />
+      <p role="status">{t(c.status === 'closed' ? 'areaClosed' : c.status === 'broken' ? 'netError' : c.status === 'wait' ? 'areaWait' : 'areaLoading')}</p>
+      {stuck && (
+        <div className="arow">
+          {c.status === 'broken' ? (
+            <Btn kind="yellow" onClick={() => window.location.reload()}>{t('tryAgain')}</Btn>
+          ) : (
+            <a className="ab ab--yellow" href={`https://wa.me/${CONTACTS.whatsappNumber}`} target="_blank" rel="noopener noreferrer">
+              <span>{t('writeWa')}</span>
+            </a>
+          )}
+          <Btn kind="line" onClick={() => fire().then((f) => f.leave())}>{t('signOut')}</Btn>
+        </div>
+      )}
+    </main>
+  );
+}
+
 /* ------------------------------------------------------------------ client shell */
 
 const NAV: { id: ClientPage; icon: React.ReactNode }[] = [
@@ -108,7 +149,7 @@ const NAV: { id: ClientPage; icon: React.ReactNode }[] = [
 ];
 const TABS: ClientPage[] = ['overview', 'project', 'messages', 'documents', 'billing'];
 
-function ClientShell({ w, lang, t, page, asAdmin, onLang }: { w: Workspace; lang: Language; t: T; page: ClientPage; asAdmin: boolean; onLang: (l: Language) => void }) {
+function ClientShell({ w, cloud = null, lang, t, page, asAdmin, onLang }: { w: Workspace; cloud?: typeof import('./cloudFire') | null; lang: Language; t: T; page: ClientPage; asAdmin: boolean; onLang: (l: Language) => void }) {
   const [drawer, setDrawer] = useState(false);
   const [palette, setPalette] = useState(false);
   const [bell, setBell] = useState(false);
@@ -123,7 +164,22 @@ function ClientShell({ w, lang, t, page, asAdmin, onLang }: { w: Workspace; lang
     },
     [lang],
   );
-  const ctx = useMemo(() => ({ w, lang, t, update, go, asAdmin }), [w, lang, t, update, go, asAdmin]);
+  const save = useCallback(
+    (p: Promise<unknown>, ok?: string) =>
+      p.then(
+        () => {
+          if (ok) toast(ok);
+          return true;
+        },
+        () => {
+          toast(t('saveFailed'));
+          return false;
+        },
+      ),
+    [t],
+  );
+  const leave = () => (cloud ? void cloud.leave() : signOut());
+  const ctx = useMemo(() => ({ w, lang, t, update, go, asAdmin, cloud, save }), [w, lang, t, update, go, asAdmin, cloud, save]);
   const items = needs(w, t);
   const unread = w.messages.filter((x) => x.from !== 'client' && !x.read).length;
 
@@ -218,7 +274,7 @@ function ClientShell({ w, lang, t, page, asAdmin, onLang }: { w: Workspace; lang
               {t('toSite')}
             </a>
             {!asAdmin && (
-              <button type="button" className="acc-side__link" onClick={() => signOut()}>
+              <button type="button" className="acc-side__link" onClick={leave}>
                 <LogOut aria-hidden="true" />
                 {t('signOut')}
               </button>

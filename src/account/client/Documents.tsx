@@ -5,20 +5,21 @@ import { useCtx } from '../ctx';
 import { logActivity } from '../store';
 import { uid } from '../seed';
 import type { Doc, DocKind } from '../types';
-import { Badge, Btn, Empty, Field, Modal, fileSize, fmtDate, readFile, toast } from '../ui';
+import { Badge, Btn, Card, Empty, Field, Modal, fileSize, fmtDate, readFile, toast } from '../ui';
 import { printDoc } from '../print';
-import { PageHead, docTone } from './common';
+import { Materials, PageHead, docTone } from './common';
 
 const KINDS: DocKind[] = ['contract', 'brief', 'design', 'guide', 'report', 'file'];
 const icon = (d: Doc) => (d.kind === 'design' ? <FileImage /> : d.kind === 'report' ? <FileSpreadsheet /> : d.kind === 'contract' ? <ShieldCheck /> : <FileText />);
 
 export default function Documents() {
-  const { w, t, lang, update } = useCtx();
+  const { w, t, lang, update, cloud, save } = useCtx();
   const [q, setQ] = useState('');
   const [kind, setKind] = useState<DocKind | 'all'>('all');
   const [preview, setPreview] = useState<Doc | null>(null);
   const [signing, setSigning] = useState<Doc | null>(null);
   const [name, setName] = useState(w.business.contact);
+  const [busy, setBusy] = useState(false);
   const [agree, setAgree] = useState(false);
   const file = useRef<HTMLInputElement>(null);
 
@@ -44,6 +45,14 @@ export default function Documents() {
 
   const onFile = async (f: File | undefined) => {
     if (!f) return;
+    if (cloud) {
+      if (file.current) file.current.value = '';
+      if (f.size > cloud.MAX_UPLOAD) return toast(t('uploadBig5'));
+      setBusy(true);
+      await save(cloud.upload(f), t('uploaded'));
+      setBusy(false);
+      return;
+    }
     if (f.size > 2 * 1024 * 1024) {
       toast(t('uploadTooBig'));
       return;
@@ -58,6 +67,8 @@ export default function Documents() {
   };
 
   const download = (d: Doc) => {
+    if (d.href) return void window.open(d.href, '_blank', 'noopener');
+    if (cloud) return void save(cloud.download(d.id));
     if (d.dataUrl) {
       const a = document.createElement('a');
       a.href = d.dataUrl;
@@ -68,12 +79,19 @@ export default function Documents() {
 
   return (
     <>
-      <PageHead kicker={t('documents')} title={t('documents')} lead={t('documentsLead')}>
-        <input ref={file} type="file" hidden onChange={(e) => onFile(e.target.files?.[0])} accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx,.txt,.csv" />
-        <Btn kind="line" icon={<Upload aria-hidden="true" />} onClick={() => file.current?.click()} title={t('uploadHint')}>
-          {t('upload')}
+      <PageHead kicker={t('documents')} title={t('documents')} lead={t(w.cloud ? 'documentsLeadReal' : 'documentsLead')}>
+        <input ref={file} type="file" hidden onChange={(e) => onFile(e.target.files?.[0])} accept={w.cloud ? undefined : ".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx,.txt,.csv"} />
+        <Btn kind="line" icon={<Upload aria-hidden="true" />} disabled={busy} onClick={() => file.current?.click()} title={t(w.cloud ? 'uploadHint5' : 'uploadHint')}>
+          {t(busy ? 'uploading' : 'upload')}
         </Btn>
       </PageHead>
+
+      {w.cloud && w.checklist.some((c) => !c.done) && (
+        <Card title={t('materials')}>
+          <Materials />
+          <p className="amuted asmall">{t('materialsHint')}</p>
+        </Card>
+      )}
 
       <div className="atools">
         <label className="asearch">
@@ -111,7 +129,7 @@ export default function Documents() {
               <Badge tone={docTone(d.status)}>{t(`ds_${d.status}` as 'ds_ready')}</Badge>
               <span className="adoc__acts">
                 {d.status === 'to_sign' && (
-                  <Btn kind="yellow" size="sm" icon={<FilePen aria-hidden="true" />} onClick={() => setSigning(d)}>
+                  <Btn kind="yellow" size="sm" icon={<FilePen aria-hidden="true" />} onClick={() => (d.href ? download(d) : setSigning(d))}>
                     {t('sign')}
                   </Btn>
                 )}
@@ -128,7 +146,7 @@ export default function Documents() {
           ))}
         </ul>
       )}
-      <p className="amuted asmall">{t('uploadHint')}</p>
+      <p className="amuted asmall">{t(w.cloud ? 'uploadHint5' : 'uploadHint')}</p>
 
       <Modal open={Boolean(preview)} onClose={() => setPreview(null)} title={preview?.title || ''} closeLabel={t('close')} wide>
         {preview && (

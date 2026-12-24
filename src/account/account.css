@@ -3619,3 +3619,49 @@ a.asyscard__addr:hover {
     cursor: pointer;
   }
 }
+
+/* ------------------------------------------------------------------ a real client (data from the CRM) */
+.acheck-list--view li > span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 4px 10px;
+  font-size: 14.5px;
+}
+.acheck-list--view .is-done .acheck-list__box {
+  background: var(--c-signal);
+  border-color: var(--c-signal);
+}
+.acheck-list--view .is-done .acheck-list__box svg {
+  opacity: 1;
+  transform: none;
+}
+.acheck-list--view .is-done span:last-child {
+  color: var(--muted);
+}
+.acc-state {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 20px;
+  padding: 24px;
+  text-align: center;
+}
+.acc-state p {
+  max-width: 42ch;
+  font-size: 17px;
+}
+.alog__note {
+  padding: 12px 16px;
+  border: 1px solid var(--hair2);
+  border-radius: 14px;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.alog__forgot a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

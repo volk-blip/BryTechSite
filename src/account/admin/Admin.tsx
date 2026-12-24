@@ -1,15 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { m } from 'motion/react';
-import { ArrowUpRight, Copy, Download, Inbox, KeyRound, LogOut, Menu, Plus, Search, Settings as Cog, Upload, Users, X, RefreshCw, MessageCircle, MessagesSquare } from 'lucide-react';
+import { ArrowUpRight, Download, Inbox, KeyRound, LogOut, Menu, Search, Settings as Cog, Upload, Users, X, MessageCircle, MessagesSquare } from 'lucide-react';
 import type { Language } from '../../i18n/translations';
-import { formatNis, LANGS, PARTS, COPY, type PartId } from '../../site/content';
+import { LANGS } from '../../site/content';
 import { href } from '../../site/lib';
 import { Mark } from '../../site/fx/parts';
 import type { T } from '../i18n';
 import type { Workspace } from '../types';
-import { addWorkspace, exportBackup, getAdminKey, importBackup, makeCredentials, setAdminPassword, signOut, usernameTaken, useAccount } from '../store';
-import { generatePassword } from '../crypto';
-import { newWorkspace } from '../seed';
+import { exportBackup, getAdminKey, importBackup, setAdminPassword, signOut, useAccount } from '../store';
 import { accHref } from '../ctx';
 import { invoiceTotal, overallProgress } from '../needs';
 import { Avatar, Badge, Bar, Btn, Card, Empty, Field, Modal, Seg, relDay, toast } from '../ui';
@@ -112,7 +110,6 @@ export default function Admin({ lang, t, sub, onLang }: { lang: Language; t: T; 
 function Clients({ lang, t, list }: { lang: Language; t: T; list: Workspace[] }) {
   const [q, setQ] = useState('');
   const [market, setMarket] = useState<'all' | Workspace['business']['market']>('all');
-  const [creating, setCreating] = useState(false);
   const shown = list.filter((w) => (market === 'all' || w.business.market === market) && `${w.business.name} ${w.business.contact} ${w.business.city} ${w.credentials.username}`.toLowerCase().includes(q.trim().toLowerCase()));
   const due = list.reduce((s, w) => s + w.invoices.filter((i) => i.status !== 'paid').reduce((a, i) => a + invoiceTotal(i), 0), 0);
   const live = list.reduce((s, w) => s + w.products.filter((p) => p.status === 'live').length, 0);
@@ -121,10 +118,12 @@ function Clients({ lang, t, list }: { lang: Language; t: T; list: Workspace[] })
   return (
     <>
       <PageHead kicker={t('adminNav')} title={t('clients')} lead={t('clientsLead')}>
-        <Btn kind="yellow" icon={<Plus aria-hidden="true" />} onClick={() => setCreating(true)}>
-          {t('newClient')}
-        </Btn>
+        <a className="ab ab--yellow" href="https://crm.brytech.pro/#/clients" target="_blank" rel="noopener noreferrer">
+          <ArrowUpRight aria-hidden="true" />
+          <span>{t('openCrm')}</span>
+        </a>
       </PageHead>
+      <p className="alog__note">{t('crmNote')}</p>
       <div className="agrid agrid--4">
         <Card className="astat">
           <small>{t('clients')}</small>
@@ -193,148 +192,7 @@ function Clients({ lang, t, list }: { lang: Language; t: T; list: Workspace[] })
           })}
         </ul>
       )}
-      <NewClient open={creating} onClose={() => setCreating(false)} lang={lang} t={t} />
     </>
-  );
-}
-
-const slug = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[^a-z0-9]+/g, '')
-    .slice(0, 16);
-
-function NewClient({ open, onClose, lang, t }: { open: boolean; onClose: () => void; lang: Language; t: T }) {
-  const [name, setName] = useState('');
-  const [contact, setContact] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [city, setCity] = useState('');
-  const [market, setMarket] = useState<Workspace['business']['market']>('Ukraine');
-  const [parts, setParts] = useState<PartId[]>(['website', 'booking', 'crm']);
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState(() => generatePassword());
-  const [tried, setTried] = useState(false);
-  const [done, setDone] = useState<{ username: string; password: string; name: string } | null>(null);
-  const [busy, setBusy] = useState(false);
-  const user = username || slug(name);
-  const taken = user ? usernameTaken(user) : false;
-  const c = COPY[lang];
-
-  const reset = () => {
-    setName('');
-    setContact('');
-    setEmail('');
-    setPhone('');
-    setCity('');
-    setUsername('');
-    setPassword(generatePassword());
-    setTried(false);
-    setDone(null);
-  };
-
-  const create = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setTried(true);
-    if (!name.trim() || !contact.trim() || !user || taken || password.length < 8 || !parts.length) return;
-    setBusy(true);
-    const credentials = await makeCredentials(user, password);
-    addWorkspace(newWorkspace({ name: name.trim(), contact: contact.trim(), email: email.trim(), phone: phone.trim(), city: city.trim(), market, parts, credentials, lang }));
-    setBusy(false);
-    setDone({ username: user, password, name: name.trim() });
-    toast(t('clientCreated'));
-  };
-
-  const loginUrl = `https://www.brytech.pro${accHref(lang)}`;
-  const note = done ? `${done.name}\n${loginUrl}\n${t('username')}: ${done.username}\n${t('password')}: ${done.password}` : '';
-
-  return (
-    <Modal
-      open={open}
-      onClose={() => {
-        onClose();
-        reset();
-      }}
-      title={t('newClient')}
-      closeLabel={t('close')}
-      wide
-    >
-      {done ? (
-        <div className="adone">
-          <p>{t('clientCreated')}</p>
-          <pre className="adone__note">{note}</pre>
-          <div className="arow">
-            <Btn
-              kind="ink"
-              icon={<Copy aria-hidden="true" />}
-              onClick={() => {
-                navigator.clipboard?.writeText(note);
-                toast(t('copied'));
-              }}
-            >
-              {t('copy')}
-            </Btn>
-            <Btn kind="line" onClick={reset}>
-              {t('newClient')}
-            </Btn>
-          </div>
-        </div>
-      ) : (
-        <form className="aform aform--2" onSubmit={create} noValidate>
-          <Field label={t('bizName')} error={tried && !name.trim() ? t('required') : null}>
-            {(id) => <input id={id} value={name} onChange={(e) => setName(e.target.value)} />}
-          </Field>
-          <Field label={t('contactName')} error={tried && !contact.trim() ? t('required') : null}>
-            {(id) => <input id={id} value={contact} onChange={(e) => setContact(e.target.value)} />}
-          </Field>
-          <Field label={t('email')}>{(id) => <input id={id} type="email" value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
-          <Field label={t('phone')}>{(id) => <input id={id} type="tel" dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} />}</Field>
-          <Field label={t('city')}>{(id) => <input id={id} value={city} onChange={(e) => setCity(e.target.value)} />}</Field>
-          <div className="afield">
-            <span className="alabel">{t('market')}</span>
-            <Seg
-              label={t('market')}
-              value={market}
-              onChange={setMarket}
-              options={[
-                { id: 'Ukraine', label: t('mUkraine') },
-                { id: 'Israel', label: t('mIsrael') },
-                { id: 'Other', label: t('mOther') },
-              ]}
-            />
-          </div>
-          <fieldset className="aparts">
-            <legend className="alabel">{t('parts')}</legend>
-            {PARTS.map((p) => (
-              <label key={p.id} className={`aparts__item ${parts.includes(p.id) ? 'is-on' : ''}`}>
-                <input type="checkbox" checked={parts.includes(p.id)} onChange={() => setParts((x) => (x.includes(p.id) ? x.filter((k) => k !== p.id) : [...x, p.id]))} />
-                <span>{c.parts[p.id].name}</span>
-                <small className="num">{formatNis(p.price)}</small>
-              </label>
-            ))}
-          </fieldset>
-          <Field label={t('username')} error={taken ? t('loginError') : tried && !user ? t('required') : null}>
-            {(id) => <input id={id} value={user} onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, ''))} autoCapitalize="none" />}
-          </Field>
-          <Field label={t('password')} error={tried && password.length < 8 ? t('pwShort') : null}>
-            {(id) => (
-              <div className="apw">
-                <input id={id} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
-                <button type="button" onClick={() => setPassword(generatePassword())} aria-label={t('generate')} title={t('generate')}>
-                  <RefreshCw aria-hidden="true" />
-                </button>
-              </div>
-            )}
-          </Field>
-          <div className="aform__end">
-            <Btn type="submit" kind="ink" size="lg" disabled={busy} icon={<KeyRound aria-hidden="true" />}>
-              {t('createClient')}
-            </Btn>
-          </div>
-        </form>
-      )}
-    </Modal>
   );
 }
 

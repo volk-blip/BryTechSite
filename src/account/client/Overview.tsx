@@ -4,7 +4,8 @@ import { ArrowRight, Check, CalendarDays, MessageCircle, CircleCheck } from 'luc
 import { useCtx } from '../ctx';
 import { needs, overallProgress, doneCount, invoiceTotal } from '../needs';
 import { Avatar, Badge, Bar, Btn, Card, Ring, fmtDate, money, relDay } from '../ui';
-import { PageHead, statusTone } from './common';
+import { nis } from '../cloudView';
+import { Materials, PageHead, statusTone } from './common';
 
 export default function Overview() {
   const { w, t, lang, go, update } = useCtx();
@@ -21,6 +22,47 @@ export default function Overview() {
   const greet = t(hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening', { name: first });
   const meeting = w.meetings.filter((x) => x.status === 'booked' && new Date(x.at) > new Date()).sort((a, b) => a.at.localeCompare(b.at))[0];
   const ck = w.checklist.filter((c) => c.done).length;
+
+  const feed = (
+    <Card title={t('activity')}>
+      <ol className="afeed">
+        {w.activity.slice(0, 7).map((a) => (
+          <li key={a.id}>
+            <span className={`afeed__dot afeed__dot--${a.kind}`} aria-hidden="true" />
+            <span className="afeed__txt">{a.text}</span>
+            <small>{relDay(a.at, lang, t)}</small>
+          </li>
+        ))}
+      </ol>
+    </Card>
+  );
+  const needed = (
+    <Card title={t(w.cloud ? 'materials' : 'checklist')} action={<small className="amuted num">{t('checklistDone', { a: ck, b: w.checklist.length })}</small>}>
+      <Bar value={Math.round((ck / Math.max(1, w.checklist.length)) * 100)} tone="yellow" />
+      {w.cloud ? <Materials /> : <ul className="acheck-list">
+        {w.checklist.map((c) => (
+          <li key={c.id}>
+            <label className={c.done ? 'is-done' : ''}>
+              <input
+                type="checkbox"
+                checked={c.done}
+                onChange={() =>
+                  update((x) => {
+                    const it = x.checklist.find((k) => k.id === c.id);
+                    if (it) it.done = !it.done;
+                  })
+                }
+              />
+              <span className="acheck-list__box" aria-hidden="true">
+                <Check />
+              </span>
+              <span>{c.label}</span>
+            </label>
+          </li>
+        ))}
+      </ul>}
+    </Card>
+  );
 
   return (
     <>
@@ -62,15 +104,14 @@ export default function Overview() {
             <button type="button" className="aprog__next" onClick={() => go('project', `ms-${next.id}`)}>
               <small>{t('nextUp')}</small>
               <b>{next.title}</b>
-              <span>
-                {nextProduct?.name} · {t('due', { x: fmtDate(next.due, lang) })}
-              </span>
+              <span>{w.cloud ? next.body : `${nextProduct?.name} · ${t('due', { x: fmtDate(next.due, lang) })}`}</span>
             </button>
           )}
         </Card>
       </div>
 
       <div className="agrid agrid--2">
+        <div className="astack">
         <Card title={t('systems')} action={<button className="alink" type="button" onClick={() => go('systems')}>{t('viewAll')}</button>}>
           <ul className="asys">
             {w.products.map((p) => (
@@ -90,6 +131,8 @@ export default function Overview() {
             ))}
           </ul>
         </Card>
+        {w.cloud && feed}
+        </div>
 
         <div className="astack">
           <Card title={t('team')}>
@@ -128,55 +171,24 @@ export default function Overview() {
             <div className="amoney">
               <div>
                 <small>{t('paidTotal')}</small>
-                <b className="num">{money(paid, w.settings.currency, lang)}</b>
+                <b className="num">{w.cloud ? nis(w.cloud.paid) : money(paid, w.settings.currency, lang)}</b>
               </div>
-              <div className={due ? 'is-due' : ''}>
+              <div className={(w.cloud ? w.cloud.left : due) ? 'is-due' : ''}>
                 <small>{t('dueTotal')}</small>
-                <b className="num">{money(due, w.settings.currency, lang)}</b>
+                <b className="num">{w.cloud ? nis(w.cloud.left) : money(due, w.settings.currency, lang)}</b>
               </div>
             </div>
           </Card>
+          {w.cloud && needed}
         </div>
       </div>
 
-      <div className="agrid agrid--2">
-        <Card title={t('activity')}>
-          <ol className="afeed">
-            {w.activity.slice(0, 7).map((a) => (
-              <li key={a.id}>
-                <span className={`afeed__dot afeed__dot--${a.kind}`} aria-hidden="true" />
-                <span className="afeed__txt">{a.text}</span>
-                <small>{relDay(a.at, lang, t)}</small>
-              </li>
-            ))}
-          </ol>
-        </Card>
-        <Card title={t('checklist')} action={<small className="amuted num">{t('checklistDone', { a: ck, b: w.checklist.length })}</small>}>
-          <Bar value={Math.round((ck / Math.max(1, w.checklist.length)) * 100)} tone="yellow" />
-          <ul className="acheck-list">
-            {w.checklist.map((c) => (
-              <li key={c.id}>
-                <label className={c.done ? 'is-done' : ''}>
-                  <input
-                    type="checkbox"
-                    checked={c.done}
-                    onChange={() =>
-                      update((x) => {
-                        const it = x.checklist.find((k) => k.id === c.id);
-                        if (it) it.done = !it.done;
-                      })
-                    }
-                  />
-                  <span className="acheck-list__box" aria-hidden="true">
-                    <Check />
-                  </span>
-                  <span>{c.label}</span>
-                </label>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      </div>
+      {!w.cloud && (
+        <div className="agrid agrid--2">
+          {feed}
+          {needed}
+        </div>
+      )}
     </>
   );
 }

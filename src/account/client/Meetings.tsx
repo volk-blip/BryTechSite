@@ -25,7 +25,7 @@ function workingDays(israel: boolean) {
 }
 
 export default function Meetings() {
-  const { w, t, lang, update } = useCtx();
+  const { w, t, lang, update, cloud, save } = useCtx();
   const days = useMemo(() => workingDays(w.business.market === 'Israel'), [w.business.market]);
   const [day, setDay] = useState(0);
   const [slot, setSlot] = useState<string | null>(null);
@@ -37,26 +37,34 @@ export default function Meetings() {
     x.setHours(h, mm, 0, 0);
     return x.toISOString();
   };
+  // a call lasts half an hour, so a time next to a busy one is taken too
+  const isTaken = (at: string) => taken.has(at) || (w.cloud?.busy || []).some((b) => Math.abs(b - new Date(at).getTime()) < 30 * 60e3);
+  const [busy, setBusy] = useState(false);
   const taken = new Set(w.meetings.filter((x) => x.status === 'booked').map((x) => x.at));
   const now = Date.now();
   const upcoming = w.meetings.filter((x) => new Date(x.at).getTime() >= now).sort((a, b) => a.at.localeCompare(b.at));
   const past = w.meetings.filter((x) => new Date(x.at).getTime() < now).sort((a, b) => b.at.localeCompare(a.at));
 
-  const book = () => {
-    if (!slot) return;
+  const book = async () => {
+    if (!slot || busy) return;
     const at = iso(days[day], slot);
     const subject = topic.trim() || t('bookCall');
-    update((x) => {
+    if (cloud) {
+      setBusy(true);
+      const ok = await save(cloud.ask({ type: 'meet', title: topic.trim(), when: new Date(at).getTime() }), t('bookedReal'));
+      setBusy(false);
+      if (!ok) return;
+    } else update((x) => {
       x.meetings.push({ id: uid('mt'), at, minutes: 30, topic: subject, status: 'booked' });
       logActivity(x, 'meeting', `${t('bookCall')}: ${fmtDate(at, lang, { weekday: 'short', day: 'numeric', month: 'short' })} ${fmtTime(at, lang)}`);
     });
     setSlot(null);
     setTopic('');
-    toast(t('bookedToast'));
+    if (!cloud) toast(t('bookedToast'));
   };
 
   const cancel = (id: string) =>
-    update((x) => {
+    cloud ? void save(cloud.cancelMeet(id)) : update((x) => {
       const mt = x.meetings.find((k) => k.id === id);
       if (!mt) return;
       mt.status = 'cancelled';
@@ -91,17 +99,17 @@ export default function Meetings() {
           <p className="alabel">{t('pickTime')}</p>
           <div className="aslots" role="radiogroup" aria-label={t('pickTime')}>
             {SLOTS.map((s) => {
-              const busy = taken.has(iso(days[day], s));
+              const off = isTaken(iso(days[day], s));
               return (
-                <button key={s} type="button" role="radio" aria-checked={slot === s} disabled={busy} className={`num ${slot === s ? 'is-on' : ''}`} onClick={() => setSlot(s)}>
+                <button key={s} type="button" role="radio" aria-checked={slot === s} disabled={off} className={`num ${slot === s ? 'is-on' : ''}`} onClick={() => setSlot(s)}>
                   {s}
                 </button>
               );
             })}
           </div>
           <small className="amuted">{t('timeNote')}</small>
-          <Field label={t('topic')}>{(id) => <input id={id} value={topic} onChange={(e) => setTopic(e.target.value)} placeholder={t('topicPh')} />}</Field>
-          <Btn kind="ink" icon={<CalendarCheck aria-hidden="true" />} disabled={!slot} onClick={book}>
+          <Field label={t('topic')}>{(id) => <input id={id} maxLength={200} value={topic} onChange={(e) => setTopic(e.target.value)} placeholder={t('topicPh')} />}</Field>
+          <Btn kind="ink" icon={<CalendarCheck aria-hidden="true" />} disabled={!slot || busy} onClick={book}>
             {slot ? `${t('book')} · ${fmtDate(days[day].toISOString(), lang, { weekday: 'short', day: 'numeric', month: 'short' })}, ${slot}` : t('book')}
           </Btn>
         </Card>
@@ -121,7 +129,7 @@ export default function Meetings() {
                     <span className="ameets__main">
                       <b>{mt.topic}</b>
                       <small>
-                        <Video aria-hidden="true" /> {relDay(mt.at, lang, t)} · {fmtTime(mt.at, lang)} · {mt.minutes} min
+                        <Video aria-hidden="true" /> {relDay(mt.at, lang, t)} · {fmtTime(mt.at, lang)} · {new Intl.NumberFormat(lang, { style: 'unit', unit: 'minute', unitDisplay: 'short' }).format(mt.minutes)}
                       </small>
                     </span>
                     {mt.status === 'cancelled' ? (
@@ -148,7 +156,7 @@ export default function Meetings() {
                     <span className="ameets__main">
                       <b>{mt.topic}</b>
                       <small>
-                        {fmtTime(mt.at, lang)} · {mt.minutes} min
+                        {fmtTime(mt.at, lang)} · {new Intl.NumberFormat(lang, { style: 'unit', unit: 'minute', unitDisplay: 'short' }).format(mt.minutes)}
                       </small>
                     </span>
                   </li>

@@ -10,7 +10,7 @@ import { PageHead } from './common';
 const CURS: Currency[] = ['USD', 'EUR', 'UAH', 'ILS'];
 
 export default function Settings() {
-  const { w, t, lang, update, asAdmin } = useCtx();
+  const { w, t, lang, update, asAdmin, cloud } = useCtx();
   const [contact, setContact] = useState(w.business.contact);
   const [email, setEmail] = useState(w.business.email);
   const [phone, setPhone] = useState(w.business.phone);
@@ -34,6 +34,14 @@ export default function Settings() {
     setPwErr(null);
     if (nw.length < 8) return setPwErr(t('pwShort'));
     if (nw !== rep) return setPwErr(t('pwMismatch'));
+    if (cloud) {
+      const r = await cloud.changePassword(cur, nw);
+      if (r !== 'ok') return setPwErr(t(r === 'wrong' ? 'pwWrong' : r === 'many' ? 'manyTries' : 'netError'));
+      setCur('');
+      setNw('');
+      setRep('');
+      return toast(t('pwChanged'));
+    }
     if (!(await checkPassword(cur, w.credentials))) return setPwErr(t('pwWrong'));
     const cred = await makeCredentials(w.credentials.username, nw);
     update((x) => void (x.credentials = cred));
@@ -50,17 +58,21 @@ export default function Settings() {
         <Card title={t('profile')}>
           <form className="aform" onSubmit={saveProfile}>
             <Field label={t('business')}>{(id) => <input id={id} value={w.business.name} readOnly />}</Field>
-            <Field label={t('contactName')}>{(id) => <input id={id} value={contact} onChange={(e) => setContact(e.target.value)} autoComplete="name" />}</Field>
-            <Field label={t('email')}>{(id) => <input id={id} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />}</Field>
-            <Field label={t('phone')}>{(id) => <input id={id} type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" dir="ltr" />}</Field>
-            <Btn type="submit" kind="ink" icon={<Save aria-hidden="true" />}>
-              {t('save')}
-            </Btn>
+            <Field label={t('contactName')}>{(id) => <input id={id} value={contact} readOnly={Boolean(cloud)} onChange={(e) => setContact(e.target.value)} autoComplete="name" />}</Field>
+            <Field label={t('email')}>{(id) => <input id={id} type="email" value={email} readOnly={Boolean(cloud)} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />}</Field>
+            <Field label={t('phone')}>{(id) => <input id={id} type="tel" value={phone} readOnly={Boolean(cloud)} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" dir="ltr" />}</Field>
+            {cloud ? (
+              <p className="amuted asmall">{t('profileNote')}</p>
+            ) : (
+              <Btn type="submit" kind="ink" icon={<Save aria-hidden="true" />}>
+                {t('save')}
+              </Btn>
+            )}
           </form>
         </Card>
 
         <div className="astack">
-          <Card title={t('preferences')}>
+          {!cloud && <Card title={t('preferences')}>
             <p className="alabel">{t('currency')}</p>
             <Seg label={t('currency')} value={w.settings.currency} onChange={(c) => update((x) => void (x.settings.currency = c))} options={CURS.map((c) => ({ id: c, label: c }))} />
             <label className="aswitch">
@@ -73,7 +85,7 @@ export default function Settings() {
               <span className="aswitch__track" aria-hidden="true" />
               <span>{t('notifyMessenger')}</span>
             </label>
-          </Card>
+          </Card>}
 
           {!w.demo && (
             <Card title={t('security')}>
@@ -110,11 +122,11 @@ export default function Settings() {
           )}
 
           {!asAdmin && (
-            <Btn kind="ghost" icon={<LogOut aria-hidden="true" />} onClick={() => signOut()}>
+            <Btn kind="ghost" icon={<LogOut aria-hidden="true" />} onClick={() => (cloud ? void cloud.leave() : signOut())}>
               {t('signOut')}
             </Btn>
           )}
-          <p className="amuted asmall">{t('localNote')}</p>
+          {!cloud && <p className="amuted asmall">{t('localNote')}</p>}
         </div>
       </div>
     </>

@@ -68,7 +68,7 @@ const METRIC: Record<Language, Record<PartId, string>> = {
   he: { website: 'לידים', booking: 'הזמנות', crm: 'לקוחות', bots: 'שיחות', portal: 'כניסות', finance: 'חשבוניות' },
 };
 
-const TEAM: Record<Language, { name: string; role: string }[]> = {
+export const TEAM: Record<Language, { name: string; role: string }[]> = {
   en: [{ name: 'Boris Brygin', role: 'Project lead' }, { name: 'Danil Brygin', role: 'Engineering' }],
   ru: [{ name: 'Борис Брыгин', role: 'Ведёт проект' }, { name: 'Данил Брыгин', role: 'Разработка' }],
   uk: [{ name: 'Борис Бригін', role: 'Веде проєкт' }, { name: 'Даніл Бригін', role: 'Розробка' }],
@@ -108,49 +108,6 @@ function plan(lang: Language, parts: PartId[], states: Product['status'][], addr
     products[i].phase = STEPS[lang][p][0][0];
   });
   return { products, milestones };
-}
-
-/** A new client's workspace: their parts, the standard milestones and an opening deposit invoice. */
-export function newWorkspace(input: {
-  name: string;
-  contact: string;
-  email: string;
-  phone: string;
-  city: string;
-  market: Workspace['business']['market'];
-  parts: PartId[];
-  credentials: Credentials;
-  lang: Language;
-}): Workspace {
-  const { lang } = input;
-  const { products, milestones } = plan(lang, input.parts, [], []);
-  // spread due dates over the build, three working days per step
-  milestones.forEach((m, i) => (m.due = day(3 + i * 3)));
-  if (milestones[0]) milestones[0].status = 'now';
-  if (products[0]) products[0].status = 'building';
-  const total = input.parts.reduce((s, p) => s + priceOf(p), 0);
-  const t = INV_TEXT[lang];
-  const invoices: Invoice[] = total
-    ? [{ id: uid('in'), number: String(1000 + Math.floor(Math.random() * 900)), title: t.deposit, items: input.parts.map((p) => ({ label: `${partName(lang, p)} · 50%`, amount: priceOf(p) / 2 })), issued: day(0), due: day(5), status: 'due' }]
-    : [];
-  return {
-    id: uid('ws'),
-    createdAt: new Date().toISOString(),
-    lang,
-    credentials: input.credentials,
-    business: { name: input.name, contact: input.contact, email: input.email, phone: input.phone, city: input.city, market: input.market, plan: input.parts.map((p) => partName(lang, p)).join(' · ') },
-    team: TEAM[lang],
-    products,
-    milestones,
-    docs: [],
-    invoices,
-    requests: [],
-    messages: [],
-    meetings: [],
-    activity: [{ id: uid('ac'), at: new Date().toISOString(), kind: 'account', text: t.opened }],
-    checklist: CHECKLIST[lang].map((label, i) => ({ id: `ck_${i}`, label, done: false })),
-    settings: { currency: lang === 'uk' ? 'UAH' : lang === 'he' ? 'ILS' : 'USD', notifyEmail: true, notifyMessenger: true },
-  };
 }
 
 const INV_TEXT: Record<Language, { deposit: string; balance: (x: string) => string; opened: string }> = {

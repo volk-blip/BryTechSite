@@ -68,6 +68,8 @@ export interface Doc {
   signedAt?: string;
   /** small client uploads are kept as data URLs */
   dataUrl?: string;
+  /** opens (and is signed) on its own page */
+  href?: string;
 }
 
 export type InvoiceStatus = 'due' | 'paid' | 'overdue';
@@ -126,6 +128,8 @@ export interface Activity {
 export interface Workspace {
   id: string;
   demo?: boolean;
+  /** a real client: the area as the CRM keeps it */
+  cloud?: Area;
   createdAt: string;
   lang: string;
   credentials: Credentials;
@@ -148,4 +152,78 @@ export interface Session {
   workspaceId?: string;
   /** an admin looking at a client's area */
   asAdmin?: boolean;
+}
+
+/* ------------------------------------------------------------------ a real client: what the CRM sends */
+
+export type AreaStep = 'brief' | 'build' | 'check' | 'live';
+/** areas/{lead}, written by the CRM's service from the lead */
+export interface Area {
+  name: string;
+  contact: string;
+  city: string;
+  lang: string;
+  phone: string;
+  email: string;
+  step: AreaStep;
+  /** when each step (last) started */
+  times: Partial<Record<AreaStep, number>>;
+  since: number;
+  start: string;
+  due: string;
+  live: string;
+  need: string[];
+  got: string[];
+  items: { name: string; price: number; part: string }[];
+  total: number;
+  paid: number;
+  left: number;
+  payments: { at: number; amount: number }[];
+  pay: string;
+  /** the prices are before VAT */
+  vat: boolean;
+  quote: { token: string; signed: boolean; by: string; total: number; at: number; signAt: number; over: boolean } | null;
+  /** the conversation with the team */
+  talk: string;
+  /** call times already taken */
+  busy: number[];
+}
+export interface AreaNote {
+  id: string;
+  me: boolean;
+  text: string;
+  at: number;
+  by?: string;
+}
+export interface AreaAsk {
+  id: string;
+  type: 'request' | 'approve' | 'changes' | 'meet' | 'file';
+  title: string;
+  body: string;
+  kind?: RequestType;
+  urgent?: boolean;
+  part?: string;
+  when?: number;
+  at: number;
+  state: 'new' | 'planned' | 'done' | 'cancel' | 'cancelled';
+}
+export interface AreaFile {
+  id: string;
+  name: string;
+  size: number;
+  parts: number;
+  mime?: string;
+  by: string;
+  at: number;
+}
+/** invites/{token}: a link to choose a password */
+export interface Invite {
+  id: string;
+  mail: string;
+  name: string;
+  contact: string;
+  lang: string;
+  login: string;
+  keys: string[];
+  exp: number;
 }

@@ -14,6 +14,10 @@ export interface ClientCtx {
   update: (fn: (w: Workspace) => Workspace | void) => void;
   go: (page: ClientPage, hash?: string) => void;
   asAdmin: boolean;
+  /** a real client's actions, which go to the CRM; null in the demo, where update() changes this browser's copy */
+  cloud: typeof import('./cloudFire') | null;
+  /** waits for an action and says how it went */
+  save: (p: Promise<unknown>, ok?: string) => Promise<boolean>;
 }
 
 export const Ctx = createContext<ClientCtx | null>(null);

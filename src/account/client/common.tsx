@@ -1,5 +1,6 @@
 import React from 'react';
-import { Globe, CalendarCheck, Users, Bot, LayoutDashboard, Wallet, type LucideIcon } from 'lucide-react';
+import { Check, Globe, CalendarCheck, Users, Bot, LayoutDashboard, Wallet, type LucideIcon } from 'lucide-react';
+import { useCtx } from '../ctx';
 import type { MilestoneStatus, ProductStatus, InvoiceStatus, DocStatus, RequestStatus } from '../types';
 
 /** The page heading inside the client area: bracket kicker, title and one line. */
@@ -15,6 +16,25 @@ export function PageHead({ kicker, title, lead, demo, children }: { kicker: stri
       </div>
       {children && <div className="ahead__acts">{children}</div>}
     </header>
+  );
+}
+
+/** What the team needs from a real client; ticked in the CRM when it arrives, so it only shows here. */
+export function Materials() {
+  const { w } = useCtx();
+  return (
+    <ul className="acheck-list acheck-list--view">
+      {w.checklist.map((c) => (
+        <li key={c.id}>
+          <span className={c.done ? 'is-done' : ''}>
+            <span className="acheck-list__box" aria-hidden="true">
+              <Check />
+            </span>
+            <span>{c.label}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 

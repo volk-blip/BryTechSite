@@ -10,6 +10,14 @@ export default function Systems() {
   return (
     <>
       <PageHead kicker={t('systems')} title={t('systems')} lead={t('systemsLead')} />
+      {w.cloud?.live && w.cloud.step === 'live' && (
+        <p>
+          <a className="ab ab--yellow" href={w.cloud.live} target="_blank" rel="noopener noreferrer">
+            <ExternalLink aria-hidden="true" />
+            <span dir="ltr">{w.cloud.live.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
+          </a>
+        </p>
+      )}
       <div className="agrid agrid--cards">
         {w.products.map((p, i) => {
           const last = p.metric[p.metric.length - 1];
@@ -53,12 +61,12 @@ export default function Systems() {
 
               {p.status === 'live' ? (
                 <div className="asyscard__stats">
-                  <div>
+                  {!w.cloud && <div>
                     <small>
                       <Activity aria-hidden="true" /> {t('uptime')}
                     </small>
                     <b className="num">{p.uptime.toFixed(2)}%</b>
-                  </div>
+                  </div>}
                   <div>
                     <small>
                       <Clock aria-hidden="true" /> {t('lastUpdate')}

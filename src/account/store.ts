@@ -2,11 +2,12 @@ import { useSyncExternalStore } from 'react';
 import type { Language } from '../i18n/translations';
 import type { Credentials, Session, Workspace } from './types';
 import { checkPassword, hashPassword, newSalt } from './crypto';
+import { fire } from './cloud';
 import { DEMO_CREDENTIALS, DEMO_ID, demoWorkspace, uid } from './seed';
 
 /*
-  The client-area store. Data lives in this browser (localStorage), is shared live between open tabs
-  (BroadcastChannel), and is read through one hook. Swapping in a server later means replacing load/persist.
+  The demo account and the studio console. Their data lives in this browser (localStorage), is shared live between
+  open tabs (BroadcastChannel), and is read through one hook. Real clients come from the CRM: see cloud.ts.
 */
 
 const KEY = 'brytech.account.v1';
@@ -113,11 +114,6 @@ export function updateWorkspace(id: string, fn: (w: Workspace) => Workspace | vo
   persist();
 }
 
-export function addWorkspace(w: Workspace) {
-  state = { ...state, workspaces: [w, ...state.workspaces] };
-  persist();
-}
-
 export function removeWorkspace(id: string) {
   state = { ...state, workspaces: state.workspaces.filter((w) => w.id !== id) };
   persist();
@@ -208,7 +204,7 @@ function clearFails() {
   }
 }
 
-export type SignInResult = 'ok' | 'wrong' | 'locked';
+export type SignInResult = 'ok' | 'wrong' | 'locked' | 'many' | 'net';
 
 export async function signInClient(login: string, password: string, lang: Language, remember: boolean): Promise<SignInResult> {
   start();
@@ -222,12 +218,13 @@ export async function signInClient(login: string, password: string, lang: Langua
       return 'ok';
     }
   } else {
-    const w = state.workspaces.find((x) => x.id !== DEMO_ID && (x.credentials.username === u || x.business.email.toLowerCase() === u));
-    if (w && (await checkPassword(password, w.credentials))) {
+    // real clients live in the CRM
+    const r = await fire().then((f) => f.signIn(login, password, remember), () => 'net' as const);
+    if (r === 'ok') {
       clearFails();
-      setSession({ kind: 'client', workspaceId: w.id }, remember);
-      return 'ok';
+      setSession(null);
     }
+    if (r !== 'wrong') return r;
   }
   noteFail();
   return lockedFor() ? 'locked' : 'wrong';

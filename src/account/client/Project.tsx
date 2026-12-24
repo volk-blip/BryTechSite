@@ -20,7 +20,7 @@ export function syncProduct(w: Workspace, productId: string) {
 }
 
 export default function Project() {
-  const { w, t, lang, update } = useCtx();
+  const { w, t, lang, update, cloud, save } = useCtx();
   const [filter, setFilter] = useState<string>('all');
   const [noteFor, setNoteFor] = useState<string | null>(null);
   const [note, setNote] = useState('');
@@ -28,10 +28,18 @@ export default function Project() {
   const list = w.milestones
     .filter((x) => filter === 'all' || x.productId === filter)
     .slice()
-    .sort((a, b) => a.due.localeCompare(b.due));
+    .sort((a, b) => (w.cloud ? 0 : a.due.localeCompare(b.due)));
 
+  const [busy, setBusy] = useState(false);
+  const answer = async (type: 'approve' | 'changes', body = '') => {
+    if (!cloud || busy) return false;
+    setBusy(true);
+    const ok = await save(cloud.ask({ type, body }), t(type === 'approve' ? 'approvedToast' : 'changesToast'));
+    setBusy(false);
+    return ok;
+  };
   const approve = (id: string) =>
-    update((x) => {
+    cloud ? void answer('approve') : update((x) => {
       const ms = x.milestones.find((k) => k.id === id);
       if (!ms) return;
       ms.status = 'done';
@@ -42,9 +50,11 @@ export default function Project() {
       logActivity(x, 'milestone', `${t('approve')}: ${ms.title}`);
     });
 
-  const askChanges = (id: string) => {
+  const askChanges = async (id: string) => {
     if (!note.trim()) return;
-    update((x) => {
+    if (cloud) {
+      if (!(await answer('changes', note.trim()))) return;
+    } else update((x) => {
       const ms = x.milestones.find((k) => k.id === id);
       if (!ms) return;
       ms.status = 'now';
@@ -59,7 +69,7 @@ export default function Project() {
   return (
     <>
       <PageHead kicker={t('project')} title={w.business.name} lead={t('projectLead')} />
-      <div className="achips" role="toolbar" aria-label={t('allSystems')}>
+      {!w.cloud && <div className="achips" role="toolbar" aria-label={t('allSystems')}>
         <button type="button" className={filter === 'all' ? 'is-on' : ''} aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>
           {t('allSystems')}
         </button>
@@ -68,7 +78,7 @@ export default function Project() {
             {p.name}
           </button>
         ))}
-      </div>
+      </div>}
 
       <ol className="atl">
         {list.map((ms, i) => {
@@ -93,7 +103,7 @@ export default function Project() {
                 </div>
                 <h3>{ms.title}</h3>
                 <p>{ms.body}</p>
-                <p className="atl__meta">{t('due', { x: fmtDate(ms.due, lang, { day: 'numeric', month: 'long' }) })}</p>
+                {ms.due && (!w.cloud || ms.status !== 'done') && <p className="atl__meta">{t('due', { x: fmtDate(ms.due, lang, { day: 'numeric', month: 'long' }) })}</p>}
                 {ms.answer && (
                   <p className={`atl__answer atl__answer--${ms.answer.kind}`}>
                     {ms.answer.kind === 'approved' ? t('approvedOn', { x: fmtDate(ms.answer.at, lang) }) : t('changesOn', { x: fmtDate(ms.answer.at, lang) })}
@@ -110,7 +120,7 @@ export default function Project() {
                     )}
                     {waiting && (
                       <>
-                        <Btn kind="yellow" size="sm" icon={<Check aria-hidden="true" />} onClick={() => approve(ms.id)}>
+                        <Btn kind="yellow" size="sm" icon={<Check aria-hidden="true" />} disabled={busy} onClick={() => approve(ms.id)}>
                           {t('approve')}
                         </Btn>
                         <Btn kind="line" size="sm" icon={<MessageSquareWarning aria-hidden="true" />} onClick={() => setNoteFor(noteFor === ms.id ? null : ms.id)} aria-expanded={noteFor === ms.id}>
@@ -122,9 +132,9 @@ export default function Project() {
                 )}
                 {noteFor === ms.id && (
                   <div className="atl__note">
-                    <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('changesPh')} aria-label={t('changesPh')} autoFocus />
+                    <textarea rows={3} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('changesPh')} aria-label={t('changesPh')} autoFocus />
                     <div className="arow">
-                      <Btn kind="ink" size="sm" disabled={!note.trim()} onClick={() => askChanges(ms.id)}>
+                      <Btn kind="ink" size="sm" disabled={!note.trim() || busy} onClick={() => askChanges(ms.id)}>
                         {t('send')}
                       </Btn>
                       <Btn kind="ghost" size="sm" onClick={() => setNoteFor(null)}>

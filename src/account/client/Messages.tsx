@@ -8,7 +8,7 @@ import { Avatar, fmtDate, fmtTime, dayDiff } from '../ui';
 import { PageHead } from './common';
 
 export default function Messages() {
-  const { w, t, lang, update, asAdmin } = useCtx();
+  const { w, t, lang, update, asAdmin, cloud, save } = useCtx();
   const [text, setText] = useState('');
   const [typing, setTyping] = useState(false);
   const end = useRef<HTMLDivElement>(null);
@@ -17,13 +17,14 @@ export default function Messages() {
   // opening the thread marks the team's messages as read (not when the admin is looking)
   useEffect(() => {
     if (asAdmin) return;
+    if (cloud) return cloud.markRead();
     if (w.messages.some((x) => x.from !== 'client' && !x.read))
       update((x) => {
         x.messages.forEach((k) => {
           if (k.from !== 'client') k.read = true;
         });
       });
-  }, [w.messages, update, asAdmin]);
+  }, [w.messages, update, asAdmin, cloud]);
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'end', behavior: 'smooth' });
@@ -32,6 +33,13 @@ export default function Messages() {
   const send = () => {
     const body = text.trim();
     if (!body) return;
+    if (cloud) {
+      setText('');
+      box.current?.focus();
+      // not sent: the words come back to the box
+      void save(cloud.send(body)).then((ok) => !ok && setText((x) => x || body));
+      return;
+    }
     const wsId = w.id;
     const lastAuto = [...w.messages].reverse().find((x) => x.from === 'system');
     const needAuto = !lastAuto || Date.now() - new Date(lastAuto.at).getTime() > 30 * 60 * 1000;
@@ -119,6 +127,7 @@ export default function Messages() {
             ref={box}
             rows={1}
             value={text}
+            maxLength={1000}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {

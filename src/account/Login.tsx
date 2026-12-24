@@ -5,6 +5,9 @@ import { LANGS } from '../site/content';
 import { href } from '../site/lib';
 import { Mark } from '../site/fx/parts';
 import type { T } from './i18n';
+import type { Invite } from './types';
+import { dropInvite, fire, takeInvite } from './cloud';
+import { CONTACTS } from '../site/content';
 import { lockedFor, signInAdmin, signInClient } from './store';
 import { Btn, Field } from './ui';
 
@@ -41,6 +44,45 @@ export function Login({ lang, t, mode, onLang }: { lang: Language; t: T; mode: '
     return () => clearInterval(id);
   }, [lock]);
 
+  // a link from the team: choose a password for the area it opens
+  const [inv, setInv] = useState<{ token: string; to?: Invite; bad?: string } | null>(() => {
+    const token = admin ? '' : takeInvite();
+    return token ? { token } : null;
+  });
+  const token = inv?.token;
+  useEffect(() => {
+    if (!token) return;
+    let gone = false;
+    fire()
+      .then((f) => f.readInvite(token))
+      .then(
+        (to) => {
+          if (gone) return;
+          if (!to) dropInvite();
+          setInv(to ? { token, to } : { token: '', bad: 'used' });
+        },
+        () => !gone && setInv({ token, bad: 'net' }),
+      );
+    return () => {
+      gone = true;
+    };
+  }, [token]);
+  const choose = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inv?.to) return;
+    if (pass.length < 8) return setError(t('pwShort'));
+    setBusy(true);
+    setError(null);
+    const r = await fire().then((f) => f.claim(inv.token, inv.to!, pass), () => 'net' as const);
+    setBusy(false);
+    if (r === 'net') setError(t('netError'));
+    if (r === 'used') {
+      dropInvite();
+      setPass('');
+      setInv({ token: '', bad: 'used' });
+    }
+  };
+
   const submit = async (e?: React.FormEvent, demo?: boolean) => {
     e?.preventDefault();
     const u = demo ? 'test' : user;
@@ -51,12 +93,13 @@ export function Login({ lang, t, mode, onLang }: { lang: Language; t: T; mode: '
     }
     setBusy(true);
     setError(null);
-    const res = admin ? await signInAdmin(u, p, lang, remember) : await signInClient(u, p, lang, remember);
+    // the studio's own sign-in works from here too
+    const res = admin || u.trim().toLowerCase() === 'admin' ? await signInAdmin(u, p, lang, remember) : await signInClient(u, p, lang, remember);
     setBusy(false);
     if (res === 'locked') {
       setLock(lockedFor());
       setError(t('loginLocked', { n: lockedFor() }));
-    } else if (res === 'wrong') setError(t('loginError'));
+    } else if (res !== 'ok') setError(t(res === 'many' ? 'manyTries' : res === 'net' ? 'netError' : admin ? 'loginError' : 'loginWrong'));
   };
 
   return (
@@ -92,14 +135,55 @@ export function Login({ lang, t, mode, onLang }: { lang: Language; t: T; mode: '
           </select>
         </div>
 
+        {inv?.token ? (
+          <form className="alog__form" onSubmit={choose} noValidate>
+            <p className="akicker">
+              <LockKeyhole aria-hidden="true" /> {t('loginKicker')}
+            </p>
+            <h1>{t('inviteTitle')}</h1>
+            {inv.bad ? (
+              <>
+                <p className="alog__lead" role="alert">{t('netError')}</p>
+                <Btn kind="yellow" size="lg" onClick={() => window.location.reload()}>
+                  {t('tryAgain')}
+                </Btn>
+              </>
+            ) : !inv.to ? (
+              <p className="alog__lead" role="status">{t('checking')}</p>
+            ) : (
+              <>
+                <p className="alog__lead">{t('inviteLead', { x: inv.to.name, y: `\u2068${inv.to.login}\u2069` })}</p>
+                <input type="text" name="username" autoComplete="username" value={inv.to.login} readOnly hidden />
+                <Field label={t('newPw')} hint={t('pwShort')} error={error}>
+                  {(id, d) => (
+                    <div className="apw">
+                      <input id={id} name="new-password" type={show ? 'text' : 'password'} autoComplete="new-password" autoFocus value={pass} aria-invalid={Boolean(error)} aria-describedby={d} onChange={(e) => setPass(e.target.value)} />
+                      <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? t('hide') : t('show')} aria-pressed={show}>
+                        {show ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                      </button>
+                    </div>
+                  )}
+                </Field>
+                <Btn type="submit" kind="yellow" size="lg" disabled={busy} className="alog__go">
+                  {busy ? t('checking') : t('inviteGo')}
+                </Btn>
+              </>
+            )}
+          </form>
+        ) : (
         <form className="alog__form" onSubmit={submit} noValidate>
           <p className="akicker">
             <LockKeyhole aria-hidden="true" /> {admin ? t('adminKicker') : t('loginKicker')}
           </p>
           <h1>{admin ? t('adminTitle') : t('loginTitle')}</h1>
           <p className="alog__lead">{admin ? t('adminLead') : t('loginLead')}</p>
+          {inv?.bad && (
+            <p className="alog__note" role="alert">
+              {t('inviteBad')}
+            </p>
+          )}
 
-          <Field label={t('username')}>
+          <Field label={admin ? t('username') : t('loginId')}>
             {(id) => (
               <input id={id} name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} value={user} onChange={(e) => setUser(e.target.value)} />
             )}
@@ -139,8 +223,16 @@ export function Login({ lang, t, mode, onLang }: { lang: Language; t: T; mode: '
               <small>{t('demoHint')}</small>
             </div>
           )}
-          {!admin && <p className="alog__forgot">{t('forgot')}</p>}
+          {!admin && (
+            <p className="alog__forgot">
+              {t('forgot')}{' '}
+              <a href={`https://wa.me/${CONTACTS.whatsappNumber}`} target="_blank" rel="noopener noreferrer">
+                {t('writeWa')}
+              </a>
+            </p>
+          )}
         </form>
+        )}
 
         <a className="alog__back" href={href('home')}>
           <ArrowLeft aria-hidden="true" /> {t('toSite')}
