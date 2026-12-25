@@ -2,11 +2,11 @@ import React from 'react';
 import { ArrowUpRight, Bell, Bot, CalendarCheck, Check, UserRound } from 'lucide-react';
 import type { Language } from '../../i18n/translations';
 import type { PartId, SiteCopy } from '../content';
-import { CONTACTS, PARTS } from '../content';
+import { CONTACTS, pricesFor } from '../content';
 import { PRICING } from '../pricingCopy';
 import type { JourneyCopy } from '../journey';
 import type { BrandCopy } from '../brandCopy';
-import { formatDays, formatNis, href, INSTAGRAM_URL, TELEGRAM_URL, whatsappUrl } from '../lib';
+import { formatDays, formatPrice, href, INSTAGRAM_URL, TELEGRAM_URL, whatsappUrl } from '../lib';
 import { PageHead } from '../PageHead';
 import { Phone, Screen } from '../phone';
 import { Br, VelocityMarquee, Words } from '../fx/parts';
@@ -23,7 +23,7 @@ import { Br, VelocityMarquee, Words } from '../fx/parts';
 type Props = { c: SiteCopy; j: JourneyCopy; b: BrandCopy; lang: Language };
 
 function PartRow({ id, i, c, lang }: { id: PartId; i: number; c: SiteCopy; lang: Language }) {
-  const part = PARTS.find((p) => p.id === id)!;
+  const part = pricesFor(lang).parts.find((p) => p.id === id)!;
   const pc = c.parts[id];
   return (
     <li className="prow" data-reveal="">
@@ -43,7 +43,7 @@ function PartRow({ id, i, c, lang }: { id: PartId; i: number; c: SiteCopy; lang:
       </ul>
       <div className="prow__price">
         <span>{c.systems.from}</span>
-        <b className="num">{formatNis(part.price)}</b>
+        <b className="num">{formatPrice(part.price, lang)}</b>
         <span className="num">
           {formatDays(part.days)} {c.systems.days}
         </span>

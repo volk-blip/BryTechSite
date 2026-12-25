@@ -10,11 +10,12 @@ import { locale } from './i18n';
 export const RATE: Record<Currency, number> = { USD: 1, UAH: 41.5, ILS: 3.65, EUR: 0.92 };
 const SIGN: Record<Currency, string> = { USD: '$', UAH: '₴', ILS: '₪', EUR: '€' };
 
-export function money(usd: number, cur: Currency, lang: Language) {
+/** `base` is the currency the amount was agreed in: shown as is, any other one as a conversion (≈). */
+export function money(usd: number, cur: Currency, lang: Language, base: Currency = 'USD') {
   const v = Math.round(usd * RATE[cur]);
   const n = v.toLocaleString(locale(lang));
   const s = cur === 'UAH' ? `${n} ₴` : `${SIGN[cur]}${n}`;
-  return cur === 'USD' ? s : `≈ ${s}`;
+  return cur === base ? s : `≈ ${s}`;
 }
 
 export function fmtDate(iso: string, lang: Language, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }) {

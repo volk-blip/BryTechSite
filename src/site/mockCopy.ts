@@ -27,7 +27,7 @@ export interface MockCopy {
 const EVENTS_EN: MockCopy['events'] = [
   { src: 'whatsapp', text: 'Mark L. moved 11:00 → Thu 11:30', to: 'Booking' },
   { src: 'instagram', text: 'New lead: “Price for a first visit?”', to: 'CRM' },
-  { src: 'stripe', text: 'Deposit paid · $40 · Olga S.', to: 'Invoice 1043' },
+  { src: 'stripe', text: 'Deposit paid · ₪100 · Olga S.', to: 'Invoice 1043' },
   { src: 'telegram', text: 'Reminders sent to 12 clients', to: 'Bots' },
   { src: 'website', text: 'Online booking · David R. · 15:00', to: 'Calendar' },
   { src: 'sheets', text: 'Stock synced · 3 items running low', to: 'Finance' },
@@ -42,7 +42,7 @@ export const MOCK: Record<Language, MockCopy> = {
     synced: 'Synced',
     kpis: [
       { k: 'Bookings today', v: '18', d: '+3' },
-      { k: 'Paid today', v: '$2,340', d: '+12%' },
+      { k: 'Paid today', v: '₪8,600', d: '+12%' },
       { k: 'New leads', v: '7', d: 'IG 3 · WA 2 · Web 2' },
       { k: 'No-shows', v: '0', d: 'Reminders on' },
     ],
@@ -65,7 +65,7 @@ export const MOCK: Record<Language, MockCopy> = {
     synced: 'Синхр.',
     kpis: [
       { k: 'Записей сегодня', v: '18', d: '+3' },
-      { k: 'Оплачено сегодня', v: '$2,340', d: '+12%' },
+      { k: 'Оплачено сегодня', v: '₪8,600', d: '+12%' },
       { k: 'Новые заявки', v: '7', d: 'IG 3 · WA 2 · Сайт 2' },
       { k: 'Неявки', v: '0', d: 'Напоминания вкл.' },
     ],
@@ -77,7 +77,7 @@ export const MOCK: Record<Language, MockCopy> = {
     events: [
       { src: 'whatsapp', text: 'Марк Л. перенёс 11:00 → чт 11:30', to: 'Запись' },
       { src: 'instagram', text: 'Новая заявка: «Сколько стоит первый визит?»', to: 'CRM' },
-      { src: 'stripe', text: 'Предоплата · $40 · Ольга С.', to: 'Счёт 1043' },
+      { src: 'stripe', text: 'Предоплата · ₪100 · Ольга С.', to: 'Счёт 1043' },
       { src: 'telegram', text: 'Напоминания отправлены 12 клиентам', to: 'Боты' },
       { src: 'website', text: 'Запись онлайн · Давид Р. · 15:00', to: 'Календарь' },
       { src: 'sheets', text: 'Склад синхронизирован · 3 позиции заканчиваются', to: 'Финансы' },
@@ -95,7 +95,7 @@ export const MOCK: Record<Language, MockCopy> = {
     synced: 'Синхр.',
     kpis: [
       { k: 'Записів сьогодні', v: '18', d: '+3' },
-      { k: 'Сплачено сьогодні', v: '$2,340', d: '+12%' },
+      { k: 'Сплачено сьогодні', v: '48 500 ₴', d: '+12%' },
       { k: 'Нові заявки', v: '7', d: 'IG 3 · WA 2 · Сайт 2' },
       { k: 'Неявки', v: '0', d: 'Нагадування увімк.' },
     ],
@@ -107,7 +107,7 @@ export const MOCK: Record<Language, MockCopy> = {
     events: [
       { src: 'whatsapp', text: 'Марк Л. переніс 11:00 → чт 11:30', to: 'Запис' },
       { src: 'instagram', text: 'Нова заявка: «Скільки коштує перший візит?»', to: 'CRM' },
-      { src: 'stripe', text: 'Передоплата · $40 · Ольга С.', to: 'Рахунок 1043' },
+      { src: 'stripe', text: 'Передоплата · 500 ₴ · Ольга С.', to: 'Рахунок 1043' },
       { src: 'telegram', text: 'Нагадування надіслано 12 клієнтам', to: 'Боти' },
       { src: 'website', text: 'Запис онлайн · Давид Р. · 15:00', to: 'Календар' },
       { src: 'sheets', text: 'Склад синхронізовано · 3 позиції закінчуються', to: 'Фінанси' },
@@ -125,7 +125,7 @@ export const MOCK: Record<Language, MockCopy> = {
     synced: 'מסונכרן',
     kpis: [
       { k: 'תורים היום', v: '18', d: '+3' },
-      { k: 'שולם היום', v: '$2,340', d: '+12%' },
+      { k: 'שולם היום', v: '₪8,600', d: '+12%' },
       { k: 'פניות חדשות', v: '7', d: 'IG 3 · WA 2 · אתר 2' },
       { k: 'אי-הגעות', v: '0', d: 'תזכורות פעילות' },
     ],
@@ -137,7 +137,7 @@ export const MOCK: Record<Language, MockCopy> = {
     events: [
       { src: 'whatsapp', text: 'מרק ל. הזיז 11:00 ← יום ה׳ 11:30', to: 'תורים' },
       { src: 'instagram', text: 'פנייה חדשה: "כמה עולה ביקור ראשון?"', to: 'CRM' },
-      { src: 'stripe', text: 'מקדמה שולמה · $40 · אולגה ס.', to: 'חשבונית 1043' },
+      { src: 'stripe', text: 'מקדמה שולמה · ₪100 · אולגה ס.', to: 'חשבונית 1043' },
       { src: 'telegram', text: 'נשלחו תזכורות ל-12 לקוחות', to: 'בוטים' },
       { src: 'website', text: 'הזמנה אונליין · דוד ר. · 15:00', to: 'יומן' },
       { src: 'sheets', text: 'המלאי סונכרן · 3 פריטים עומדים להיגמר', to: 'כספים' },

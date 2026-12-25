@@ -1,5 +1,5 @@
 import type { Language } from '../../i18n/translations';
-import type { PartId } from '../content';
+import { currencyFor, type PartId } from '../content';
 
 /*
   What the blueprint knows about each kind of business: the problems people in that trade actually have, the three
@@ -34,7 +34,7 @@ export interface Profile {
   name: Words;
   pains: Pain[];
   volume: Range;
-  /** shekels */
+  /** shekels; the Ukrainian page takes its range from UAH_VALUE */
   value: Range;
   lost: Range;
   lostPer: 'week' | 'month' | 'year';
@@ -289,6 +289,24 @@ export const PROFILES: Record<BizId, Profile> = {
     ],
   },
 };
+
+/** The money slider on the Ukrainian page, in hryvnias. Our own estimates: only where the slider starts, the visitor sets the figure. */
+const UAH_VALUE: Record<BizId, { min: number; max: number; start: number }> = {
+  dental: { min: 500, max: 30000, start: 2500 },
+  clinic: { min: 400, max: 6000, start: 1000 },
+  hair: { min: 200, max: 6000, start: 700 },
+  beauty: { min: 300, max: 8000, start: 900 },
+  fitness: { min: 400, max: 6000, start: 1500 },
+  garage: { min: 500, max: 60000, start: 4000 },
+  law: { min: 2000, max: 300000, start: 20000 },
+  accountant: { min: 150, max: 2500, start: 500 },
+  lessons: { min: 150, max: 2500, start: 450 },
+  home: { min: 500, max: 100000, start: 3000 },
+  realestate: { min: 5000, max: 500000, start: 50000 },
+  other: { min: 100, max: 100000, start: 1000 },
+};
+/** The range of the money slider, in the currency of the page. */
+export const valueRange = (biz: BizId, lang: Language) => (currencyFor(lang) === 'UAH' ? UAH_VALUE[biz] : PROFILES[biz].value);
 
 const PER_MONTH = { week: 52 / 12, month: 1, year: 1 / 12 };
 

@@ -28,7 +28,7 @@ export interface Lead {
   total: number;
   days: number | string;
   /** missing on leads from before prices moved to shekels */
-  cur?: 'ILS' | 'USD';
+  cur?: 'ILS' | 'UAH' | 'USD';
   /** the visitor's own figures with their labels (leads since 24 Dec 2026) */
   numbers?: string[];
   visits: number;
@@ -230,7 +230,7 @@ function LeadView({ l, lang, t, onBack, onPatch, onDelete }: { l: Lead; lang: La
   const [note, setNote] = useState(l.adminNote || '');
   const link = replyLink(l);
   const talk = (l.transcript || []).filter((m) => m.text);
-  const sum = (n: number) => `${l.cur === 'ILS' ? '₪' : '$'}${Math.round(n).toLocaleString('en-US')}`;
+  const sum = (n: number) => `${l.cur === 'ILS' ? '₪' : l.cur === 'UAH' ? '₴' : '$'}${Math.round(n).toLocaleString('en-US')}`;
   return (
     <Card className="alead">
       <button type="button" className="aback aleads__back" onClick={onBack}>

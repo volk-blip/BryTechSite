@@ -1,7 +1,7 @@
 import React from 'react';
 import { Check, CheckCheck, FileText, Search } from 'lucide-react';
 import type { Language } from '../i18n/translations';
-import type { PartId, SiteCopy } from './content';
+import { currencyFor, formatPrice, type PartId, type SiteCopy } from './content';
 import { ClientLogo } from './fx/parts';
 import { MOCK } from './mockCopy';
 
@@ -119,7 +119,7 @@ export function Screen({ id, c, lang }: { id: ScreenId; c: SiteCopy; lang: Langu
             {m.rows.map((r, i) => (
               <li key={r.what}>
                 <span>{r.what}</span>
-                <b className="num">${[60, 45, 120, 80][i]}</b>
+                <b className="num">{formatPrice((currencyFor(lang) === 'UAH' ? [900, 700, 1800, 1200] : [220, 160, 450, 300])[i], lang)}</b>
               </li>
             ))}
           </ul>
@@ -284,7 +284,7 @@ export function Screen({ id, c, lang }: { id: ScreenId; c: SiteCopy; lang: Langu
       return (
         <div className="scr scr--fin">
           <p className="scr__title">{f.week}</p>
-          <p className="scr__money num">$14,860</p>
+          <p className="scr__money num">{formatPrice(currencyFor(lang) === 'UAH' ? 312000 : 54200, lang)}</p>
           <div className="scr__bars" aria-hidden="true">
             {[38, 52, 44, 70, 62, 88, 56].map((h, i) => (
               <i key={i} style={{ ['--h' as string]: `${h}%`, ['--i' as string]: i }} className={i === 5 ? 'is-on' : ''} />
@@ -309,7 +309,7 @@ export function Screen({ id, c, lang }: { id: ScreenId; c: SiteCopy; lang: Langu
             </li>
             <li>
               <span>{f.commission}</span>
-              <b className="num">$312</b>
+              <b className="num">{formatPrice(currencyFor(lang) === 'UAH' ? 6400 : 1180, lang)}</b>
             </li>
             {m.stats.map((s) => (
               <li key={s.k}>

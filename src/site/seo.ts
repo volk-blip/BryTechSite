@@ -1,5 +1,5 @@
 import type { Language } from '../i18n/translations';
-import { COPY, CONTACTS, CUSTOM_FROM, formatNis, PARTS, Route, WEBSITE_WITH_ANY } from './content';
+import { COPY, CONTACTS, priceWords, pricesFor, Route } from './content';
 import { href, LANG_IDS, ROUTES, type View } from './lib';
 import { LEGAL, LEGAL_ROUTES, type LegalRoute } from './legalCopy';
 
@@ -15,9 +15,8 @@ interface PageMeta {
   description: string;
 }
 
-const SITE_DEAL = formatNis(WEBSITE_WITH_ANY);
-const LOWEST = formatNis(Math.min(...PARTS.map((p) => p.price)));
-const FROM = formatNis(CUSTOM_FROM);
+const { SITE_DEAL, LOWEST, FROM } = priceWords('he');
+const UA = priceWords('uk');
 
 const META: Record<Language, Record<Exclude<Route, LegalRoute>, PageMeta>> = {
   en: {
@@ -78,7 +77,7 @@ const META: Record<Language, Record<Exclude<Route, LegalRoute>, PageMeta>> = {
     home: {
       title: 'BryTech — CRM, онлайн-запис і боти для бізнесу у сфері послуг',
       description:
-        `BryTech робить індивідуальні системи для клінік, салонів і студій: сайт, онлайн-запис, CRM, боти для WhatsApp і Telegram, кабінет клієнта. Від ${LOWEST} за модуль, код ваш.`,
+        `BryTech робить індивідуальні системи для клінік, салонів і студій: сайт, онлайн-запис, CRM, боти для WhatsApp і Telegram, кабінет клієнта. Від ${UA.LOWEST} за модуль, код ваш.`,
     },
     systems: {
       title: 'Сайт, онлайн-запис, CRM, боти, кабінет клієнта | BryTech',
@@ -86,9 +85,9 @@ const META: Record<Language, Record<Exclude<Route, LegalRoute>, PageMeta>> = {
         'Шість частин системи для бізнесу: сайт із записом, онлайн-запис, CRM, боти для WhatsApp і Telegram, кабінет клієнта та фінанси. Ціна і строк для кожної частини.',
     },
     pricing: {
-      title: `Ціни на CRM, онлайн-запис і сайт від ${SITE_DEAL} | BryTech`,
+      title: `Ціни на CRM, онлайн-запис і сайт від ${UA.SITE_DEAL} | BryTech`,
       description:
-        `Разова ціна за кожну частину системи. Сайт коштує ${SITE_DEAL} з будь-яким іншим модулем, пакети вигідніші, своя система від ${FROM}. Без ПДВ, без оплати за користувачів, код і дані належать вам.`,
+        `Разова ціна за кожну частину системи. Сайт коштує ${UA.SITE_DEAL} з будь-яким іншим модулем, пакети вигідніші, своя система від ${UA.FROM}. Без ПДВ, без оплати за користувачів, код і дані належать вам.`,
     },
     studio: {
       title: 'Про BryTech: Борис і Даніл Бригіни, засновники, які роблять вашу систему',
@@ -165,7 +164,8 @@ export function allPages(): { lang: Language; route: Route }[] {
 
 /* ------------------------------------------------------------------ structured data */
 
-function organization() {
+function organization(lang: Language) {
+  const w = priceWords(lang);
   const en = COPY.en;
   return {
     '@type': ['Organization', 'ProfessionalService'],
@@ -177,7 +177,7 @@ function organization() {
     description:
       'Software studio that builds custom business systems for service businesses: websites with booking, online booking, CRM, WhatsApp and Telegram bots, client portals and finance.',
     slogan: `${en.home.h1a} ${en.home.h1b}`,
-    priceRange: `${SITE_DEAL}–${FROM}+`,
+    priceRange: `${w.SITE_DEAL}–${w.FROM}+`,
     founder: [
       { '@type': 'Person', '@id': `${ORIGIN}/about#boris`, name: 'Boris Brygin', jobTitle: 'Owner' },
       { '@type': 'Person', '@id': `${ORIGIN}/about#danil`, name: 'Danil Brygin', jobTitle: 'Co-owner' },
@@ -221,16 +221,17 @@ function website() {
 
 function offerCatalog(lang: Language) {
   const c = COPY[lang];
+  const list = pricesFor(lang);
   return {
     '@type': 'OfferCatalog',
     '@id': `${ORIGIN}${href('systems', lang)}#catalog`,
     name: META[lang].systems.title.split(' | ')[0],
-    itemListElement: PARTS.map((p, i) => ({
+    itemListElement: list.parts.map((p, i) => ({
       '@type': 'Offer',
       position: i + 1,
       price: p.price,
-      priceCurrency: 'ILS',
-      priceSpecification: { '@type': 'PriceSpecification', price: p.price, priceCurrency: 'ILS', valueAddedTaxIncluded: false },
+      priceCurrency: list.cur,
+      priceSpecification: { '@type': 'PriceSpecification', price: p.price, priceCurrency: list.cur, valueAddedTaxIncluded: false },
       availability: 'https://schema.org/InStock',
       url: `${ORIGIN}${href('pricing', lang)}`,
       itemOffered: {
@@ -262,7 +263,7 @@ export function jsonLd(lang: Language, route: Route): object {
     about: { '@id': `${ORIGIN}/#organization` },
     primaryImageOfPage: { '@type': 'ImageObject', url: ogImage(lang) },
   };
-  const graph: object[] = [organization(), website(), page];
+  const graph: object[] = [organization(lang), website(), page];
 
   if (route !== 'home') {
     const label = isLegal(route) ? LEGAL[lang].docs[route].h1 : route === 'studio' ? c.nav.studio : c.nav[route as 'systems' | 'pricing' | 'contact'];

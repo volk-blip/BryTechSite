@@ -3,9 +3,9 @@ import { animate, m, MotionValue, useScroll, useTransform } from 'motion/react';
 import { Check, Plus, Sparkles } from 'lucide-react';
 import type { Language } from '../../i18n/translations';
 import type { SiteCopy, PartId, Package } from '../content';
-import { CARE, PACKAGES, PARTS, partPrice, quoteFor } from '../content';
+import { PACKAGES, partPrice, pricesFor, quoteFor } from '../content';
 import { PRICING } from '../pricingCopy';
-import { copyText, formatDays, formatNis, TELEGRAM_URL, whatsappUrl } from '../lib';
+import { copyText, formatDays, formatPrice, TELEGRAM_URL, whatsappUrl } from '../lib';
 import type { JourneyCopy } from '../journey';
 import type { BrandCopy } from '../brandCopy';
 import { PageHead } from '../PageHead';
@@ -23,7 +23,7 @@ import { reducedMotion, scrollToEl } from '../fx/engine';
 */
 
 /** The total rolls from the old figure to the new one. */
-function RollingNis({ value }: { value: number }) {
+function RollingPrice({ value, lang }: { value: number; lang: Language }) {
   const [shown, setShown] = useState(value);
   const from = useRef(value);
   useEffect(() => {
@@ -40,7 +40,7 @@ function RollingNis({ value }: { value: number }) {
     from.current = value;
     return () => c.stop();
   }, [value]);
-  return <>{formatNis(shown)}</>;
+  return <>{formatPrice(shown, lang)}</>;
 }
 
 function Letter({ ch, i, n, p }: { ch: string; i: number; n: number; p: MotionValue<number> }) {
@@ -97,6 +97,8 @@ function Statement({ j }: { j: JourneyCopy }) {
 export function Pricing({ c, j, b, lang }: { c: SiteCopy; j: JourneyCopy; b: BrandCopy; lang: Language }) {
   const p = c.pricing;
   const t = PRICING[lang];
+  const { parts: PRICED, packages, care } = pricesFor(lang);
+  const money = (n: number) => formatPrice(n, lang);
   const [picked, setPicked] = useState<Set<PartId>>(() => new Set(PACKAGES[1].parts));
   const [custom, setCustom] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -105,10 +107,10 @@ export function Pricing({ c, j, b, lang }: { c: SiteCopy; j: JourneyCopy; b: Bra
   const summaryRef = useRef<HTMLDivElement>(null);
   const calcRef = useRef<HTMLElement>(null);
 
-  const chosen = PARTS.filter((x) => picked.has(x.id));
+  const chosen = PRICED.filter((x) => picked.has(x.id));
   const withOthers = chosen.some((x) => x.id !== 'website') || custom;
-  const price = (id: PartId) => partPrice(id, withOthers);
-  const quote = quoteFor([...picked], { custom });
+  const price = (id: PartId) => partPrice(id, withOthers, lang);
+  const quote = quoteFor([...picked], lang, { custom });
   const { total, pkg, saves: saved } = quote;
   const days = formatDays(quote.days);
   /** the card that matches the selection exactly */
@@ -150,10 +152,10 @@ export function Pricing({ c, j, b, lang }: { c: SiteCopy; j: JourneyCopy; b: Bra
   const message = () =>
     [
       p.message,
-      ...(pkg ? [`${t.pack} ${p.presets[pkg.id]}: ${formatNis(pkg.price)}`] : []),
-      ...chosen.map((x) => `• ${name(x.id)}${pkg?.parts.includes(x.id) ? '' : `: ${formatNis(price(x.id))}`}`),
+      ...(pkg ? [`${t.pack} ${p.presets[pkg.id]}: ${money(pkg.price)}`] : []),
+      ...chosen.map((x) => `• ${name(x.id)}${pkg?.parts.includes(x.id) ? '' : `: ${money(price(x.id))}`}`),
       ...(custom ? [`• ${p.custom.name}: ${p.custom.total}`] : []),
-      `${p.total}: ${chosen.length ? formatNis(total) : ''}${custom ? `${chosen.length ? ' + ' : ''}${p.custom.name} (${p.custom.total})` : ''} (${t.vat})`,
+      `${p.total}: ${chosen.length ? money(total) : ''}${custom ? `${chosen.length ? ' + ' : ''}${p.custom.name} (${p.custom.total})` : ''} (${t.vat})`,
       `${p.time}: ${chosen.length ? `${days} ${p.daysUnit}` : ''}${custom ? `${chosen.length ? ', ' : ''}${p.custom.days}` : ''}`,
     ].join('\n');
 
@@ -182,7 +184,7 @@ export function Pricing({ c, j, b, lang }: { c: SiteCopy; j: JourneyCopy; b: Bra
             </p>
           </div>
           <ul className="packs__grid">
-            {PACKAGES.map((k) => {
+            {packages.map((k) => {
               const x = t.packs[k.id];
               const top = k.id === 'business';
               return (
@@ -190,9 +192,9 @@ export function Pricing({ c, j, b, lang }: { c: SiteCopy; j: JourneyCopy; b: Bra
                   {top && <span className="pack__badge">{t.featured}</span>}
                   <h3 className="pack__name">{p.presets[k.id]}</h3>
                   <p className="pack__who">{x.who}</p>
-                  <p className="pack__price num">{formatNis(k.price)}</p>
+                  <p className="pack__price num">{money(k.price)}</p>
                   <p className="pack__save num">
-                    {t.save} {formatNis(k.saves)}
+                    {t.save} {money(k.saves)}
                   </p>
                   <ul className="pack__list">
                     {k.parts.map(name).map((l) => (
@@ -255,7 +257,7 @@ export function Pricing({ c, j, b, lang }: { c: SiteCopy; j: JourneyCopy; b: Bra
             </p>
             <fieldset className="opts">
               <legend className="label">{p.partsLabel}</legend>
-              {PARTS.map((x, i) => {
+              {PRICED.map((x, i) => {
                 return (
                   <label key={x.id} className="opt">
                     <input type="checkbox" checked={picked.has(x.id)} onChange={() => toggle(x.id)} />
@@ -269,10 +271,10 @@ export function Pricing({ c, j, b, lang }: { c: SiteCopy; j: JourneyCopy; b: Bra
                     <span className="opt__price">
                       {x.id === 'website' && withOthers ? (
                         <b className="num">
-                          <s>{formatNis(x.price)}</s> <em>{formatNis(price(x.id))}</em>
+                          <s>{money(x.price)}</s> <em>{money(price(x.id))}</em>
                         </b>
                       ) : (
-                        <b className="num">{formatNis(x.price)}</b>
+                        <b className="num">{money(x.price)}</b>
                       )}
                       <small className="num">
                         {x.id === 'website' && !withOthers ? (
@@ -320,7 +322,7 @@ export function Pricing({ c, j, b, lang }: { c: SiteCopy; j: JourneyCopy; b: Bra
           <div className="summary" ref={summaryRef} aria-live="polite">
             <span className="label">{p.total}</span>
             <div className={`summary__total num${onlyCustom ? ' is-text' : ''}`}>
-              {empty ? '—' : onlyCustom ? p.custom.total : <RollingNis value={total} />}
+              {empty ? '—' : onlyCustom ? p.custom.total : <RollingPrice value={total} lang={lang} />}
             </div>
             <p className="summary__vat">{t.vat}</p>
             {pkg && (
@@ -331,7 +333,7 @@ export function Pricing({ c, j, b, lang }: { c: SiteCopy; j: JourneyCopy; b: Bra
             {custom && !onlyCustom && <p className="summary__plus">+ {p.custom.name} · {p.custom.total}</p>}
             {saved > 0 && (
               <p className="summary__save num">
-                {pkg ? t.save : p.deal.save} {formatNis(saved)}
+                {pkg ? t.save : p.deal.save} {money(saved)}
               </p>
             )}
             <div className="summary__meta">
@@ -342,7 +344,7 @@ export function Pricing({ c, j, b, lang }: { c: SiteCopy; j: JourneyCopy; b: Bra
               <div>
                 <span className="label">{p.summary}</span>
                 <b className="num">
-                  {chosen.length} / {PARTS.length}
+                  {chosen.length} / {PRICED.length}
                   {custom ? ' +' : ''}
                 </b>
               </div>
@@ -401,7 +403,7 @@ export function Pricing({ c, j, b, lang }: { c: SiteCopy; j: JourneyCopy; b: Bra
             <p className="care__price">
               <b className="num">
                 <bdi dir="ltr">
-                  {formatNis(CARE[0])} – {formatNis(CARE[1])}
+                  {money(care[0])} – {money(care[1])}
                 </bdi>
               </b>{' '}
               {t.care.per}
@@ -446,7 +448,7 @@ export function Pricing({ c, j, b, lang }: { c: SiteCopy; j: JourneyCopy; b: Bra
 
       <div className={`pbar${barOn ? ' is-on' : ''}`} aria-hidden={!barOn}>
         <div>
-          <b className="num">{onlyCustom ? p.custom.total : formatNis(total)}</b>
+          <b className="num">{onlyCustom ? p.custom.total : money(total)}</b>
           <small>{onlyCustom ? p.custom.days : `${t.vat} · ${days} ${p.daysUnit}`}</small>
         </div>
         <a

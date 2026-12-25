@@ -1,3 +1,4 @@
+import { currencyFor } from '../../site/content';
 import React from 'react';
 import { m } from 'motion/react';
 import { ArrowRight, Check, CalendarDays, MessageCircle, CircleCheck } from 'lucide-react';
@@ -171,11 +172,11 @@ export default function Overview() {
             <div className="amoney">
               <div>
                 <small>{t('paidTotal')}</small>
-                <b className="num">{w.cloud ? nis(w.cloud.paid) : money(paid, w.settings.currency, lang)}</b>
+                <b className="num">{w.cloud ? nis(w.cloud.paid) : money(paid, w.settings.currency, lang, w.demo ? currencyFor(lang) : 'USD')}</b>
               </div>
               <div className={(w.cloud ? w.cloud.left : due) ? 'is-due' : ''}>
                 <small>{t('dueTotal')}</small>
-                <b className="num">{w.cloud ? nis(w.cloud.left) : money(due, w.settings.currency, lang)}</b>
+                <b className="num">{w.cloud ? nis(w.cloud.left) : money(due, w.settings.currency, lang, w.demo ? currencyFor(lang) : 'USD')}</b>
               </div>
             </div>
           </Card>

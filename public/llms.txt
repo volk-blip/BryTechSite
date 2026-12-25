@@ -18,7 +18,17 @@
 - Complete, ₪28,500, 25-30 working days: all six parts.
 - Custom, from ₪35,000, after a scoping call: AI agents, permissions for several branches, ERP and API integrations, a mobile app.
 
-Optional care plan: ₪450-750 a month before VAT for hosting, daily backups, monitoring, API upkeep and up to 2 hours of small changes. Fees of outside providers (WhatsApp Business API, SMS, card processing) are paid directly to the provider.
+## Prices for Ukraine (one-time, Ukrainian hryvnias, before VAT)
+
+The Ukrainian pages (https://www.brytech.pro/uk/pricing) have their own price list; the parts and build times are the same.
+
+- Website 24,000 UAH (12,000 UAH with any other part), Booking 18,000 UAH, CRM 45,000 UAH, Bots 22,000 UAH, Client portal 35,000 UAH, Finance 22,000 UAH.
+- Packages: Start 42,000 UAH, Business 84,000 UAH, Complete 128,000 UAH, Custom from 160,000 UAH.
+- Optional care plan: 2,000-3,500 UAH a month.
+
+## Care plan and outside fees
+
+Optional care plan in Israel: ₪450-750 a month before VAT for hosting, daily backups, monitoring, API upkeep and up to 2 hours of small changes. Fees of outside providers (WhatsApp Business API, SMS, card processing) are paid directly to the provider.
 
 A full system usually goes live in 2 to 6 weeks. The final price is fixed after a short call, before work starts.
 

@@ -1,3 +1,4 @@
+import { currencyFor } from '../../site/content';
 import React, { useState } from 'react';
 import { m } from 'motion/react';
 import { CreditCard, Download, Lock, ReceiptText } from 'lucide-react';
@@ -93,6 +94,9 @@ function DemoBilling() {
   const paid = w.invoices.filter((i) => i.status === 'paid').reduce((s, i) => s + invoiceTotal(i), 0);
   const due = w.invoices.filter((i) => i.status !== 'paid').reduce((s, i) => s + invoiceTotal(i), 0);
   const total = paid + due;
+  /** the demo's invoices are in the page's own currency; the studio writes other invoices in dollars */
+  const base: Currency = w.demo ? currencyFor(lang) : 'USD';
+  const inBase = (n: number) => money(n, base, lang, base);
 
   const pay = () => {
     if (!paying) return;
@@ -130,18 +134,18 @@ function DemoBilling() {
       <div className="agrid agrid--3">
         <Card className="astat">
           <small>{t('paidTotal')}</small>
-          <b className="num">{money(paid, cur, lang)}</b>
+          <b className="num">{money(paid, cur, lang, base)}</b>
           <span className="abar abar--ok">
             <i style={{ transform: `scaleX(${total ? paid / total : 0})` }} />
           </span>
         </Card>
         <Card className={`astat ${due ? 'astat--due' : ''}`}>
           <small>{t('dueTotal')}</small>
-          <b className="num">{money(due, cur, lang)}</b>
+          <b className="num">{money(due, cur, lang, base)}</b>
         </Card>
         <Card className="astat">
           <small>{t('total')}</small>
-          <b className="num">{money(total, cur, lang)}</b>
+          <b className="num">{money(total, cur, lang, base)}</b>
         </Card>
       </div>
 
@@ -164,8 +168,8 @@ function DemoBilling() {
                   </small>
                 </div>
                 <div className="ainv__amt">
-                  <b className="num">{money(invoiceTotal(inv), 'USD', lang)}</b>
-                  {cur !== 'USD' && <small className="num">{money(invoiceTotal(inv), cur, lang)}</small>}
+                  <b className="num">{inBase(invoiceTotal(inv))}</b>
+                  {cur !== base && <small className="num">{money(invoiceTotal(inv), cur, lang, base)}</small>}
                 </div>
                 <Badge tone={invTone(st)}>{t(`is_${st}` as 'is_due')}</Badge>
                 <span className="ainv__acts">
@@ -190,19 +194,19 @@ function DemoBilling() {
               {paying.items.map((it) => (
                 <li key={it.label}>
                   <span>{it.label}</span>
-                  <b className="num">${it.amount.toLocaleString('en-US')}</b>
+                  <b className="num">{inBase(it.amount)}</b>
                 </li>
               ))}
               <li className="apay__total">
                 <span>{t('total')}</span>
-                <b className="num">${invoiceTotal(paying).toLocaleString('en-US')}</b>
+                <b className="num">{inBase(invoiceTotal(paying))}</b>
               </li>
             </ul>
             <p className="apay__note">
               <Lock aria-hidden="true" /> {w.demo ? t('payDemo') : t('payReal')}
             </p>
             <Btn kind="ink" size="lg" onClick={pay} disabled={busy}>
-              {busy ? t('checking') : w.demo ? t('payNow', { x: `$${invoiceTotal(paying).toLocaleString('en-US')}` }) : t('payLink')}
+              {busy ? t('checking') : w.demo ? t('payNow', { x: inBase(invoiceTotal(paying)) }) : t('payLink')}
             </Btn>
           </div>
         )}

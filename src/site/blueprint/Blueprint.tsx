@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Bot as BotIcon, CalendarCheck, Check, Globe, MonitorSmartphone, Pencil, RotateCcw, Send, Users, Wallet, X, type LucideIcon } from 'lucide-react';
 import type { Language } from '../../i18n/translations';
-import { COPY, formatDays, formatNis, quoteFor, type PartId } from '../content';
+import { COPY, currencyFor, formatDays, formatPrice, quoteFor, type PartId } from '../content';
 import { copyText, href, TELEGRAM_URL, whatsappUrl } from '../lib';
 import { LEGAL } from '../legalCopy';
 import { Mark } from '../fx/parts';
 import { setScrollLock } from '../fx/engine';
 import { BLUEPRINT, type ChannelId, type TimeId } from './copy';
-import { lostFor, monthlyLoss, PROFILES, say, stops, type BizId } from './profiles';
+import { lostFor, monthlyLoss, PROFILES, say, stops, valueRange, type BizId } from './profiles';
 import { detectBiz, understand, type Understood } from './understand';
 import { Demo, Rolling, TypedArea, Welcome } from './pieces';
 import './blueprint.css';
@@ -193,12 +193,13 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
   const bizLabel = talking ? talkBiz : biz === 'other' ? other.trim() || say(PROFILES.other.name, lang) : biz ? say(PROFILES[biz].name, lang) : '';
   const shown = step >= 3 ? parts : talking ? talkParts : step >= 1 ? recommend(biz, pains) : new Set<PartId>();
   const chosen = chosen_(shown);
-  const quote = quoteFor(chosen);
+  const quote = quoteFor(chosen, lang);
+  const money = (n: number) => formatPrice(n, lang);
   const days = formatDays(quote.days);
   const loss = profile && !talking ? monthlyLoss(profile, value, lost) : 0;
   const partNames = chosen.map((p) => c.parts[p].name);
   const painNames = profile ? profile.pains.filter((_, i) => pains.has(i)).map((p) => say(p.t, lang)) : [];
-  const numbers = profile && !talking ? [`${say(profile.volume.label, lang)}: ${volume.toLocaleString('en-US')}`, `${say(profile.value.label, lang)}: ${formatNis(value)}`, `${say(profile.lost.label, lang)}: ${lost}`] : [];
+  const numbers = profile && !talking ? [`${say(profile.volume.label, lang)}: ${volume.toLocaleString('en-US')}`, `${say(profile.value.label, lang)}: ${money(value)}`, `${say(profile.lost.label, lang)}: ${lost}`] : [];
   const demoBiz: BizId = talking ? detectBiz(talk.filter((x) => x.role === 'me').map((x) => x.text)) || 'other' : step >= 1 && biz ? biz : peek;
 
   const draft = (ps: PartId[], withNumbers: boolean) => t.draft({ biz: bizLabel, pains: painNames, parts: ps.map((p) => c.parts[p].name), numbers: withNumbers ? numbers : [] });
@@ -212,7 +213,7 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
     if (b !== biz) {
       setPains(new Set());
       setVolume(p.volume.start);
-      setValue(p.value.start);
+      setValue(valueRange(b, lang).start);
       setLost(p.lost.start);
       setLostTouched(false);
     }
@@ -326,7 +327,7 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
           // for the studio only: the page never shows it
           total: quote.total,
           days: chosen.length ? days : '',
-          cur: 'ILS',
+          cur: currencyFor(lang),
           numbers: done >= 3 ? numbers : [],
           loss: done >= 3 ? loss : 0,
           mode,
@@ -419,7 +420,7 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
             <div className="bp-sheet__loss">
               <small>{t.lossNow}</small>
               <b className="num">
-                <Rolling value={loss} fmt={formatNis} />
+                <Rolling value={loss} fmt={money} />
               </b>
             </div>
           )}
@@ -495,7 +496,7 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
                         <Me>{numbers.join(' · ')}</Me>
                         <Bot delay={150}>
                           <p>{t.summary(partNames.join(', '))}</p>
-                          {loss > 0 && <p className="bp-msg__lime">{t.lossLine(formatNis(loss))}</p>}
+                          {loss > 0 && <p className="bp-msg__lime">{t.lossLine(money(loss))}</p>}
                         </Bot>
                         <li className="bp-msg bp-msg--sheet">{sheet(true)}</li>
                       </>
@@ -626,7 +627,7 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
                 <>
                   <div className="bp__sliders">
                     <Slider label={say(profile.volume.label, lang)} value={volume} set={moveVolume} list={stops(profile.volume)} />
-                    <Slider label={say(profile.value.label, lang)} value={value} set={setValue} list={stops(profile.value)} fmt={formatNis} />
+                    <Slider label={say(profile.value.label, lang)} value={value} set={setValue} list={stops(valueRange(biz!, lang))} fmt={money} />
                     <Slider
                       label={say(profile.lost.label, lang)}
                       value={lost}
@@ -640,7 +641,7 @@ export default function Blueprint({ lang, onClose }: { lang: Language; onClose: 
                   <p className={`bp__loss${loss ? '' : ' is-zero'}`}>
                     <span>{t.loss}</span>
                     <b className="num">
-                      <Rolling value={loss} fmt={formatNis} />
+                      <Rolling value={loss} fmt={money} />
                     </b>
                     <span>{t.perMonth}</span>
                   </p>

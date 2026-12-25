@@ -1,5 +1,5 @@
 import type { Language } from '../i18n/translations';
-import { COPY, PARTS, type PartId } from '../site/content';
+import { COPY, currencyFor, partPrice, type PartId } from '../site/content';
 import { RATE } from './ui';
 import type { Credentials, Milestone, Product, Workspace, Invoice } from './types';
 
@@ -83,8 +83,8 @@ const CHECKLIST: Record<Language, string[]> = {
 };
 
 const partName = (lang: Language, p: PartId) => COPY[lang].parts[p].name;
-/** the client area keeps amounts in dollars and converts them for display (RATE in ui.tsx) */
-const priceOf = (p: PartId) => Math.round(PARTS.find((x) => x.id === p)!.price / RATE.ILS / 2) * 2;
+/** the client area keeps amounts in dollars and converts them for display (RATE in ui.tsx); unrounded, so the list price comes back exact */
+const priceOf = (p: PartId, lang: Language) => partPrice(p, false, lang) / RATE[currencyFor(lang)];
 
 function plan(lang: Language, parts: PartId[], states: Product['status'][], addresses: string[]) {
   const products: Product[] = parts.map((p, i) => ({
@@ -300,9 +300,9 @@ export function demoWorkspace(lang: Language): Workspace {
   const inv = INV_TEXT[lang];
   const name = (p: PartId) => partName(lang, p);
   const invoices: Invoice[] = [
-    { id: 'in_1041', number: '1041', title: inv.deposit, items: parts.map((p) => ({ label: `${name(p)} · 50%`, amount: priceOf(p) / 2 })), issued: day(-35), due: day(-30), status: 'paid', paidAt: day(-33) },
-    { id: 'in_1042', number: '1042', title: inv.balance(`${name('website')} + ${name('booking')}`), items: [{ label: `${name('website')} · 50%`, amount: priceOf('website') / 2 }, { label: `${name('booking')} · 50%`, amount: priceOf('booking') / 2 }], issued: day(-12), due: day(-5), status: 'paid', paidAt: day(-7) },
-    { id: 'in_1043', number: '1043', title: inv.balance(`${name('crm')} + ${name('bots')}`), items: [{ label: `${name('crm')} · 50%`, amount: priceOf('crm') / 2 }, { label: `${name('bots')} · 50%`, amount: priceOf('bots') / 2 }], issued: day(-1), due: day(6), status: 'due' },
+    { id: 'in_1041', number: '1041', title: inv.deposit, items: parts.map((p) => ({ label: `${name(p)} · 50%`, amount: priceOf(p, lang) / 2 })), issued: day(-35), due: day(-30), status: 'paid', paidAt: day(-33) },
+    { id: 'in_1042', number: '1042', title: inv.balance(`${name('website')} + ${name('booking')}`), items: [{ label: `${name('website')} · 50%`, amount: priceOf('website', lang) / 2 }, { label: `${name('booking')} · 50%`, amount: priceOf('booking', lang) / 2 }], issued: day(-12), due: day(-5), status: 'paid', paidAt: day(-7) },
+    { id: 'in_1043', number: '1043', title: inv.balance(`${name('crm')} + ${name('bots')}`), items: [{ label: `${name('crm')} · 50%`, amount: priceOf('crm', lang) / 2 }, { label: `${name('bots')} · 50%`, amount: priceOf('bots', lang) / 2 }], issued: day(-1), due: day(6), status: 'due' },
   ];
 
   const requests: Workspace['requests'] = [
@@ -350,6 +350,6 @@ export function demoWorkspace(lang: Language): Workspace {
     ],
     activity,
     checklist: CHECKLIST[lang].map((label, i) => ({ id: `ck_${i}`, label, done: i < 3 })),
-    settings: { currency: lang === 'uk' ? 'UAH' : lang === 'he' ? 'ILS' : 'USD', notifyEmail: true, notifyMessenger: true },
+    settings: { currency: currencyFor(lang), notifyEmail: true, notifyMessenger: true },
   };
 }

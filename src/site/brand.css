@@ -5006,6 +5006,9 @@ body {
   .pbar.is-on {
     transform: none;
   }
+  .pbar .btn {
+    flex: none;
+  }
   .pbar b {
     display: block;
     font-size: 20px;

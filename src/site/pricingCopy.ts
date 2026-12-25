@@ -84,7 +84,7 @@ export const PRICING: Record<Language, PricingCopy> = {
   uk: {
     lead: 'Один платіж, код належить вам, без оплати за користувачів. Оберіть пакет або зберіть свій.',
     vat: 'Ціни без ПДВ',
-    fees: 'Послуги зовнішніх сервісів (WhatsApp Business API, SMS, еквайринг Tranzila або Meshulam) ви оплачуєте напряму провайдеру.',
+    fees: 'Послуги зовнішніх сервісів (WhatsApp Business API, SMS, еквайринг LiqPay, WayForPay або monobank) ви оплачуєте напряму провайдеру.',
     packsH2: 'Готові пакети',
     packsLead: 'Модулі, які працюють разом і коштують менше, ніж окремо.',
     featured: 'Найвигідніший',

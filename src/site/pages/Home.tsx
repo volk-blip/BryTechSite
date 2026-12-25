@@ -3,11 +3,11 @@ import { m, MotionValue, useMotionValueEvent, useScroll, useTransform } from 'mo
 import { ArrowUpRight } from 'lucide-react';
 import type { Language } from '../../i18n/translations';
 import type { PartId, SiteCopy } from '../content';
-import { PARTS } from '../content';
+import { pricesFor } from '../content';
 import type { JourneyCopy } from '../journey';
 import type { HomeCopy } from '../homeCopy';
 import type { BrandCopy } from '../brandCopy';
-import { formatDays, formatNis, href } from '../lib';
+import { formatDays, formatPrice, href } from '../lib';
 import { Phone, Screen } from '../phone';
 import { Br, Bubble, Counter, Flower, GiantWord, SpinOnScroll, Star, Ticker, VelocityMarquee, Words } from '../fx/parts';
 import { reducedMotion, scrollToY } from '../fx/engine';
@@ -199,7 +199,7 @@ function Stage({ c, b, lang }: Props) {
   };
 
   const id = ORDER[idx];
-  const part = PARTS.find((x) => x.id === id)!;
+  const part = pricesFor(lang).parts.find((x) => x.id === id)!;
   const pc = c.parts[id];
 
   return (
@@ -225,7 +225,7 @@ function Stage({ c, b, lang }: Props) {
                 <p className="stage__title">{pc.title}</p>
                 <p className="stage__body">{pc.body}</p>
                 <p className="stage__price">
-                  <span>{b.stage.from}</span> <b className="num">{formatNis(part.price)}</b>
+                  <span>{b.stage.from}</span> <b className="num">{formatPrice(part.price, lang)}</b>
                   <span className="num">
                     · {formatDays(part.days)} {c.systems.days}
                   </span>

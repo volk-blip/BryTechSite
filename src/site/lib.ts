@@ -134,7 +134,7 @@ export function saveLang(lang: Language) {
   }
 }
 
-export { formatNis, formatDays } from './content';
+export { formatPrice, formatDays } from './content';
 
 export function whatsappUrl(text: string): string {
   return `https://wa.me/${CONTACTS.whatsappNumber}?text=${encodeURIComponent(text)}`;

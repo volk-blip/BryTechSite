@@ -17,7 +17,7 @@ export type PartId = 'website' | 'crm' | 'portal' | 'bots' | 'booking' | 'financ
 /** The first and last working day a part or a package is ready in. */
 export type Days = [number, number];
 
-/** One-time price (₪, before VAT) and build time (working days) per part. The same in every language. */
+/** One-time price (₪, before VAT) and build time (working days) per part. The Ukrainian pages use the hryvnia list below. */
 export const PARTS: { id: PartId; price: number; days: Days }[] = [
   { id: 'website', price: 5500, days: [5, 7] },
   { id: 'booking', price: 4500, days: [4, 5] },
@@ -49,10 +49,46 @@ export const PACKAGES: Package[] = [
   { id: 'complete', parts: ['website', 'booking', 'crm', 'bots', 'portal', 'finance'], price: 28500, saves: 8300, days: [25, 30] },
 ];
 
+/* Ukraine has its own price list, set from Ukrainian studios' published prices (December 2026), not converted from shekels. */
+export type SiteCurrency = 'ILS' | 'UAH';
+/** The Ukrainian pages show hryvnias; Hebrew, English and Russian show shekels. */
+export const currencyFor = (lang: Language): SiteCurrency => (lang === 'uk' ? 'UAH' : 'ILS');
+
+/** The same facts as the shekel list above, in hryvnias before VAT. */
+const UAH = {
+  parts: { website: 24000, booking: 18000, crm: 45000, bots: 22000, portal: 35000, finance: 22000 } as Record<PartId, number>,
+  websiteWithAny: 12000,
+  customFrom: 160000,
+  care: [2000, 3500] as [number, number],
+  packs: { start: 42000, business: 84000, complete: 128000 } as Record<PresetId, number>,
+};
+
+export interface PriceList {
+  cur: SiteCurrency;
+  parts: typeof PARTS;
+  packages: Package[];
+  websiteWithAny: number;
+  customFrom: number;
+  care: [number, number];
+}
+const LISTS: Record<SiteCurrency, PriceList> = {
+  ILS: { cur: 'ILS', parts: PARTS, packages: PACKAGES, websiteWithAny: WEBSITE_WITH_ANY, customFrom: CUSTOM_FROM, care: CARE },
+  UAH: {
+    cur: 'UAH',
+    parts: PARTS.map((p) => ({ ...p, price: UAH.parts[p.id] })),
+    packages: PACKAGES.map((k) => ({ ...k, price: UAH.packs[k.id], saves: k.parts.reduce((s, id) => s + UAH.parts[id], 0) - UAH.packs[k.id] })),
+    websiteWithAny: UAH.websiteWithAny,
+    customFrom: UAH.customFrom,
+    care: UAH.care,
+  },
+};
+export const pricesFor = (lang: Language): PriceList => LISTS[currencyFor(lang)];
+
 /** One part's price inside a selection: the website drops to its bundle price once anything else is chosen. */
-export function partPrice(id: PartId, withOthers: boolean): number {
-  if (id === 'website' && withOthers) return WEBSITE_WITH_ANY;
-  return PARTS.find((x) => x.id === id)!.price;
+export function partPrice(id: PartId, withOthers: boolean, lang: Language): number {
+  const list = pricesFor(lang);
+  if (id === 'website' && withOthers) return list.websiteWithAny;
+  return list.parts.find((x) => x.id === id)!.price;
 }
 
 export interface Quote {
@@ -63,30 +99,44 @@ export interface Quote {
   saves: number;
 }
 /** The price and build time of a selection: part by part with the website deal, or a package it contains when that is cheaper. */
-export function quoteFor(ids: PartId[], opts: { custom?: boolean } = {}): Quote {
-  const chosen = PARTS.filter((p) => ids.includes(p.id));
+export function quoteFor(ids: PartId[], lang: Language, opts: { custom?: boolean } = {}): Quote {
+  const list = pricesFor(lang);
+  const chosen = list.parts.filter((p) => ids.includes(p.id));
   const others = chosen.some((p) => p.id !== 'website') || Boolean(opts.custom);
-  const addDays = (from: Days, list: typeof PARTS): Days => list.reduce<Days>((d, p) => [d[0] + p.days[0], d[1] + p.days[1]], from);
+  const addDays = (from: Days, more: typeof PARTS): Days => more.reduce<Days>((d, p) => [d[0] + p.days[0], d[1] + p.days[1]], from);
   const plain: Quote = {
-    total: chosen.reduce((s, p) => s + partPrice(p.id, others), 0),
+    total: chosen.reduce((s, p) => s + partPrice(p.id, others, lang), 0),
     days: addDays([0, 0], chosen),
-    saves: others && ids.includes('website') ? partPrice('website', false) - WEBSITE_WITH_ANY : 0,
+    saves: others && ids.includes('website') ? partPrice('website', false, lang) - list.websiteWithAny : 0,
   };
-  const packs = PACKAGES.filter((k) => k.parts.every((x) => ids.includes(x))).map((pkg): Quote => {
+  const packs = list.packages.filter((k) => k.parts.every((x) => ids.includes(x))).map((pkg): Quote => {
     const extra = chosen.filter((p) => !pkg.parts.includes(p.id));
     return { pkg, total: pkg.price + extra.reduce((s, p) => s + p.price, 0), days: addDays(pkg.days, extra), saves: pkg.saves };
   });
   return packs.reduce((best, q) => (q.total < best.total ? q : best), plain);
 }
 
-export const formatNis = (n: number) => '₪' + Math.round(n).toLocaleString('en-US');
+const digits = (n: number, sep: string) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, sep);
+/** An amount already in the page's currency: "₪9,500", or "42 000 ₴" the way Ukrainian writes it (no-break spaces). */
+export const formatPrice = (n: number, lang: Language) => (currencyFor(lang) === 'UAH' ? `${digits(n, '\u00a0')}\u00a0₴` : `₪${digits(n, ',')}`);
 /** "5-7". A plain hyphen, so the range also reads in the right order inside Hebrew text. */
 export const formatDays = ([a, b]: Days) => (a === b ? String(a) : `${a}-${b}`);
 
-const SITE = formatNis(PARTS[0].price);
-const SITE_DEAL = formatNis(WEBSITE_WITH_ANY);
-const FROM = formatNis(CUSTOM_FROM);
-const CARE_TEXT = `${formatNis(CARE[0])}-${CARE[1]}`;
+/** The amounts the page texts quote, in the currency of the text's language. */
+export function priceWords(lang: Language) {
+  const l = pricesFor(lang);
+  const f = (n: number) => formatPrice(n, lang);
+  const [a, b] = l.care;
+  return {
+    SITE: f(l.parts[0].price),
+    SITE_DEAL: f(l.websiteWithAny),
+    FROM: f(l.customFrom),
+    LOWEST: f(Math.min(...l.parts.map((p) => p.price))),
+    CARE_TEXT: l.cur === 'UAH' ? `${digits(a, '\u00a0')}-${f(b)}` : `${f(a)}-${b}`,
+  };
+}
+const { SITE, SITE_DEAL, FROM, CARE_TEXT } = priceWords('he');
+const UA = priceWords('uk');
 
 export type Route = 'home' | 'systems' | 'pricing' | 'studio' | 'contact' | 'privacy' | 'terms' | 'accessibility';
 
@@ -307,7 +357,7 @@ const en: SiteCopy = {
     ],
     ask: 'Who has not visited in 6 months?',
     stats: [
-      { k: 'Paid today', v: '$2,340' },
+      { k: 'Paid today', v: '₪8,600' },
       { k: 'No-shows', v: '0' },
     ],
   },
@@ -534,7 +584,7 @@ const ru: SiteCopy = {
     ],
     ask: 'Кто не был у нас 6 месяцев?',
     stats: [
-      { k: 'Оплачено сегодня', v: '$2,340' },
+      { k: 'Оплачено сегодня', v: '₪8,600' },
       { k: 'Неявки', v: '0' },
     ],
   },
@@ -761,7 +811,7 @@ const uk: SiteCopy = {
     ],
     ask: 'Хто не був у нас 6 місяців?',
     stats: [
-      { k: 'Сплачено сьогодні', v: '$2,340' },
+      { k: 'Сплачено сьогодні', v: '48 500 ₴' },
       { k: 'Неявки', v: '0' },
     ],
   },
@@ -844,21 +894,21 @@ const uk: SiteCopy = {
     notes: ['Код і дані належать вам', 'Без оплати за співробітників', 'Остаточна ціна фіксується після короткого дзвінка'],
     copied: 'Опис скопійовано. Вставте його у відкритий чат Telegram.',
     message: 'Вітаю, BryTech. Хочу дізнатися ціну на таку систему:',
-    custom: { name: 'Своя система', title: 'Інтеграції, дашборди, AI-агенти, мобільний застосунок або процес, якого немає в списку', total: `Від ${FROM}`, days: 'обговоримо на дзвінку' },
-    deal: { badge: `Сайт за ${SITE_DEAL}`, text: `Візьміть будь-який інший модуль, і сайт коштуватиме ${SITE_DEAL} замість ${SITE}.`, short: `${SITE_DEAL} з будь-яким іншим модулем`, save: 'Знижка на сайт, економія' },
+    custom: { name: 'Своя система', title: 'Інтеграції, дашборди, AI-агенти, мобільний застосунок або процес, якого немає в списку', total: `Від ${UA.FROM}`, days: 'обговоримо на дзвінку' },
+    deal: { badge: `Сайт за ${UA.SITE_DEAL}`, text: `Візьміть будь-який інший модуль, і сайт коштуватиме ${UA.SITE_DEAL} замість ${UA.SITE}.`, short: `${UA.SITE_DEAL} з будь-яким іншим модулем`, save: 'Знижка на сайт, економія' },
     faqH2: 'Питання про ціни',
     faq: [
       {
-        q: `Чому сайт коштує лише ${SITE_DEAL} разом з іншим модулем?`,
-        a: `Сайт будується на тій самій системі, що й інші модулі, тому більшість роботи вже зроблено. Візьміть будь-який інший модуль або свою систему, і сайт коштуватиме ${SITE_DEAL} замість ${SITE}.`,
+        q: `Чому сайт коштує лише ${UA.SITE_DEAL} разом з іншим модулем?`,
+        a: `Сайт будується на тій самій системі, що й інші модулі, тому більшість роботи вже зроблено. Візьміть будь-який інший модуль або свою систему, і сайт коштуватиме ${UA.SITE_DEAL} замість ${UA.SITE}.`,
       },
       {
         q: 'Чи входять у ціни ПДВ і комісії сервісів?',
-        a: `Ні. Ціни вказано без ПДВ. Послуги зовнішніх сервісів, як-от WhatsApp Business API, SMS та еквайринг (Tranzila, Meshulam), ви оплачуєте напряму провайдеру, без нашої націнки.`,
+        a: `Ні. Ціни вказано без ПДВ. Послуги зовнішніх сервісів, як-от WhatsApp Business API, SMS та еквайринг (LiqPay, WayForPay, monobank), ви оплачуєте напряму провайдеру, без нашої націнки.`,
       },
       {
         q: 'Чи є щомісячна плата?',
-        a: `За саму систему немає: це разовий платіж, без оплати за користувачів. Якщо хочете, щоб хостинг і підтримку вели ми, є необов’язковий план за ${CARE_TEXT} на місяць без ПДВ. Можна розміщувати й підтримувати систему самостійно.`,
+        a: `За саму систему немає: це разовий платіж, без оплати за користувачів. Якщо хочете, щоб хостинг і підтримку вели ми, є необов’язковий план за ${UA.CARE_TEXT} на місяць без ПДВ. Можна розміщувати й підтримувати систему самостійно.`,
       },
       {
         q: 'Чому остаточна ціна фіксується після дзвінка?',
@@ -870,7 +920,7 @@ const uk: SiteCopy = {
       },
       {
         q: 'Ви берете комісію із записів чи оплат?',
-        a: 'Ні. Оплати надходять напряму на ваш рахунок: Monobank, LiqPay, Bit, Tranzila або Stripe.',
+        a: 'Ні. Оплати надходять напряму на ваш рахунок: monobank, LiqPay, WayForPay або Stripe.',
       },
       {
         q: 'Чи можна перенести нашу поточну базу клієнтів?',
@@ -988,7 +1038,7 @@ const he: SiteCopy = {
     ],
     ask: 'מי לא ביקר אצלנו 6 חודשים?',
     stats: [
-      { k: 'שולם היום', v: '$2,340' },
+      { k: 'שולם היום', v: '₪8,600' },
       { k: 'אי-הגעות', v: '0' },
     ],
   },

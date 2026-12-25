@@ -18,7 +18,7 @@ export interface HomeCopy {
 
 export const HOME: Record<Language, HomeCopy> = {
   en: {
-    chips: ['Booking confirmed', 'New lead from Instagram', 'Invoice paid · $120'],
+    chips: ['Booking confirmed', 'New lead from Instagram', 'Invoice paid · ₪450'],
     status: 'Custom systems studio · Kyiv · Tel Aviv',
     leads: {
       h2: 'Every lead lands in one place',
@@ -40,14 +40,14 @@ export const HOME: Record<Language, HomeCopy> = {
         { v: '6', l: 'parts that share one database' },
         { v: '4', l: 'languages, Hebrew right to left included' },
         { v: '25', l: 'working days to build all six parts' },
-        { v: '$0', l: 'in per-seat fees as your team grows' },
+        { v: '₪0', l: 'in per-seat fees as your team grows' },
       ],
     },
     map: { title: 'Your workflow', steps: ['Client books online', 'Reminder the day before', 'Visit and payment', 'Review request'] },
     asm: { system: 'Your system', connected: 'parts connected', live: 'Live', synced: 'One database · synced' },
   },
   ru: {
-    chips: ['Запись подтверждена', 'Новая заявка из Instagram', 'Счёт оплачен · $120'],
+    chips: ['Запись подтверждена', 'Новая заявка из Instagram', 'Счёт оплачен · ₪450'],
     status: 'Студия кастомных систем · Киев · Тель-Авив',
     leads: {
       h2: 'Все заявки попадают в одно место',
@@ -69,14 +69,14 @@ export const HOME: Record<Language, HomeCopy> = {
         { v: '6', l: 'частей с одной общей базой' },
         { v: '4', l: 'языка, включая иврит справа налево' },
         { v: '25', l: 'рабочих дней на все шесть частей' },
-        { v: '$0', l: 'оплаты за сотрудников при росте команды' },
+        { v: '₪0', l: 'оплаты за сотрудников при росте команды' },
       ],
     },
     map: { title: 'Ваш процесс', steps: ['Клиент записывается онлайн', 'Напоминание накануне', 'Визит и оплата', 'Запрос отзыва'] },
     asm: { system: 'Ваша система', connected: 'частей подключено', live: 'Онлайн', synced: 'Одна база · синхронизировано' },
   },
   uk: {
-    chips: ['Запис підтверджено', 'Нова заявка з Instagram', 'Рахунок сплачено · $120'],
+    chips: ['Запис підтверджено', 'Нова заявка з Instagram', 'Рахунок сплачено · 1 800 ₴'],
     status: 'Студія кастомних систем · Київ · Тель-Авів',
     leads: {
       h2: 'Усі заявки потрапляють в одне місце',
@@ -98,14 +98,14 @@ export const HOME: Record<Language, HomeCopy> = {
         { v: '6', l: 'частин зі спільною базою' },
         { v: '4', l: 'мови, зокрема іврит справа наліво' },
         { v: '25', l: 'робочих днів на всі шість частин' },
-        { v: '$0', l: 'оплати за співробітників, коли команда росте' },
+        { v: '0 ₴', l: 'оплати за співробітників, коли команда росте' },
       ],
     },
     map: { title: 'Ваш процес', steps: ['Клієнт записується онлайн', 'Нагадування напередодні', 'Візит і оплата', 'Запит відгуку'] },
     asm: { system: 'Ваша система', connected: 'частин підключено', live: 'Онлайн', synced: 'Одна база · синхронізовано' },
   },
   he: {
-    chips: ['התור אושר', 'פנייה חדשה מאינסטגרם', 'חשבונית שולמה · $120'],
+    chips: ['התור אושר', 'פנייה חדשה מאינסטגרם', 'חשבונית שולמה · ₪450'],
     status: 'סטודיו למערכות בהתאמה אישית · קייב · תל אביב',
     leads: {
       h2: 'כל פנייה נוחתת במקום אחד',
@@ -127,7 +127,7 @@ export const HOME: Record<Language, HomeCopy> = {
         { v: '6', l: 'חלקים עם מסד נתונים אחד' },
         { v: '4', l: 'שפות, כולל עברית מימין לשמאל' },
         { v: '25', l: 'ימי עבודה לבניית כל ששת החלקים' },
-        { v: '$0', l: 'תשלום לפי משתמש כשהצוות גדל' },
+        { v: '₪0', l: 'תשלום לפי משתמש כשהצוות גדל' },
       ],
     },
     map: { title: 'התהליך שלכם', steps: ['הלקוח קובע תור אונליין', 'תזכורת יום לפני', 'ביקור ותשלום', 'בקשת חוות דעת'] },

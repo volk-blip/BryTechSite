@@ -5,7 +5,7 @@ import { quoteFor, type SiteCopy } from '../content';
 import { PRICING } from '../pricingCopy';
 import { CLIENTS, REVIEWS, SCENARIOS } from '../clients';
 import { LEGAL } from '../legalCopy';
-import { formatDays, formatNis } from '../lib';
+import { formatDays, formatPrice } from '../lib';
 import { Br, MotionSwitch, Words } from '../fx/parts';
 import { openBlueprint } from '../blueprint/bus';
 
@@ -34,7 +34,7 @@ export function Clients({ c, lang }: { c: SiteCopy; lang: Language }) {
   const tabs = useRef<HTMLDivElement>(null);
   const { id, parts } = SCENARIOS[idx];
   const s = t.items[id];
-  const quote = quoteFor(parts);
+  const quote = quoteFor(parts, lang);
 
   const onKey = (e: React.KeyboardEvent) => {
     const fwd = dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
@@ -137,7 +137,7 @@ export function Clients({ c, lang }: { c: SiteCopy; lang: Language }) {
             <div className="cpanel__foot">
               <p className="cpanel__price num">
                 {t.price}
-                <b>{formatNis(quote.total)}</b>
+                <b>{formatPrice(quote.total, lang)}</b>
                 {PRICING[lang].vat} · {formatDays(quote.days)} {t.days}
               </p>
               <button type="button" className="btn btn--ink" onClick={openBlueprint}>

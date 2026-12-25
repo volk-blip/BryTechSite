@@ -1,7 +1,8 @@
 import type { Language } from '../i18n/translations';
 import type { Doc, Invoice, Workspace } from './types';
 import type { T } from './i18n';
-import { fmtDate } from './ui';
+import { currencyFor } from '../site/content';
+import { fmtDate, money } from './ui';
 import { invoiceTotal } from './needs';
 
 /*
@@ -44,13 +45,15 @@ function open(html: string) {
 }
 
 export function printInvoice(inv: Invoice, w: Workspace, lang: Language, t: T) {
-  const rows = inv.items.map((i) => `<tr><td>${esc(i.label)}</td><td class="n">$${i.amount.toLocaleString('en-US')}</td></tr>`).join('');
+  const base = w.demo ? currencyFor(lang) : 'USD';
+  const sum = (n: number) => money(n, base, lang, base);
+  const rows = inv.items.map((i) => `<tr><td>${esc(i.label)}</td><td class="n">${esc(sum(i.amount))}</td></tr>`).join('');
   const body = `<header><div class="brand">${MARK}BryTech</div><div class="muted" style="text-align:end">www.brytech.pro<br>Kyiv · Tel Aviv</div></header>
 <h1>${esc(t('invoice', { x: inv.number }))}</h1><p class="muted">${esc(inv.title)}</p>
 <div class="grid"><div><p class="muted">${esc(t('billTo'))}</p><p><b>${esc(w.business.name)}</b><br>${esc(w.business.contact)}<br>${esc(w.business.email)}<br>${esc(w.business.city)}</p></div>
 <div><p class="muted">${esc(t('issued', { x: fmtDate(inv.issued, lang, { day: 'numeric', month: 'long', year: 'numeric' }) }))}</p><p>${esc(t('due', { x: fmtDate(inv.due, lang, { day: 'numeric', month: 'long', year: 'numeric' }) }))}</p></div></div>
 <table><thead><tr><th>${esc(t('item'))}</th><th class="n">${esc(t('amount'))}</th></tr></thead><tbody>${rows}</tbody></table>
-<div class="total"><span>${esc(t('total'))}</span><span>$${invoiceTotal(inv).toLocaleString('en-US')}</span></div>
+<div class="total"><span>${esc(t('total'))}</span><span>${esc(sum(invoiceTotal(inv)))}</span></div>
 ${inv.status === 'paid' && inv.paidAt ? `<span class="stamp">${esc(t('paidOn', { x: fmtDate(inv.paidAt, lang, { day: 'numeric', month: 'long', year: 'numeric' }) }))}</span>` : ''}`;
   return open(shell(lang, t('invoice', { x: inv.number }), body));
 }
