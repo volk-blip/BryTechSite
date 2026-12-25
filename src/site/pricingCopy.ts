@@ -10,6 +10,8 @@ export interface PricingCopy {
   lead: string;
   vat: string;
   fees: string;
+  /** who these prices are for, where a language has its own price list */
+  region?: string;
   packsH2: string;
   packsLead: string;
   featured: string;
@@ -85,6 +87,7 @@ export const PRICING: Record<Language, PricingCopy> = {
     lead: 'Один платіж, код належить вам, без оплати за користувачів. Оберіть пакет або зберіть свій.',
     vat: 'Ціни без ПДВ',
     fees: 'Послуги зовнішніх сервісів (WhatsApp Business API, SMS, еквайринг LiqPay, WayForPay або monobank) ви оплачуєте напряму провайдеру.',
+    region: 'Ціни в гривнях діють лише для бізнесів, які працюють в Україні.',
     packsH2: 'Готові пакети',
     packsLead: 'Модулі, які працюють разом і коштують менше, ніж окремо.',
     featured: 'Найвигідніший',

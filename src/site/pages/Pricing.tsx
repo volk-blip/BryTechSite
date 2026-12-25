@@ -233,7 +233,8 @@ export function Pricing({ c, j, b, lang }: { c: SiteCopy; j: JourneyCopy; b: Bra
             </li>
           </ul>
           <p className="vatnote">
-            <b>{t.vat}.</b> {t.fees}
+            <b>{t.vat}.</b> {t.region && <b>{t.region} </b>}
+            {t.fees}
           </p>
         </div>
       </section>

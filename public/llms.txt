@@ -20,7 +20,7 @@
 
 ## Prices for Ukraine (one-time, Ukrainian hryvnias, before VAT)
 
-The Ukrainian pages (https://www.brytech.pro/uk/pricing) have their own price list; the parts and build times are the same.
+The Ukrainian pages (https://www.brytech.pro/uk/pricing) have their own price list; the parts and build times are the same. These prices apply only to businesses operating in Ukraine.
 
 - Website 24,000 UAH (12,000 UAH with any other part), Booking 18,000 UAH, CRM 45,000 UAH, Bots 22,000 UAH, Client portal 35,000 UAH, Finance 22,000 UAH.
 - Packages: Start 42,000 UAH, Business 84,000 UAH, Complete 128,000 UAH, Custom from 160,000 UAH.
